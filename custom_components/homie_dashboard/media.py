@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 
 from .const import IMAGE_EXTENSIONS
 
@@ -19,8 +20,11 @@ def kind_dir(media_dir: str, kind: str) -> str | None:
 
 
 # The listing is asked for on every page load of every tablet, so remember it until a photo folder changes
-# (adding, removing or renaming a file changes the folder's modified time).
+# (adding, removing or renaming a file changes the folder's modified time). A change made within the last
+# couple of seconds can share a timestamp with the previous one (file systems have a coarse clock), so a
+# listing is only remembered once every folder has been unchanged for longer than that.
 _LIST_CACHE: dict[str, tuple[tuple, dict[str, list[str]]]] = {}
+_SETTLE_NS = 2_000_000_000
 
 
 def _folder_signature(media_dir: str) -> tuple:
@@ -33,11 +37,16 @@ def _folder_signature(media_dir: str) -> tuple:
     return tuple(sig)
 
 
+def _signature_is_settled(sig: tuple) -> bool:
+    now = time.time_ns()
+    return None not in sig and all(now - m > _SETTLE_NS for m in sig)
+
+
 def list_images(media_dir: str) -> dict[str, list[str]]:
     """Return {kind: [file names]} for every supported image, sorted case-insensitively."""
     sig = _folder_signature(media_dir)
     cached = _LIST_CACHE.get(media_dir)
-    if cached and cached[0] == sig and None not in sig:
+    if cached and cached[0] == sig and _signature_is_settled(sig):
         return {k: list(v) for k, v in cached[1].items()}
     result: dict[str, list[str]] = {}
     for kind in KIND_DIRS:
@@ -47,7 +56,10 @@ def list_images(media_dir: str) -> dict[str, list[str]]:
         except (OSError, TypeError):
             names = []
         result[kind] = [n for n in names if resolve_photo(media_dir, kind, n)]
-    _LIST_CACHE[media_dir] = (sig, {k: list(v) for k, v in result.items()})
+    if _signature_is_settled(sig):
+        _LIST_CACHE[media_dir] = (sig, {k: list(v) for k, v in result.items()})
+    else:
+        _LIST_CACHE.pop(media_dir, None)
     return result
 
 

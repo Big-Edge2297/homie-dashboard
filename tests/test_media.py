@@ -6,6 +6,7 @@ import importlib.util
 import os
 import sys
 import tempfile
+import time
 import types
 import unittest
 
@@ -36,7 +37,8 @@ class ResolvePhotoTests(unittest.TestCase):
         for sub in ("photos/background", "car", "outside"):
             os.makedirs(os.path.join(self.d, sub))
         for f in ("photos/a.jpg", "photos/we ird.JPG", "photos/.hidden.jpg", "photos/note.txt", "outside/secret.png"):
-            open(os.path.join(self.d, f), "w").write("x")
+            with open(os.path.join(self.d, f), "w") as fh:
+                fh.write("x")
         os.symlink(os.path.join(self.d, "outside", "secret.png"), os.path.join(self.d, "photos", "link.png"))
 
     def tearDown(self):
@@ -72,11 +74,37 @@ class ListImagesTests(unittest.TestCase):
             for sub in ("photos/background", "car"):
                 os.makedirs(os.path.join(d, sub))
             self.assertEqual(media.list_images(d)["frame"], [])
-            open(os.path.join(d, "photos", "b.png"), "w").write("x")
-            open(os.path.join(d, "photos", "A.jpg"), "w").write("x")
+            open(os.path.join(d, "photos", "b.png"), "w").close()
+            open(os.path.join(d, "photos", "A.jpg"), "w").close()
             self.assertEqual(media.list_images(d)["frame"], ["A.jpg", "b.png"])
             os.remove(os.path.join(d, "photos", "A.jpg"))
             self.assertEqual(media.list_images(d)["frame"], ["b.png"])
+
+    def test_recent_changes_are_never_hidden_by_the_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("photos/background", "car"):
+                os.makedirs(os.path.join(d, sub))
+            photos = os.path.join(d, "photos")
+            fixed = os.stat(photos).st_mtime_ns
+            self.assertEqual(media.list_images(d)["frame"], [])
+            open(os.path.join(photos, "a.png"), "w").close()
+            os.utime(photos, ns=(fixed, fixed))   # same timestamp as before, as on a coarse file system clock
+            self.assertEqual(media.list_images(d)["frame"], ["a.png"])
+
+    def test_settled_folders_are_remembered(self):
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("photos/background", "car"):
+                os.makedirs(os.path.join(d, sub))
+            old = time.time_ns() - 60_000_000_000
+            for sub in ("photos/background", "photos", "car"):
+                os.utime(os.path.join(d, sub), ns=(old, old))
+            photos = os.path.join(d, "photos")
+            self.assertEqual(media.list_images(d)["frame"], [])
+            open(os.path.join(photos, "a.png"), "w").close()
+            os.utime(photos, ns=(old, old))
+            self.assertEqual(media.list_images(d)["frame"], [])   # unchanged timestamp: the remembered list is used
+            os.utime(photos, ns=(old + 1, old + 1))
+            self.assertEqual(media.list_images(d)["frame"], ["a.png"])   # timestamp changed: listed again
 
 
 if __name__ == "__main__":

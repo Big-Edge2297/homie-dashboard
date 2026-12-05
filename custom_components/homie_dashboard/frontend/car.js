@@ -252,7 +252,6 @@
       var l2 = el.querySelector(".cr-actlist"); if (l2) l2.scrollTop = top;
     });
   }
-  window.carRefresh = function () { if (_open) render(); };
   window.openCar = function () {
     if (!window._carConfigured()) return;
     haptic("light"); typeof _closeLauncher === "function" && _closeLauncher();

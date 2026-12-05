@@ -15,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- DASHBOARD VERSION — update this when releasing a new version -->
-<script>const DASHBOARD_VERSION = "5.2.0";</script>
+<script>const DASHBOARD_VERSION = "5.3.0";</script>
 <!-- GITHUB REPO — used only to check for the latest tagged release in Settings -->
 <script>const GITHUB_REPO = "Big-Edge2297/homie-dashboard";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -418,23 +418,24 @@
     text-align: center;
   }
 
+  /* 10 half-columns, each tile spans 2: keeps five tiles per row and lets an
+     incomplete last row sit centred (renderHomeStats sets its start column). */
   .hero-stats {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(10, 1fr);
     max-width: 37.5rem;
     width: 100%;
     align-self: center;
+    row-gap: 0.5rem;
   }
   .stat {
+    grid-column: span 2;
     padding: 0.6rem 0.6rem;
     text-align: center;
     border-left: 1px solid var(--ac-4);
   }
-  .stat:nth-child(5n+1) { border-left: none; }
-  .stat:nth-child(n+6) {
-    border-top: 1px solid var(--ac-4);
-    padding-top: 0.8rem;
-  }
+  /* Dividers sit between tiles of the same row only; renderHomeStats marks each row's first tile. */
+  .stat.stat-rs { border-left: none; }
   .stat-label {
     font-size: 0.8125rem;
     letter-spacing: 0.1em;
@@ -459,9 +460,8 @@
     grid-template-columns: repeat(6, 1fr);
     max-width: 47.5rem;
   }
-  .aqi-kpi-row .stat:nth-child(5n+1) { border-left: 1px solid var(--ac-4); }
-  .aqi-kpi-row .stat:nth-child(6n+1) { border-left: none; }
-  .aqi-kpi-row .stat:nth-child(n+6) { border-top: none; padding-top: 0.6rem; }
+  .aqi-kpi-row .stat { grid-column: auto; }
+  .aqi-kpi-row .stat:first-child { border-left: none; }
 
   /* ─── BOTTOM AREA ─── */
   /* Sensor strip fixed at bottom — shared by OV1 (.bottom-area) and OV2 (.ov2-bottom) */
@@ -5602,7 +5602,7 @@
   /* Stats grid (reuse same grid, smaller font) */
   .ov2-stats {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(10, 1fr);
     max-width: 37.5rem;
     width: 100%;
     align-self: center;
@@ -6056,8 +6056,9 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    flex: 1;
-    padding: 2px 0;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 2px 4px;
   }
   .ov3-garden-stat-item + .ov3-garden-stat-item {
     border-left: 1px solid rgba(255,255,255,0.15);
@@ -6067,6 +6068,11 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: rgba(255,255,255,0.45);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
   }
   .ov3-garden-stat-value {
     font-size: 12px;
@@ -8547,6 +8553,18 @@
   }
   .sfs-node-active { animation: sfs-node-pulse 2s ease-in-out infinite; }
 
+  /* Respect the device's "reduce motion" / "remove animations" setting. Animations and transitions finish
+     immediately (and still end in their final state); nothing is hidden or disabled. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -9751,6 +9769,15 @@ let _wsConnecting    = false;  // true while a connection attempt is in progress
 let _wsMsgId         = 1;      // incrementing message ID counter
 let _wsReconnectDelay = 1000;  // current backoff delay in ms
 let _wsReconnectTimer = null;  // pending reconnect setTimeout handle
+let _wsAuthFailed = false;     // the session token was rejected and could not be renewed: stop reconnecting (avoids an IP ban)
+
+/* Home Assistant can send many state changes per second (power meters, trackers, signal strength).
+ * The cache is updated for every event, but the screen is redrawn at most once per 200 ms. */
+let _uiFlushTimer = null;
+function _scheduleUiRefresh() {
+  if (_uiFlushTimer) return;
+  _uiFlushTimer = setTimeout(() => { _uiFlushTimer = null; try { refreshAllUI(); } catch (e) { console.warn("[Homie] refresh failed", e); } }, 200);
+}
 
 /** Allocate the next WS message ID */
 function _wsNextId() { return _wsMsgId++; }
@@ -9820,6 +9847,7 @@ function _wsConnect() {
         _wsConnecting     = false; // connection established — clear the in-progress flag
         _wsReconnectDelay = 1000;  // reset backoff on successful auth
         window._homieAuthRetries = 0;
+        _wsAuthFailed = false;
 
         // Load all current states in one shot
         getStatesId = _wsNextId();
@@ -9839,8 +9867,14 @@ function _wsConnect() {
         _wsConnecting = false; // connection attempt finished (unsuccessfully)
         console.error("[WS] Auth failed — the Home Assistant session token was rejected.");
         // Ask the HA panel for a fresh token and retry a few times before giving up.
+        // Stop the normal reconnect loop right away: every attempt with a bad token counts toward a Home Assistant IP ban.
+        _wsAuthFailed = true;
+        _wsRejectedToken = HA_TOKEN;
         if (typeof window.homieRefreshToken === "function" && (window._homieAuthRetries = (window._homieAuthRetries || 0) + 1) <= 1) {
-          window.homieRefreshToken().then(() => setTimeout(_wsConnect, 500));
+          window.homieRefreshToken(true).then((ok) => {
+            if (ok && HA_TOKEN !== _wsRejectedToken) { _wsAuthFailed = false; _wsReconnectDelay = 500; _wsScheduleReconnect(); }   // got a different token: try once more (one pending reconnect only)
+            else _wsShowAuthError();
+          });
           break;
         }
         // Show a specific, actionable error — not the generic "retrying" banner.
@@ -9910,7 +9944,7 @@ function _wsConnect() {
                 openDoorbellCamera();
               }
             }
-            refreshAllUI();
+            _scheduleUiRefresh();
           }
         }
         break;
@@ -9920,12 +9954,15 @@ function _wsConnect() {
     }
   };
 
+  const _thisSocket = _ws;
   _ws.onerror = () => {
+    if (_thisSocket !== _ws) return;   // a socket that was already replaced
     _wsConnecting = false;
     _wsSetConnected(false);
   };
 
   _ws.onclose = () => {
+    if (_thisSocket !== _ws) return;   // a socket that was already replaced
     _wsReady      = false;
     _wsConnecting = false;
     _wsSetConnected(false);
@@ -9933,10 +9970,27 @@ function _wsConnect() {
   };
 }
 
+/* After a rejected token: when the screen wakes up or the network returns, try to renew the session once.
+ * Only reconnects if a new token was really obtained, and at most once a minute. */
+let _wsAuthRecoverAt = 0, _wsRejectedToken = "";
+function _wsTryAuthRecovery() {
+  if (!_wsAuthFailed || Date.now() < _wsAuthRecoverAt || typeof window.homieRefreshToken !== "function") return;
+  _wsAuthRecoverAt = Date.now() + 60000;
+  window.homieRefreshToken(true).then((ok) => {
+    if (!ok || !_wsAuthFailed || HA_TOKEN === _wsRejectedToken) return;   // only retry with a token that is different from the rejected one
+    _wsAuthFailed = false; window._homieAuthRetries = 0;
+    _wsConnect();
+  });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) _wsTryAuthRecovery(); });
+window.addEventListener("online", _wsTryAuthRecovery);
+window.addEventListener("focus", _wsTryAuthRecovery);
+
 /** Schedule a reconnect attempt with exponential backoff (max 30 s).
  *  Skips scheduling if a connection attempt is already underway so a
  *  rapidly-flapping network cannot stack up multiple parallel connects. */
 function _wsScheduleReconnect() {
+  if (_wsAuthFailed) return; // token rejected: wait for a reload instead of retrying with it
   if (_wsConnecting) return; // already attempting — don't queue another
   if (_wsReconnectTimer) clearTimeout(_wsReconnectTimer);
   _wsReconnectTimer = setTimeout(() => {
@@ -9982,7 +10036,7 @@ async function haGet(entityId) {
   if (stateCache.has(entityId)) return stateCache.get(entityId);
   // Cache miss (very early startup) — fetch directly
   try {
-    const r = await fetch(`${BASE}/api/states/${entityId}`, {
+    const r = await fetch(`${BASE}/api/states/${encodeURIComponent(entityId)}`, {
       headers: { Authorization: `Bearer ${HA_TOKEN}` }
     });
     if (!r.ok) return null;
@@ -10022,7 +10076,7 @@ async function haService(domain, service, data) {
   const body = (typeof data === "string") ? { entity_id: data } : data;
   if (!body) return;
   try {
-    await fetch(`${BASE}/api/services/${domain}/${service}`, {
+    await fetch(`${BASE}/api/services/${encodeURIComponent(domain)}/${encodeURIComponent(service)}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${HA_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -11762,8 +11816,9 @@ const activeControls = CONFIG.controls;
  */
 function renderHomeStats(prefix) {
   prefix = prefix || 'hs';
-  return CONFIG.homeStats.map(s => `
-    <div class="stat">
+  const _n = CONFIG.homeStats.length, _last = _n % 5;
+  return CONFIG.homeStats.map((s, i) => `
+    <div class="stat${i % 5 === 0 ? " stat-rs" : ""}"${_last && i === _n - _last ? ` style="grid-column:${(10 - 2 * _last) / 2 + 1} / span 2"` : ""}>
       <div class="stat-label">${escapeHtml(s.label)}</div>
       <div class="stat-value" id="${prefix}-${escapeHtml(s.label.replace(/\s/g,'_'))}">—</div>
     </div>
@@ -14264,11 +14319,6 @@ function closeSecurity() {
   if (typeof almCloseModal === "function") almCloseModal();
 }
 // Kept for backwards compatibility with any older callers
-function closeSecurityOverlay(e) {
-  if (e && e.target !== document.getElementById("security-overlay")) return;
-  closeSecurity();
-}
-
 // Module-level references for the active alarm WS handler and its safety
 // timeout. Stored here so a second alarmAction() call can cancel the first
 // before registering a new one — preventing duplicate handlers from building
@@ -15878,7 +15928,7 @@ let _camFsLive = null;
 // to the visible imgEl, so the displayed image is never blank between frames.
 function _camRefreshOne(entity, imgEl) {
   if (!imgEl) return;
-  fetch(`${BASE}/api/camera_proxy/${entity}`, {
+  fetch(`${BASE}/api/camera_proxy/${encodeURIComponent(entity)}`, {
     headers: { Authorization: `Bearer ${HA_TOKEN}` }
   })
   .then(r => r.ok ? r.blob() : Promise.reject(r.status))
@@ -16523,7 +16573,7 @@ function refreshNowPlayingFS() {
       lsArtEl.style.display = "block";
       if (lsArtPh) lsArtPh.style.display = "none";
     }
-    if (bgEl) bgEl.style.backgroundImage = `url('${thumbUrl}')`;
+    if (bgEl) bgEl.style.backgroundImage = `url(${JSON.stringify(thumbUrl)})`;
     // Ensure the landscape art panel is fully shown when art is available
     const lsArtWrap = _npLsArtWrap;
     if (lsArtWrap) lsArtWrap.style.visibility = "visible";
@@ -16678,7 +16728,7 @@ function _refreshOv3MusicCard() {
   const thumbUrl = attrs.entity_picture
     ? (attrs.entity_picture.startsWith("http") ? attrs.entity_picture : `${BASE}${attrs.entity_picture}`)
     : null;
-  if (bgEl) bgEl.style.backgroundImage = thumbUrl ? `url('${thumbUrl}')` : "none";
+  if (bgEl) bgEl.style.backgroundImage = thumbUrl ? `url(${JSON.stringify(thumbUrl)})` : "none";
 
   // Play/pause icons
   const ip  = document.getElementById("ov3-music-icon-play");
@@ -16902,7 +16952,7 @@ async function _dailyLoadEvents() {
     const start = new Date(); start.setHours(0,0,0,0);
     const end   = new Date(start); end.setDate(start.getDate() + 365);
     const requests = CONFIG.calendarEntities.map(entity =>
-      fetch(`${BASE}/api/calendars/${entity}?start=${start.toISOString()}&end=${end.toISOString()}`, {
+      fetch(`${BASE}/api/calendars/${encodeURIComponent(entity)}?start=${start.toISOString()}&end=${end.toISOString()}`, {
         headers: { Authorization: `Bearer ${HA_TOKEN}` }
       }).then(r => r.json().catch(() => []))
     );
@@ -17130,7 +17180,7 @@ async function _dailyLoadMeals(silent = false) {
   const end   = tomorrow.toISOString().replace(".000", "");
 
   try {
-    const res  = await fetch(`${BASE}/api/calendars/${entity}?start=${start}&end=${end}`, {
+    const res  = await fetch(`${BASE}/api/calendars/${encodeURIComponent(entity)}?start=${start}&end=${end}`, {
       headers: { Authorization: `Bearer ${HA_TOKEN}` }
     });
     const data = await res.json();
@@ -17421,10 +17471,14 @@ const THEMES = {
   crimson:    { name: "Crimson Red",      accent: '#e63946', hi: '#a32a33', glow: 'rgba(230,57,70,0.2)'   },
 };
 
-let _activeTheme = localStorage.getItem('homie-theme') || 'gold';
+/* Storage can be blocked or full (private mode, restricted WebView). Never let that stop the dashboard. */
+function _lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function _lsSet(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not saved */ } }
+
+let _activeTheme = _lsGet('homie-theme') || 'gold';
 // _baseTheme is the user's manually chosen default — never overwritten by
 // time-of-day theme switches, so 'Default' slots always restore correctly.
-let _baseTheme  = localStorage.getItem('homie-base-theme') || _activeTheme;
+let _baseTheme  = _lsGet('homie-base-theme') || _activeTheme;
 let _tickTimeStr = '12:00'; // updated by tickClock() every second
 
 // _settings must be declared before applyThemeBg() is ever called (via applyTheme below).
@@ -17481,12 +17535,12 @@ function applyTheme(id, _fromTod) {
   root.style.setProperty('--hi-85',  hi(0.85));
 
   // Update active state on buttons
-  localStorage.setItem('homie-theme', id);
+  _lsSet('homie-theme', id);
   // Only update the base (default) theme when the user picks manually — not
   // when a time-of-day slot fires automatically.
   if (!_fromTod) {
     _baseTheme = id;
-    localStorage.setItem('homie-base-theme', id);
+    _lsSet('homie-base-theme', id);
   }
   // Sync settings theme radio if panel is open
   const stRadio = document.getElementById(`st-theme-${id}`);
@@ -17725,7 +17779,7 @@ function _haHeaders() {
 
 async function _haGetState(entityId) {
   try {
-    const r = await fetch(`${BASE}/api/states/${entityId}`, { headers: _haHeaders() });
+    const r = await fetch(`${BASE}/api/states/${encodeURIComponent(entityId)}`, { headers: _haHeaders() });
     if (!r.ok) return null;
     const j = await r.json();
     return j.state && j.state !== "unknown" ? j.state : null;
@@ -17736,7 +17790,7 @@ async function _haSetState(entityId, value) {
   // Truncate safely if somehow over limit
   const str = typeof value === "string" ? value : JSON.stringify(value);
   try {
-    await fetch(`${BASE}/api/states/${entityId}`, {
+    await fetch(`${BASE}/api/states/${encodeURIComponent(entityId)}`, {
       method: "POST",
       headers: _haHeaders(),
       body: JSON.stringify({ state: str.slice(0, HA_SYNC_MAX) }),
@@ -17932,8 +17986,8 @@ function _renderLatestVersion(latest) {
 async function checkLatestVersion() {
   if (typeof GITHUB_REPO !== "string" || !GITHUB_REPO) return;
 
-  const cached   = localStorage.getItem(_GH_LATEST_CACHE_KEY);
-  const cachedTs = parseInt(localStorage.getItem(_GH_LATEST_CACHE_TS_KEY) || "0", 10);
+  const cached   = _lsGet(_GH_LATEST_CACHE_KEY);
+  const cachedTs = parseInt(_lsGet(_GH_LATEST_CACHE_TS_KEY) || "0", 10);
   if (cached && (Date.now() - cachedTs) < _GH_LATEST_CACHE_MS) {
     _renderLatestVersion(cached);
     return;
@@ -17945,8 +17999,8 @@ async function checkLatestVersion() {
     const data = await res.json();
     const tag = (data.tag_name || "").replace(/^v/i, "").trim();
     if (!tag) throw new Error("No tag_name in response");
-    localStorage.setItem(_GH_LATEST_CACHE_KEY, tag);
-    localStorage.setItem(_GH_LATEST_CACHE_TS_KEY, String(Date.now()));
+    _lsSet(_GH_LATEST_CACHE_KEY, tag);
+    _lsSet(_GH_LATEST_CACHE_TS_KEY, String(Date.now()));
     _renderLatestVersion(tag);
   } catch (err) {
     // Offline, rate-limited, or repo has no releases yet — fall back to the
@@ -18846,7 +18900,6 @@ function _aqiDrawChart(containerId, values, color, start) {
 
 /* ─── MODE LAUNCHER ─── */
 let _modeLauncherOpen = false;
-let _launcherSeen = false; // tracks whether the launcher has ever been opened
 
 /* ── OV3 sidebar: mode launcher popup ── */
 let _ov3ModeLauncherOpen = false;
@@ -18932,10 +18985,6 @@ function _ov3OpenSettings() {
   switchSettingsCategory("layout");
 }
 
-
-function toggleModeLauncher() {
-  _modeLauncherOpen ? _closeLauncher() : _openLauncher();
-}
 
 function _openLauncher() {
   _modeLauncherOpen = true;
@@ -19211,7 +19260,7 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
   }
 
   function _showHint() {
-    if (parseInt(localStorage.getItem(HINT_KEY) || "0") >= HINT_LIMIT) return;
+    if (parseInt(_lsGet(HINT_KEY) || "0") >= HINT_LIMIT) return;
     _hideHint();
     const mode = _getGestureMode();
     _hintEl = document.createElement("div");
@@ -19262,8 +19311,8 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
   }
 
   function _markHintSeen() {
-    const count = parseInt(localStorage.getItem(HINT_KEY) || "0") + 1;
-    localStorage.setItem(HINT_KEY, String(count));
+    const count = parseInt(_lsGet(HINT_KEY) || "0") + 1;
+    _lsSet(HINT_KEY, String(count));
     _hideHint();
   }
 
@@ -20319,7 +20368,7 @@ async function _fetchOv3CalEvents() {
   const end   = new Date(start); end.setDate(start.getDate() + 30);
   try {
     const requests = CONFIG.calendarEntities.map(entity =>
-      fetch(`${BASE}/api/calendars/${entity}?start=${start.toISOString()}&end=${end.toISOString()}`, {
+      fetch(`${BASE}/api/calendars/${encodeURIComponent(entity)}?start=${start.toISOString()}&end=${end.toISOString()}`, {
         headers: { Authorization: `Bearer ${HA_TOKEN}` }
       }).then(r => r.json().catch(() => []))
     );
@@ -21153,26 +21202,6 @@ function _refreshOv3() {
   if (typeof _updateOv3EnergyCard === "function") _updateOv3EnergyCard();
   // Keep ov3 stat cards in sync with live HA state
   if (typeof window._refreshNotifCount === "function") window._refreshNotifCount();
-  if (CONFIG.alarm && CONFIG.alarm.entity) {
-    const d = haGetCached(CONFIG.alarm.entity);
-    if (d) {
-      const state = d.state;
-      ["home", "away", "disarm"].forEach(m => {
-        document.getElementById(`ov3-alarm-btn-${m}`)?.classList.remove("active");
-      });
-      if (state === "armed_home") document.getElementById("ov3-alarm-btn-home")?.classList.add("active");
-      if (state === "armed_away") document.getElementById("ov3-alarm-btn-away")?.classList.add("active");
-      if (state === "disarmed")   document.getElementById("ov3-alarm-btn-disarm")?.classList.add("active");
-      const ov3Card = document.getElementById("ov3-security-card");
-      if (ov3Card) {
-        ov3Card.classList.remove("armed-home", "armed-away", "triggered", "disarmed");
-        if (state === "armed_home") ov3Card.classList.add("armed-home");
-        if (state === "armed_away") ov3Card.classList.add("armed-away");
-        if (state === "triggered")  ov3Card.classList.add("triggered");
-        if (state === "disarmed")   ov3Card.classList.add("disarmed");
-      }
-    }
-  }
 }
 
 /* ─── FONT PICKER ──────────────────────────────────────────────────────────
@@ -21359,7 +21388,7 @@ function applyBgMode() {
   const [hr,hg,hb] = hexToRgb(t.hi);
   applyThemeBg(ar, ag, ab, hr, hg, hb);
   // Persist
-  localStorage.setItem('homie-bg-mode', _settings.bgMode || 'vivid');
+  _lsSet('homie-bg-mode', _settings.bgMode || 'vivid');
 }
 
 function applyAllSettings() {
@@ -21367,7 +21396,7 @@ function applyAllSettings() {
   updateGreeting();
 
   // Dashboard name — only updates the brand label, never the greeting
-  const name = _settings.dashboardName || CONFIG.brandName || "HOMIE DASH";
+  const name = _settings.dashboardName || "HOMIE DASH";
   const showName = _settings.showDashboardName !== false;
   document.querySelectorAll(".brand").forEach(el => {
     el.textContent = name;
@@ -21470,7 +21499,6 @@ let _ssIdleTimer    = null;   // fires to start the screensaver
 let _ssRotateTimer  = null;   // fires to advance to the next mode
 let _ssModeIdx      = 0;      // current index within screensaverModes
 let _ssActive       = false;  // true while screensaver is running
-let _ssPrevMode     = null;   // mode that was active before screensaver started
 
 // Map mode key → function that opens the matching overlay/screen
 const _SS_LAUNCHERS = {
@@ -21490,6 +21518,7 @@ const _SS_LAUNCHERS = {
   indoorpresence: () => { openPresenceTimeline && openPresenceTimeline(); },
   alarm:         () => { _ssCloseOverlaysExcept("security-overlay"); openSecurity && openSecurity(); },
   pet:           () => { _ssCloseOverlaysExcept("pet-overlay");      openPetStats && openPetStats(); },
+  car:           () => { if (typeof openCar === "function" && (typeof _carConfigured !== "function" || _carConfigured())) { _ssCloseOverlaysExcept("car-overlay"); openCar(); } },
 };
 
 // Alarm and Pet Stats are full-screen overlays that share a stacking level with
@@ -21532,7 +21561,7 @@ function _ssGetModes() {
 }
 
 function _ssLaunchMode(key) {
-  const fn = _SS_LAUNCHERS[key];
+  const fn = Object.prototype.hasOwnProperty.call(_SS_LAUNCHERS, key) ? _SS_LAUNCHERS[key] : null;
   if (fn) fn();
 }
 
@@ -21878,6 +21907,10 @@ function openSettings() {
   const ssModes = Array.isArray(_settings.screensaverModes) ? _settings.screensaverModes : ["overview1"];
   _syncSsModeInputs(ssModes);
 
+  // The Car option only appears once a car is set up in the wizard
+  const carReady = typeof window._carConfigured === "function" && window._carConfigured();
+  ["sm-car-row", "ssm-car-row"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = carReady ? "" : "none"; });
+
   // Sync presence window setting
   const presHoursEl = document.getElementById("st-presence-hours");
   if (presHoursEl) presHoursEl.value = _settings.presenceHours ?? 6;
@@ -22027,7 +22060,7 @@ function _disarmReset(btn) {
       const start = new Date(); start.setHours(0,0,0,0);
       const end   = new Date(start); end.setDate(start.getDate() + 1);
       const requests = CONFIG.calendarEntities.map(entity =>
-        fetch(`${BASE}/api/calendars/${entity}?start=${start.toISOString()}&end=${end.toISOString()}`, {
+        fetch(`${BASE}/api/calendars/${encodeURIComponent(entity)}?start=${start.toISOString()}&end=${end.toISOString()}`, {
           headers: { Authorization: `Bearer ${HA_TOKEN}` }
         }).then(r => r.json().catch(() => []))
       );
@@ -22571,7 +22604,7 @@ async function _calLoad(silent) {
   const srcs = _calSources(), cd = CONFIG.calendarDashboard || {};
   const [gs, ge] = _calRange();
   const hdr = { headers: { Authorization: `Bearer ${HA_TOKEN}` } };
-  const get = (ent, a, b) => fetch(`${BASE}/api/calendars/${ent}?start=${a.toISOString()}&end=${b.toISOString()}`, hdr)
+  const get = (ent, a, b) => fetch(`${BASE}/api/calendars/${encodeURIComponent(ent)}?start=${a.toISOString()}&end=${b.toISOString()}`, hdr)
     .then(r => r.json()).then(x => Array.isArray(x) ? x : []).catch(() => []);
   const now = new Date(), yr = new Date(now.getTime() + 365 * 864e5);
   // Countdown = soonest upcoming event across every calendar except meals
@@ -22619,8 +22652,8 @@ function _calRender() {
     const cls = "cal-c" + (d.getMonth() !== _calMonth.getMonth() ? " o" : "") + (+d === +today ? " t" : "") + (_calSel && +d === +_calSel ? " sel" : "");
     const cc = [...new Set(evs.map(e => e.src.color))].slice(0, 2);
     const tint = !cc.length ? "" : cc.length > 1
-      ? `background:linear-gradient(135deg,${cc[0]}40,${cc[1]}33),#0f1214;border-color:${cc[0]}66;`
-      : `background:linear-gradient(160deg,${cc[0]}45,${cc[0]}12 70%),#0f1214;border-color:${cc[0]}66;`;
+      ? `background:linear-gradient(135deg,${cc[0]}28,${cc[1]}20),#0f1214;border-color:${cc[0]}4d;`
+      : `background:linear-gradient(160deg,${cc[0]}2a,${cc[0]}0a 70%),#0f1214;border-color:${cc[0]}4d;`;
     html += `<button class="${cls}" style="${tint}" onclick="calPick(${d.getTime()})"><b>${d.getDate()}</b>${pills}</button>`;
   }
   grid.innerHTML = html;
@@ -23963,6 +23996,13 @@ function closeCalendarView() {
           <svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg>
         </span>
       </label>
+      <label class="startup-mode-option" id="sm-car-row" style="display:none" onclick="applySetting('startupMode','car')">
+        <input type="radio" name="startupMode" value="car" id="sm-car">
+        <span class="startup-mode-label">Car</span>
+        <span class="startup-mode-check">
+          <svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg>
+        </span>
+      </label>
     </div>
     </div>
 
@@ -24098,6 +24138,11 @@ function closeCalendarView() {
         <label class="startup-mode-option" onclick="toggleScreensaverMode('pet'); event.preventDefault()">
           <input type="radio" value="pet" id="ssm-pet">
           <span class="startup-mode-label">Pet Stats</span>
+          <span class="startup-mode-check"><svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg></span>
+        </label>
+        <label class="startup-mode-option" id="ssm-car-row" style="display:none" onclick="toggleScreensaverMode('car'); event.preventDefault()">
+          <input type="radio" value="car" id="ssm-car">
+          <span class="startup-mode-label">Car</span>
           <span class="startup-mode-check"><svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg></span>
         </label>
       </div>
@@ -26472,7 +26517,7 @@ function closeCalendarView() {
 
     function _doorbellFetch() {
       if (window._doorbellLive?.live) return;
-      fetch(`${BASE}/api/camera_proxy/${CONFIG.doorbell.cameraEntity}`, {
+      fetch(`${BASE}/api/camera_proxy/${encodeURIComponent(CONFIG.doorbell.cameraEntity)}`, {
         headers: { Authorization: `Bearer ${HA_TOKEN}` }
       })
       .then(r => r.ok ? r.blob() : Promise.reject(r.status))

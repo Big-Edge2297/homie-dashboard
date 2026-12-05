@@ -929,7 +929,7 @@ var steps = [
       }).filter(Boolean);
       if (out.length) cfg.cameraIceServers = out; else delete cfg.cameraIceServers;
     });
-    cb.appendChild(field("Own STUN or TURN servers (optional)", iceTa, "Only needed to watch live video from outside your network. One server per line, for example stun:stun.example.com:3478. For a TURN server add the user name and password after a | sign. Leave empty for cameras on your own network: no outside server is used."));
+    cb.appendChild(field("Own STUN or TURN servers (optional)", iceTa, "Only needed to watch live video from outside your network. One server per line, for example stun:stun.example.com:3478. For a TURN server add the user name and password after a | sign (they are visible to every signed-in user of this Home Assistant, so use credentials made for this). Leave empty for cameras on your own network: no outside server is used."));
     m.appendChild(cb);
   } },
   { id: "car", title: "Car", render: function (m) {

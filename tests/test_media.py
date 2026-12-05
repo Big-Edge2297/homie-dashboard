@@ -1,0 +1,83 @@
+"""Tests for the photo folder helpers (pure Python, no Home Assistant needed).
+
+Run from the repository root:  python3 -m unittest discover -s tests -v
+"""
+import importlib.util
+import os
+import sys
+import tempfile
+import types
+import unittest
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "custom_components", "homie_dashboard")
+
+
+def _load(name):
+    pkg = sys.modules.get("homie_pkg")
+    if pkg is None:
+        pkg = types.ModuleType("homie_pkg")
+        pkg.__path__ = [ROOT]
+        sys.modules["homie_pkg"] = pkg
+    spec = importlib.util.spec_from_file_location(f"homie_pkg.{name}", os.path.join(ROOT, f"{name}.py"))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[f"homie_pkg.{name}"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_load("const")
+media = _load("media")
+
+
+class ResolvePhotoTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.d = self._tmp.name
+        for sub in ("photos/background", "car", "outside"):
+            os.makedirs(os.path.join(self.d, sub))
+        for f in ("photos/a.jpg", "photos/we ird.JPG", "photos/.hidden.jpg", "photos/note.txt", "outside/secret.png"):
+            open(os.path.join(self.d, f), "w").write("x")
+        os.symlink(os.path.join(self.d, "outside", "secret.png"), os.path.join(self.d, "photos", "link.png"))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def ok(self, kind, name):
+        return media.resolve_photo(self.d, kind, name)
+
+    def test_plain_image_is_served(self):
+        self.assertTrue(self.ok("frame", "a.jpg").endswith("a.jpg"))
+        self.assertIsNotNone(self.ok("frame", "we ird.JPG"))
+
+    def test_traversal_and_odd_names_are_refused(self):
+        for name in ("../outside/secret.png", "..\\a.jpg", "/etc/passwd.jpg", "a.jpg/", ".hidden.jpg", "", "..%2f..%2fx.jpg"):
+            self.assertIsNone(self.ok("frame", name), name)
+
+    def test_null_byte_is_refused_without_error(self):
+        self.assertIsNone(self.ok("frame", "a.jpg\x00.png"))
+
+    def test_symlink_to_outside_file_is_refused(self):
+        self.assertIsNone(self.ok("frame", "link.png"))
+
+    def test_wrong_extension_kind_or_folder(self):
+        self.assertIsNone(self.ok("frame", "note.txt"))
+        self.assertIsNone(self.ok("frame", "a.svg"))
+        self.assertIsNone(self.ok("background", "a.jpg"))
+        self.assertIsNone(self.ok("bogus", "a.jpg"))
+
+
+class ListImagesTests(unittest.TestCase):
+    def test_listing_follows_folder_changes(self):
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("photos/background", "car"):
+                os.makedirs(os.path.join(d, sub))
+            self.assertEqual(media.list_images(d)["frame"], [])
+            open(os.path.join(d, "photos", "b.png"), "w").write("x")
+            open(os.path.join(d, "photos", "A.jpg"), "w").write("x")
+            self.assertEqual(media.list_images(d)["frame"], ["A.jpg", "b.png"])
+            os.remove(os.path.join(d, "photos", "A.jpg"))
+            self.assertEqual(media.list_images(d)["frame"], ["b.png"])
+
+
+if __name__ == "__main__":
+    unittest.main()

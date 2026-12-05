@@ -21,6 +21,7 @@ from .const import (
     DOMAIN,
     PANEL_COMPONENT,
     PANEL_URL_PATH,
+    URL_FONT_FILES,
     URL_FRONTEND,
 )
 from .store import HomieStore
@@ -53,8 +54,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not domain_data.get("registered"):
         # Only the dashboard code is served as static (public) files. Photos go through an
         # authenticated view and are handed out as time-limited signed URLs.
+        # The bundled font files never change for a given release, so browsers may keep them; everything else
+        # stays uncached so an update is picked up straight away. The more specific path is listed first.
+        frontend_dir = Path(__file__).parent / "frontend"
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(URL_FRONTEND, str(Path(__file__).parent / "frontend"), cache_headers=False)]
+            [
+                StaticPathConfig(URL_FONT_FILES, str(frontend_dir / "fonts" / "files"), cache_headers=True),
+                StaticPathConfig(URL_FRONTEND, str(frontend_dir), cache_headers=False),
+            ]
         )
         hass.http.register_view(HomiePhotoView(hass, media_dir))
         async_register_commands(hass)

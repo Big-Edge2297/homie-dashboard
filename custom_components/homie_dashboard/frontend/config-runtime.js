@@ -15,11 +15,11 @@ try { _homieBridge = (window.parent && window.parent !== window) ? window.parent
 
 /* Short-lived session token, refreshed in the background (HA tokens last 30 min). */
 let HA_TOKEN = _homieBridge ? (_homieBridge.token || "") : "";
-window.homieRefreshToken = function () {
-  if (!_homieBridge) return Promise.resolve();
-  return _homieBridge.getToken().then(function (t) { HA_TOKEN = t; }).catch(function (e) { console.warn("[Homie] token refresh failed", e); });
+window.homieRefreshToken = function (force) {   // resolves true when a usable token was obtained, false when it could not be renewed. force: ask Home Assistant for a new one even if the current one looks valid
+  if (!_homieBridge) return Promise.resolve(false);
+  return _homieBridge.getToken(force === true).then(function (t) { HA_TOKEN = t; return !!t; }).catch(function (e) { console.warn("[Homie] token refresh failed", e); return false; });
 };
-if (_homieBridge) setInterval(window.homieRefreshToken, 5 * 60 * 1000);
+if (_homieBridge) setInterval(function () { window.homieRefreshToken(); }, 5 * 60 * 1000);
 
 /* A tablet that sleeps pauses its timers, so the token can be stale when the screen wakes up.
  * Home Assistant counts every request with a bad token toward an IP ban, so make sure the token
@@ -40,7 +40,7 @@ window.homieEnsureToken = function () {
       var nh = Object.assign({}, h); delete nh.authorization; nh.Authorization = "Bearer " + HA_TOKEN;
       return origFetch(input, Object.assign({}, init, { headers: nh }));
     }).then(function (res) {
-      if (res && res.status === 401) { pausedUntil = Date.now() + 60000; window.homieRefreshToken(); }   // do not keep hammering Home Assistant
+      if (res && res.status === 401) { pausedUntil = Date.now() + 60000; window.homieRefreshToken(true); }   // do not keep hammering Home Assistant
       return res;
     });
   };

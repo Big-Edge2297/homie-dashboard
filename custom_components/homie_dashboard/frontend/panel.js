@@ -95,11 +95,11 @@ class HomieDashboardPanel extends HTMLElement {
     return h.auth || (h.connection && h.connection.options && h.connection.options.auth);
   }
 
-  async _freshToken() {
+  async _freshToken(force) {
     const a = this._auth();
     if (!a) throw new Error("No Home Assistant auth available");
     const exp = a.data && a.data.expires;
-    if (a.expired || (exp && exp - Date.now() < 120000)) await a.refreshAccessToken();
+    if (force || a.expired || (exp && exp - Date.now() < 120000)) await a.refreshAccessToken();
     this._token = a.accessToken || (a.data && a.data.access_token) || "";
     return this._token;
   }
@@ -122,7 +122,7 @@ class HomieDashboardPanel extends HTMLElement {
       get timeZone() { return self._hass && self._hass.config && self._hass.config.time_zone; },
       get isAdmin() { return !!(self._hass && self._hass.user && self._hass.user.is_admin); },
       hass: () => self._hass,
-      getToken: () => self._freshToken(),
+      getToken: (force) => self._freshToken(!!force),
       async saveConfig(payload) {
         const msg = { type: "homie_dashboard/set_config", config: payload.config || {}, settings: payload.settings || {} };
         // undefined = keep the stored alarm code, "" = remove it, text = replace it

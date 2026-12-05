@@ -238,9 +238,10 @@ Prefer to stay on the old version? It remains available as release [v4.3.0](http
 - **Photos require authentication.** Pictures in `/config/homie_dashboard/photos/` are served through an authenticated endpoint. The dashboard receives time-limited signed links (valid for 12 hours, tied to the signed-in session, refreshed automatically), so someone who can only reach your instance URL cannot download them.
 - **No third-party requests.** All fonts are bundled with the integration, so nothing is loaded from Google. The only outside request is the dashboard's check for a newer Homie release on GitHub.
 - The dashboard is only reachable by signed-in Home Assistant users. You can restrict it to administrators in the integration's **Configure** options.
+- **Who can read and change what.** Any signed-in user who can open the dashboard can read its configuration (entity names, camera settings and so on). Only administrators can change it.
+- **Removing the integration keeps your settings,** so adding it again restores them. To delete them, use **Reset everything** in the setup wizard before you remove it.
 - **Anything you set in the wizard is escaped** before it is shown (names, labels, icons, colours, entity states), so a value that contains markup is displayed as text and never runs.
 - **Camera streams use no public server.** When Home Assistant provides none, Homie does not fall back to a third-party STUN server, so your tablet's address is not sent to anyone. If you watch cameras from outside your network and need one, add your own under **Own STUN or TURN servers** in the wizard's **Cameras** step.
-- **The alarm code is stored in plain text** in Home Assistant's private `.storage` folder, so it is also inside Home Assistant backups. Keep your backups private. The setup wizard's own backup file never contains it.
 - For remote access use a VPN (e.g. WireGuard) or Home Assistant Cloud. Never expose Home Assistant to the internet without proper protection.
 
 </details>

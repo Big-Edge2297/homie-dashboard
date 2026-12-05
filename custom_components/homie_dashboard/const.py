@@ -6,6 +6,7 @@ PANEL_URL_PATH = "homie-dashboard"
 PANEL_COMPONENT = "homie-dashboard-panel"
 
 URL_FRONTEND = "/homie_dashboard_static"
+URL_FONT_FILES = URL_FRONTEND + "/fonts/files"
 URL_PHOTOS = "/api/homie_dashboard/photos"
 
 CONF_TITLE = "sidebar_title"

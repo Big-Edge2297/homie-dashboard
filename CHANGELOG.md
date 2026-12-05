@@ -3,6 +3,37 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.3.0] - 2026-12-05
+
+A reliability and polish release from two full audits. It includes everything planned for 5.2.1, which was never published.
+
+### Fixed
+- **No endless reconnecting after Home Assistant rejects the session.** Before, a tablet whose session had been revoked tried to sign in again every 30 seconds with the same token, which could get its address banned. It now stops, shows "Home Assistant session expired", asks Home Assistant for a new token once, and tries again only when a different token is received (for example when the screen wakes up or the network returns, at most once a minute).
+- **The dashboard no longer stays blank when the browser blocks storage.** Saving or reading the theme, the exit-gesture hint, the version check and the background mode now fail quietly.
+- **Car is now available as a Startup screen and in the Screensaver rotation** (the option shows once a car is set up). The `?screen=car` link already worked.
+- **The status row on the Overview** (Doors, Windows, Alarm and so on) now centres a short last row, and its dividers are consistent.
+- **Long plant names** in the Plants card are cut off with "…" instead of wrapping and pushing their row out of line.
+- **A photo address with a null character** now answers "not found" instead of a server error.
+- **Media player pictures** are quoted safely when used as a background.
+
+### Changed
+- **Less work on busy systems.** The screen is redrawn at most once every 200 ms, however many state changes Home Assistant sends (power meters, trackers and similar), which saves battery and CPU on tablets.
+- **The photo list is remembered** until a photo folder changes, instead of being read from disk on every page load.
+- **Bundled font files are cached by the browser** (they never change within a release), so a tablet reload downloads less. The dashboard code itself is still never cached, so updates arrive straight away.
+- **Calmer calendar month view:** the tint on days with events is softer, so events and today stand out more.
+- **Reduced motion:** when the device is set to reduce motion or remove animations, Homie's animations and transitions finish instantly.
+- Entity IDs are now encoded in the addresses used to talk to Home Assistant (hardening; normal IDs are unchanged).
+- The Cameras step now says that TURN credentials are visible to every signed-in user.
+- **README screenshots are sharper:** captured at twice the resolution and saved at 1600×1000.
+- The README documents the browser version Homie needs, who can read and change the configuration, and that removing the integration keeps your settings. `SECURITY.md` now links the private reporting page and says only 5.x is supported.
+
+### Removed
+- Unused code: the old Overview 3 alarm highlight block (it read a setting that does not exist; the alarm badge is updated elsewhere), `closeSecurityOverlay`, `toggleModeLauncher`, `carRefresh` and two unused variables.
+
+### Development
+- Added unit tests for the photo folder checks (`tests/`), and a "Code checks" job that runs them and checks the JavaScript syntax. The Validate workflow runs with read-only permissions.
+- Dependabot now keeps the GitHub Actions used by the workflows up to date.
+
 ## [5.2.0] - 2026-11-27
 
 **Homie Dashboard is now in the Home Assistant Marketplace.** This release also adds the Kiosk Satellite guide with `?screen=` deeplinks, a new Car dashboard, a redesigned setup wizard, and every security fix from 5.0.0 to 5.1.3.

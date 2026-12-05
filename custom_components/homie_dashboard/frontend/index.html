@@ -15,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- DASHBOARD VERSION — update this when releasing a new version -->
-<script>const DASHBOARD_VERSION = "5.3.0";</script>
+<script>const DASHBOARD_VERSION = "5.3.1";</script>
 <!-- GITHUB REPO — used only to check for the latest tagged release in Settings -->
 <script>const GITHUB_REPO = "Big-Edge2297/homie-dashboard";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -418,18 +418,19 @@
     text-align: center;
   }
 
-  /* 10 half-columns, each tile spans 2: keeps five tiles per row and lets an
-     incomplete last row sit centred (renderHomeStats sets its start column). */
+  /* Rows of up to five tiles; an incomplete last row is centred. Each tile is at least as wide as its
+     label (min-width auto), so long labels widen the tile instead of overlapping the next one. */
   .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
+    display: flex;
+    flex-direction: column;
     max-width: 37.5rem;
     width: 100%;
     align-self: center;
     row-gap: 0.5rem;
   }
+  .stat-row { display: flex; justify-content: center; }
+  .stat-row > .stat { flex: 0 0 20%; box-sizing: border-box; }
   .stat {
-    grid-column: span 2;
     padding: 0.6rem 0.6rem;
     text-align: center;
     border-left: 1px solid var(--ac-4);
@@ -457,10 +458,10 @@
   /* Indoor AQI's summary row has 6 tiles instead of the home screen's 5 —
      override the column count and fix up the divider math accordingly. */
   .aqi-kpi-row {
+    display: grid;
     grid-template-columns: repeat(6, 1fr);
     max-width: 47.5rem;
   }
-  .aqi-kpi-row .stat { grid-column: auto; }
   .aqi-kpi-row .stat:first-child { border-left: none; }
 
   /* ─── BOTTOM AREA ─── */
@@ -5601,8 +5602,6 @@
   }
   /* Stats grid (reuse same grid, smaller font) */
   .ov2-stats {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
     max-width: 37.5rem;
     width: 100%;
     align-self: center;
@@ -11816,13 +11815,16 @@ const activeControls = CONFIG.controls;
  */
 function renderHomeStats(prefix) {
   prefix = prefix || 'hs';
-  const _n = CONFIG.homeStats.length, _last = _n % 5;
-  return CONFIG.homeStats.map((s, i) => `
-    <div class="stat${i % 5 === 0 ? " stat-rs" : ""}"${_last && i === _n - _last ? ` style="grid-column:${(10 - 2 * _last) / 2 + 1} / span 2"` : ""}>
+  const tile = (s, i) => `
+    <div class="stat${i % 5 === 0 ? " stat-rs" : ""}">
       <div class="stat-label">${escapeHtml(s.label)}</div>
       <div class="stat-value" id="${prefix}-${escapeHtml(s.label.replace(/\s/g,'_'))}">—</div>
-    </div>
-  `).join('');
+    </div>`;
+  let html = "";
+  for (let i = 0; i < CONFIG.homeStats.length; i += 5) {
+    html += `<div class="stat-row">${CONFIG.homeStats.slice(i, i + 5).map((s, k) => tile(s, i + k)).join("")}</div>`;
+  }
+  return html;
 }
 
 /**

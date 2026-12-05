@@ -3,6 +3,11 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.3.1] - 2026-12-05
+
+### Fixed
+- **Overview status row:** with only a few status tiles, long labels (for example "Charger Cable" next to "Status Charge Mode") overlapped each other. This came from the centring added in 5.3.0. The tiles are now laid out in centred rows of up to five, and each tile is at least as wide as its label. Reported in #32.
+
 ## [5.3.0] - 2026-12-05
 
 A reliability and polish release from two full audits. It includes everything planned for 5.2.1, which was never published.

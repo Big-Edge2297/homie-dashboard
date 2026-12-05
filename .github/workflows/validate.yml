@@ -7,6 +7,9 @@ on:
     - cron: "0 3 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   hacs:
     name: HACS
@@ -16,6 +19,17 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+
+  checks:
+    name: Code checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v
+      - name: JavaScript syntax
+        run: |
+          for f in custom_components/homie_dashboard/frontend/*.js; do node --check "$f"; done
 
   hassfest:
     name: Hassfest

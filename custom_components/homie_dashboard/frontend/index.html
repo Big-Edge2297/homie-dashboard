@@ -15,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- DASHBOARD VERSION — update this when releasing a new version -->
-<script>const DASHBOARD_VERSION = "5.4.0";</script>
+<script>const DASHBOARD_VERSION = "5.4.1";</script>
 <!-- GITHUB REPO — used only to check for the latest tagged release in Settings -->
 <script>const GITHUB_REPO = "Big-Edge2297/homie-dashboard";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -418,14 +418,12 @@
     text-align: center;
   }
 
-  /* Ten half-columns, every tile spans two, so all tiles are the same width and the dividers line up from row
-     to row. A short last row is centred by giving its first tile a start column (renderHomeStats). The column
-     width is a fifth of the row or, when a label is wider than that, the widest label (--stat-min, measured by
-     _fitStatGrid), so long labels never overlap their neighbours. */
+  /* Two half-columns per tile (--stat-cols = 2 x tiles per row, set by _fitStatGrid) so all tiles are the same
+     width, the dividers line up from row to row and a short last row can be centred. Tiles per row is as many as
+     fit (at most 5) given the widest label, so long labels never overlap or run off the screen. */
   .hero-stats {
     display: grid;
-    grid-template-columns: repeat(10, max(10%, calc(var(--stat-min, 0px) / 2)));
-    justify-content: safe center;
+    grid-template-columns: repeat(var(--stat-cols, 10), minmax(0, 1fr));
     max-width: 37.5rem;
     width: 100%;
     align-self: center;
@@ -11866,8 +11864,10 @@ function renderHomeStats(prefix) {
 }
 
 /**
- * _fitStatGrid — makes every tile at least as wide as the widest label or value, so long text never overlaps
- * its neighbour (the grid's column width is --stat-min / 2; see .hero-stats). Skipped while the grid is hidden.
+ * _fitStatGrid — lays the status tiles out in rows that fit the screen. Every tile is as wide as the widest
+ * label or value (but never narrower than a fifth of the row), so long text never overlaps its neighbour, and
+ * as many tiles as fit go on a row (at most 5). The grid has two half-columns per tile so a short last row
+ * can be centred. Skipped while the grid is hidden.
  */
 const _statFitWatched = new WeakSet();
 function _fitStatGrid(prefix) {
@@ -11879,20 +11879,40 @@ function _fitStatGrid(prefix) {
     new ResizeObserver(() => _fitStatGrid(prefix)).observe(grid);
   }
   if (!grid.offsetParent) return;
+  const tiles = [...grid.querySelectorAll(".stat")];
+  const parent = grid.parentElement;
+  if (!tiles.length || !parent) return;
+  // The row may use the width of the screen area around it. The parent shrinks to fit the grid, so measure its
+  // parent instead (its width does not depend on the grid, which would make the layout jitter).
+  const pcs = getComputedStyle(parent);
+  const host = parent.parentElement || parent;
+  const space = host.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+  const capPx = 37.5 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+  const baseW = Math.min(capPx, space);
+  if (!(space > 0 && baseW > 0)) return;
   let widest = 0;
   grid.querySelectorAll(".stat-label, .stat-value").forEach(el => {
     const r = document.createRange();
     r.selectNodeContents(el);
     widest = Math.max(widest, r.getBoundingClientRect().width);
   });
-  const tile = grid.querySelector(".stat");
-  const cs = tile && getComputedStyle(tile);
-  const pad = cs ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1 : 0;
-  const want = widest ? Math.ceil(widest + pad) : 0;
-  if (grid.dataset.statMin !== String(want)) {
-    grid.dataset.statMin = String(want);
-    grid.style.setProperty("--stat-min", want + "px");
-  }
+  const cs = getComputedStyle(tiles[0]);
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1;
+  const tileW = Math.max(Math.ceil(widest + pad), baseW / 5);
+  const perRow = Math.max(1, Math.min(5, Math.floor(space / tileW + 0.01)));   // + 0.01: x / (x / 5) can come out just under 5
+  const needed = perRow * tileW;
+  // Wider than the default row: let the grid grow (it stays centred) instead of overflowing sideways.
+  grid.style.width = needed > baseW + 0.5 ? Math.ceil(needed) + "px" : "";
+  grid.style.maxWidth = needed > baseW + 0.5 ? "none" : "";
+  const n = tiles.length, last = n % perRow;
+  const key = perRow + "|" + n;
+  if (tiles.every(t => t.dataset.fit === key)) return;   // tiles are re-created when the grid is re-rendered
+  grid.style.setProperty("--stat-cols", String(2 * perRow));
+  tiles.forEach((t, i) => {
+    t.dataset.fit = key;
+    t.classList.toggle("stat-rs", i % perRow === 0);
+    t.style.gridColumn = (last && i === n - last) ? `${perRow - last + 1} / span 2` : "";
+  });
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { _fitStatGrid("hs"); _fitStatGrid("ov2hs"); });
 

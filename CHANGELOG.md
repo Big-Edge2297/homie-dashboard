@@ -3,6 +3,11 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.4.1] - 2026-12-06
+
+### Fixed
+- **Overview status tiles with long names** (issue #32): when only a few tiles had long names, for example "Charger cable status" and "Charger charge mode" on a phone-sized screen, the row sat to the right of centre and ran off the edge of the screen. The row now fits the space around it: it places as many tiles on a row as fit (up to five), keeps every tile the same width so the dividers line up, and always stays centred.
+
 ## [5.4.0] - 2026-12-06
 
 ### Changed

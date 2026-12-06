@@ -683,7 +683,7 @@ function collectExtras2() {
     pr.entities = (Array.isArray(pr.entities) ? pr.entities : []).filter(function (e) { return C.isPlain(e) && e.entity; });
     pr.entities.forEach(function (e) { e.room = (e.room || "").trim() || areaOf(e.entity) || "Room"; if (e.type !== "animal") e.type = "person"; });
     if (!pr.entities.length) delete cfg.presence;
-    else { if (pr.hoursOfHistory != null) pr.hoursOfHistory = Math.min(72, Math.max(1, Math.round(Number(pr.hoursOfHistory)) || 6)); if (pr.limit != null) pr.limit = Math.min(200, Math.max(1, Math.round(Number(pr.limit)) || 20)); }
+    else { delete pr.hoursOfHistory; if (pr.limit != null) pr.limit = Math.min(200, Math.max(1, Math.round(Number(pr.limit)) || 20)); }
   }
 }
 
@@ -1720,7 +1720,6 @@ var steps = [
     m.appendChild(sc);
     var tc = h("div", { class: "card" }, h("h3", {}, "Timeline"));
     tc.appendChild(h("div", { class: "grid2", style: "margin-top:8px" },
-      field("Hours of history", h("input", { type: "number", min: "1", max: "72", value: pr.hoursOfHistory == null ? 6 : pr.hoursOfHistory, oninput: function (e) { pr.hoursOfHistory = Math.min(72, Math.max(1, Number(e.target.value) || 6)); } }), "How far back the timeline starts. You can switch between 3, 6, 12 and 24 hours on the screen itself, and that choice wins."),
       field("Most detections listed", h("input", { type: "number", min: "1", max: "200", value: pr.limit == null ? 20 : pr.limit, oninput: function (e) { pr.limit = Math.min(200, Math.max(1, Number(e.target.value) || 20)); } }), "The timeline shows the newest detections first.")));
     m.appendChild(tc);
   } },

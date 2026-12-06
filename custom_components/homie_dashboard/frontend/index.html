@@ -15,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- DASHBOARD VERSION — update this when releasing a new version -->
-<script>const DASHBOARD_VERSION = "5.3.1";</script>
+<script>const DASHBOARD_VERSION = "5.4.0";</script>
 <!-- GITHUB REPO — used only to check for the latest tagged release in Settings -->
 <script>const GITHUB_REPO = "Big-Edge2297/homie-dashboard";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -418,19 +418,21 @@
     text-align: center;
   }
 
-  /* Rows of up to five tiles; an incomplete last row is centred. Each tile is at least as wide as its
-     label (min-width auto), so long labels widen the tile instead of overlapping the next one. */
+  /* Ten half-columns, every tile spans two, so all tiles are the same width and the dividers line up from row
+     to row. A short last row is centred by giving its first tile a start column (renderHomeStats). The column
+     width is a fifth of the row or, when a label is wider than that, the widest label (--stat-min, measured by
+     _fitStatGrid), so long labels never overlap their neighbours. */
   .hero-stats {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(10, max(10%, calc(var(--stat-min, 0px) / 2)));
+    justify-content: safe center;
     max-width: 37.5rem;
     width: 100%;
     align-self: center;
     row-gap: 0.5rem;
   }
-  .stat-row { display: flex; justify-content: center; }
-  .stat-row > .stat { flex: 0 0 20%; box-sizing: border-box; }
   .stat {
+    grid-column: span 2;
     padding: 0.6rem 0.6rem;
     text-align: center;
     border-left: 1px solid var(--ac-4);
@@ -458,10 +460,10 @@
   /* Indoor AQI's summary row has 6 tiles instead of the home screen's 5 —
      override the column count and fix up the divider math accordingly. */
   .aqi-kpi-row {
-    display: grid;
     grid-template-columns: repeat(6, 1fr);
     max-width: 47.5rem;
   }
+  .aqi-kpi-row .stat { grid-column: auto; }
   .aqi-kpi-row .stat:first-child { border-left: none; }
 
   /* ─── BOTTOM AREA ─── */
@@ -3431,6 +3433,35 @@
   .mood-bubble.selected .habit-label {
     color: var(--accent);
   }
+
+  /* ── "Not set up yet" hint (a dashboard opened with nothing configured) ── */
+  .setup-hint-backdrop {
+    position: fixed; inset: 0; z-index: 9500;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.55);
+    opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
+  }
+  .setup-hint-backdrop.open { opacity: 1; pointer-events: auto; }
+  .setup-hint {
+    width: min(22rem, calc(100vw - 2.5rem));
+    padding: 1.4rem 1.4rem 1.1rem;
+    border-radius: 18px;
+    background: #141416;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .setup-hint-title { font-size: 0.95rem; font-weight: 500; color: #fff; margin-bottom: 0.5rem; }
+  .setup-hint-text { font-size: 0.75rem; line-height: 1.55; color: rgba(255,255,255,0.55); margin-bottom: 1.1rem; }
+  .setup-hint-actions { display: flex; gap: 0.6rem; justify-content: center; }
+  .setup-hint-btn {
+    padding: 0.55rem 1.1rem; border-radius: 10px; cursor: pointer;
+    font: inherit; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+    background: transparent; color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .setup-hint-btn.primary { color: var(--accent-hi, #d4ae78); border-color: var(--accent-hi, #d4ae78); background: var(--ac-15); }
 
   /* ── Calendar event card ── */
   /* ── History overlay (habits & mood) ── */
@@ -10618,6 +10649,10 @@ function _refreshWeatherFS() {
 function openWeatherFS() {
   haptic("light");
   _closeLauncher && _closeLauncher();
+  if (!(CONFIG.weather && CONFIG.weather.entity)) {   // no weather entity configured
+    if (_isUserTap()) _showSetupHint("Weather", "No weather entity has been chosen yet.");
+    return;
+  }
   _wfsOpen = true;
   _refreshWeatherFS();
   document.getElementById("weather-fs-overlay").classList.add("open");
@@ -10651,6 +10686,12 @@ let _sfsInterval = null;
 function openSolarFS() {
   haptic("light");
   _closeLauncher && _closeLauncher();
+  const _sol = CONFIG.solar || {};
+  const _solLegacy = (CONFIG.floorSensors || []).find(f => f.label === "Solar");
+  if (!((_sol.stats && _sol.stats.length) || (_sol.sensorRow && _sol.sensorRow.length) || (_solLegacy && _solLegacy.sensors && _solLegacy.sensors.length))) {   // no solar sensors configured
+    if (_isUserTap()) _showSetupHint("Solar", "No solar or energy sensors have been chosen yet.");
+    return;
+  }
   _sfsOpen = true;
   document.getElementById("solar-fs-overlay").classList.add("open");
   _sfsRefresh();
@@ -11815,17 +11856,45 @@ const activeControls = CONFIG.controls;
  */
 function renderHomeStats(prefix) {
   prefix = prefix || 'hs';
-  const tile = (s, i) => `
-    <div class="stat${i % 5 === 0 ? " stat-rs" : ""}">
+  const _n = CONFIG.homeStats.length, _last = _n % 5;
+  return CONFIG.homeStats.map((s, i) => `
+    <div class="stat${i % 5 === 0 ? " stat-rs" : ""}"${_last && i === _n - _last ? ` style="grid-column:${(10 - 2 * _last) / 2 + 1} / span 2"` : ""}>
       <div class="stat-label">${escapeHtml(s.label)}</div>
       <div class="stat-value" id="${prefix}-${escapeHtml(s.label.replace(/\s/g,'_'))}">—</div>
-    </div>`;
-  let html = "";
-  for (let i = 0; i < CONFIG.homeStats.length; i += 5) {
-    html += `<div class="stat-row">${CONFIG.homeStats.slice(i, i + 5).map((s, k) => tile(s, i + k)).join("")}</div>`;
-  }
-  return html;
+    </div>
+  `).join('');
 }
+
+/**
+ * _fitStatGrid — makes every tile at least as wide as the widest label or value, so long text never overlaps
+ * its neighbour (the grid's column width is --stat-min / 2; see .hero-stats). Skipped while the grid is hidden.
+ */
+const _statFitWatched = new WeakSet();
+function _fitStatGrid(prefix) {
+  const grid = document.getElementById(prefix === "ov2hs" ? "ov2-stats" : "hero-stats");
+  if (!grid) return;
+  // Re-fit when the grid first becomes visible (a hidden screen has no measurable text) and when fonts arrive.
+  if (!_statFitWatched.has(grid) && typeof ResizeObserver === "function") {
+    _statFitWatched.add(grid);
+    new ResizeObserver(() => _fitStatGrid(prefix)).observe(grid);
+  }
+  if (!grid.offsetParent) return;
+  let widest = 0;
+  grid.querySelectorAll(".stat-label, .stat-value").forEach(el => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    widest = Math.max(widest, r.getBoundingClientRect().width);
+  });
+  const tile = grid.querySelector(".stat");
+  const cs = tile && getComputedStyle(tile);
+  const pad = cs ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1 : 0;
+  const want = widest ? Math.ceil(widest + pad) : 0;
+  if (grid.dataset.statMin !== String(want)) {
+    grid.dataset.statMin = String(want);
+    grid.style.setProperty("--stat-min", want + "px");
+  }
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { _fitStatGrid("hs"); _fitStatGrid("ov2hs"); });
 
 /**
  * _refreshStatGrid — shared logic for populating a stat grid by prefix.
@@ -11859,6 +11928,7 @@ function _refreshStatGrid(prefix) {
     el.textContent = display;
     el.className = "stat-value " + cls;
   }
+  _fitStatGrid(prefix);
 }
 
 /**
@@ -14992,6 +15062,12 @@ function getRelativeTime(timestamp) {
  */
 async function openPetStats() {
   haptic("light");
+  const _pet = CONFIG.petStats || {};
+  const _petSet = ["litterCount","litterLast","litterCounter","foodCount","foodWeight","foodDes","waterVol","waterFilter","litterCleanBoolean"].some(k => _pet[k]);
+  if (!_petSet) {   // no pet sensors configured
+    if (_isUserTap()) _showSetupHint("Pet Stats", "No pet feeder, litter or water sensors have been chosen yet.");
+    return;
+  }
   document.getElementById("pet-overlay").classList.add("open");
   const sensors = CONFIG.petStats;
   const keys = Object.keys(sensors);
@@ -15618,6 +15694,10 @@ let _npLsArtWrap = null; // cached reference — set on open, cleared on close
 function openNowPlayingFS() {
   haptic("light");
   _closeLauncher();
+  if (!(Array.isArray(CONFIG.musicPlayers) && CONFIG.musicPlayers.some(p => p && p.entity))) {   // no media players configured
+    if (_isUserTap()) _showSetupHint("Now Playing", "No media players have been chosen yet.");
+    return;
+  }
   _npFsOpen = true;
   _npLsArtWrap = document.querySelector(".np-ls-art-wrap"); // cache once on open
   document.getElementById("nowplaying-overlay").classList.add("open");
@@ -16078,6 +16158,10 @@ function openCameras() {
   const logBtn = document.getElementById("cam-log-btn");
   if (logBtn) logBtn.classList.remove("active");
   const cams = _getCamEntities();
+  if (!cams.length) {   // no cameras configured
+    if (_isUserTap()) _showSetupHint("Cameras", "No cameras have been chosen yet.", true);
+    return;
+  }
   const grid = document.getElementById("cam-grid");
 
   // ── Dynamic grid layout based on camera count ──────────────────────────────
@@ -17438,6 +17522,7 @@ function _parseEventDate(ev) {
 }
 
 function _isSameDay(a, b) {
+  if (!a || !b) return false;   // My Day not opened yet: nothing is selected
   return a.getFullYear() === b.getFullYear() &&
          a.getMonth()    === b.getMonth()    &&
          a.getDate()     === b.getDate();
@@ -17466,11 +17551,11 @@ const THEMES = {
   copper:     { name: "Deep Copper",      accent: '#b8745c', hi: '#d48c78', glow: 'rgba(184,116,92,0.2)' },
   terracotta: { name: "Terracotta",       accent: '#c97a58', hi: '#e09a7a', glow: 'rgba(201,122,88,0.2)'  },
   blue:       { name: "Steel Blue",       accent: '#5c8bb8', hi: '#78aad4', glow: 'rgba(92,139,184,0.2)' },
-  cyan:       { name: "Arctic Cyan",      accent: '#78d4d4', hi: '#5cb8b8', glow: 'rgba(120,212,212,0.2)' },
+  cyan:       { name: "Arctic Cyan",      accent: '#78d4d4', hi: '#8fe3e3', glow: 'rgba(120,212,212,0.2)' },
   emerald:    { name: "Emerald Green",    accent: '#5cb881', hi: '#78d49a', glow: 'rgba(92,184,129,0.2)' },
-  amethyst:   { name: "Amethyst Purple",  accent: '#b58ade', hi: '#8e6bb0', glow: 'rgba(181,138,222,0.2)' },
-  yellow:     { name: "Solar Yellow",     accent: '#f2cf41', hi: '#c2a32d', glow: 'rgba(242,207,65,0.2)'  },
-  crimson:    { name: "Crimson Red",      accent: '#e63946', hi: '#a32a33', glow: 'rgba(230,57,70,0.2)'   },
+  amethyst:   { name: "Amethyst Purple",  accent: '#b58ade', hi: '#c4a0ea', glow: 'rgba(181,138,222,0.2)' },
+  yellow:     { name: "Solar Yellow",     accent: '#f2cf41', hi: '#f7dc6b', glow: 'rgba(242,207,65,0.2)'  },
+  crimson:    { name: "Crimson Red",      accent: '#e63946', hi: '#ff6b76', glow: 'rgba(230,57,70,0.2)'   },
 };
 
 /* Storage can be blocked or full (private mode, restricted WebView). Never let that stop the dashboard. */
@@ -17635,9 +17720,9 @@ function _applyThemeGradientBg(ar, ag, ab, hr, hg, hb) {
 
   // Bloom opacities — three intensity levels (same dark base, varying bloom strength)
   const [o1, o2, o3, o4] =
-    bgMode === 'subtle'  ? [0.32, 0.20, 0.25, 0.15]   // subtle:  softest
-  : bgMode === 'radiant' ? [0.75, 0.55, 0.65, 0.42]   // radiant: maximum presence
-  :                        [0.55, 0.38, 0.45, 0.28];  // vivid:   default
+    bgMode === 'subtle'  ? [0.42, 0.28, 0.34, 0.20]   // subtle:  softest
+  : bgMode === 'radiant' ? [0.88, 0.66, 0.78, 0.52]   // radiant: maximum presence
+  :                        [0.66, 0.47, 0.56, 0.36];  // vivid:   default
 
   const bloom1  = `rgba(${ar},${ag},${ab},${o1})`;   // key bloom — top-left
   const bloom2  = `rgba(${ar},${ag},${ab},${o2})`;   // fill bloom — bottom-right
@@ -17645,22 +17730,22 @@ function _applyThemeGradientBg(ar, ag, ab, hr, hg, hb) {
   const bloom4  = `rgba(${ar},${ag},${ab},${o4})`;   // secondary — bottom-left
 
   // Both modes share the same near-black base — only bloom intensity differs
-  const bodyBase  = '#07080a';
-  const bodyBase2 = '#08090b';
+  const bodyBase  = '#08090c';
+  const bodyBase2 = '#0a0b0e';
   document.body.style.background = bodyBase;
 
   // Layered radial gradients — later entries sit below earlier ones
   const gradient = [
     // Top-centre vignette so the top bar clock always reads clearly
-    `radial-gradient(ellipse 60% 25% at 50% 0%, rgba(0,0,0,0.55) 0%, transparent 100%)`,
+    `radial-gradient(ellipse 60% 25% at 50% 0%, rgba(0,0,0,0.40) 0%, transparent 100%)`,
     // Bloom 3 — hi colour, top-right corner
-    `radial-gradient(ellipse 80% 80% at 100% 0%, ${bloom3} 0%, transparent 70%)`,
+    `radial-gradient(ellipse 85% 85% at 100% 0%, ${bloom3} 0%, transparent 75%)`,
     // Bloom 4 — accent, bottom-left corner
-    `radial-gradient(ellipse 80% 80% at 0% 100%, ${bloom4} 0%, transparent 80%)`,
+    `radial-gradient(ellipse 85% 85% at 0% 100%, ${bloom4} 0%, transparent 85%)`,
     // Bloom 2 — accent fill, bottom-right
-    `radial-gradient(ellipse 80% 80% at 100% 100%, ${bloom2} 0%, transparent 80%)`,
+    `radial-gradient(ellipse 85% 85% at 100% 100%, ${bloom2} 0%, transparent 85%)`,
     // Bloom 1 — accent key light, top-left (largest, most prominent)
-    `radial-gradient(ellipse 100% 90% at 0% 0%, ${bloom1} 0%, transparent 65%)`,
+    `radial-gradient(ellipse 105% 95% at 0% 0%, ${bloom1} 0%, transparent 72%)`,
     // Base canvas
     `linear-gradient(135deg, ${bodyBase2} 0%, ${bodyBase} 100%)`,
   ].join(', ');
@@ -18293,7 +18378,10 @@ function openThermostat() {
   haptic("light");
   _closeLauncher();
   _buildThermEntities();
-  if (!_thermEntities.length) return; // no climate entities configured
+  if (!_thermEntities.length) {   // no climate entities configured
+    if (_isUserTap()) _showSetupHint("Thermostat", "No climate entities have been chosen yet.");
+    return;
+  }
 
   _thermActive = 0;
   _buildThermTabs();
@@ -18573,11 +18661,45 @@ let _aqiChartCache   = {};    // { [roomIndex]: { co2, aqi, pm25, tvoc: number[]
 let _aqiSwipeAttached = false; // guards against re-attaching the swipe listener on every open
 
 /** openIndoorAQI — shows the Indoor AQI fullscreen overlay */
+/** _showSetupHint — a dashboard that was tapped with nothing configured.
+ *  Only for a real tap: startup and screensaver also call the open functions
+ *  and must stay silent. */
+function _isUserTap() {
+  const ev = window.event;
+  return !!(ev && (ev.type === "click" || ev.type === "pointerup" || ev.type === "touchend"));
+}
+function _showSetupHint(feature, what, plural) {
+  let el = document.getElementById("setup-hint-backdrop");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "setup-hint-backdrop";
+    el.className = "setup-hint-backdrop";
+    el.onclick = (e) => { if (e.target === el) _closeSetupHint(); };
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `
+    <div class="setup-hint" role="dialog" aria-modal="true">
+      <div class="setup-hint-title">${escapeHtml(feature)} ${plural ? "aren't" : "isn't"} set up yet</div>
+      <div class="setup-hint-text">${escapeHtml(what)} Add it in the Setup wizard, then it will appear here.</div>
+      <div class="setup-hint-actions">
+        <button class="setup-hint-btn" onclick="_closeSetupHint()">Not now</button>
+        <button class="setup-hint-btn primary" onclick="_closeSetupHint();try{window.parent.homieBridge.openSetup()}catch(e){alert('Open the dashboard from the Home Assistant sidebar to use the setup wizard.')}">Open setup</button>
+      </div>
+    </div>`;
+  requestAnimationFrame(() => el.classList.add("open"));
+}
+function _closeSetupHint() {
+  document.getElementById("setup-hint-backdrop")?.classList.remove("open");
+}
+
 function openIndoorAQI() {
   haptic("light");
   _closeLauncher();
   _aqiRooms = (CONFIG.indoorAqi && CONFIG.indoorAqi.rooms) || [];
-  if (!_aqiRooms.length) return; // no rooms configured
+  if (!_aqiRooms.length) {   // no rooms configured
+    if (_isUserTap()) _showSetupHint("Indoor AQI", "No air quality sensors have been chosen yet.");
+    return;
+  }
 
   _aqiActive = 0;
   _buildAqiTabs();
@@ -21328,7 +21450,7 @@ const SETTINGS_DEFAULTS = {
   screensaverRotate:   5,   // minutes between mode rotations
   screensaverModes:    ["overview1"],  // array of mode keys
   enabledOverviews:    ["overview1", "overview2", "overview3"],  // which overview screens are active/swipeable
-  presenceHours:       6,   // hours of history shown on the Indoor Presence timeline
+  presenceHours:       null, // null = 24h; set by the 3/6/12/24h buttons on the Presence screen
   favoriteDashboards:  ["thermostat-open-btn", "cameras-open-btn", "presence-open-btn", "np-fs-open-btn"],
 };
 
@@ -21913,9 +22035,6 @@ function openSettings() {
   const carReady = typeof window._carConfigured === "function" && window._carConfigured();
   ["sm-car-row", "ssm-car-row"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = carReady ? "" : "none"; });
 
-  // Sync presence window setting
-  const presHoursEl = document.getElementById("st-presence-hours");
-  if (presHoursEl) presHoursEl.value = _settings.presenceHours ?? 6;
 
   const nameEl = document.getElementById("st-dashboard-name");
   if (nameEl) nameEl.value = _settings.dashboardName || "";
@@ -21941,11 +22060,16 @@ function toggleSettingsSection(titleEl) {
   // Accordion behavior — collapse every other section in the settings
   // panel before opening the one that was just tapped, so only one is
   // ever expanded at a time.
-  document.querySelectorAll("#settings-overlay .settings-section-title").forEach(t => {
-    if (t !== titleEl) {
-      t.classList.remove("open");
-      t.nextElementSibling?.classList.remove("open");
-    }
+  // A section nested inside another one (the Time of Day slots) must not
+  // close the section that contains it, and only collapses its own siblings.
+  const parentBody = titleEl.parentElement?.closest(".settings-section-body");
+  const scope = parentBody || document.getElementById("settings-overlay") || document;
+  scope.querySelectorAll(".settings-section-title").forEach(t => {
+    if (t === titleEl) return;
+    const tb = t.nextElementSibling;
+    if (tb && tb.contains(titleEl)) return;   // an ancestor of the tapped section
+    t.classList.remove("open");
+    tb?.classList.remove("open");
   });
 
   titleEl.classList.toggle("open", !isOpen);
@@ -23552,6 +23676,10 @@ function closeCalendarView() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         <span class="settings-rail-label">Behavior</span>
       </button>
+      <button class="settings-rail-btn" id="settings-rail-setup" data-cat="setup" style="--cat-color:#34D399;--cat-color-rgb:52,211,153" onclick="switchSettingsCategory('setup')" title="Setup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span class="settings-rail-label">Setup</span>
+      </button>
       <button class="settings-rail-btn" id="settings-rail-about" data-cat="about" style="--cat-color:#FB923C;--cat-color-rgb:251,146,60" onclick="switchSettingsCategory('about')" title="About">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span class="settings-rail-label">About</span>
@@ -24285,17 +24413,22 @@ function closeCalendarView() {
     </div>
 
     
-<hr class="settings-divider">
-    <div class="settings-section-title" onclick="toggleSettingsSection(this)">
-      PRESENCE
-      <span class="settings-section-chevron"><svg width="12" height="12" aria-hidden="true"><use href="#icon-chevron-down"/></svg></span>
+</div>
+      <div class="settings-cat-panel" id="settings-cat-setup" data-cat="setup" style="display:none">
+  <div class="settings-cat-header" style="--cat-color:#34D399;--cat-color-rgb:52,211,153">
+    <span class="settings-cat-header-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+    <div>
+      <div class="settings-cat-header-title">Setup</div>
+      <div class="settings-cat-header-subtitle">Choose your rooms, devices and entities</div>
     </div>
-    <div class="settings-section-body">
-      <div class="settings-item">
-        <span class="settings-label">Show detections from last (hrs)</span>
-        <input class="settings-input--num" id="st-presence-hours" type="number" min="1" max="72" value="6" oninput="applyPresenceSetting('presenceHours', Math.max(1, Math.min(72, parseInt(this.value)||6)))">
-      </div>
+  </div>
+  <div class="settings-about-card">
+    <div>
+      <div class="settings-about-danger-title" style="color:#fff">Setup wizard</div>
+      <div class="settings-about-danger-subtitle">Change which lights, scenes, cameras and other entities are shown.</div>
     </div>
+    <button class="settings-reset" onclick="try{window.parent.homieBridge.openSetup()}catch(e){alert('Open the dashboard from the Home Assistant sidebar to use the setup wizard.')}">OPEN SETUP</button>
+  </div>
 </div>
       <div class="settings-cat-panel" id="settings-cat-about" data-cat="about" style="display:none">
   <div class="settings-cat-header" style="--cat-color:#FB923C;--cat-color-rgb:251,146,60">
@@ -24310,13 +24443,6 @@ function closeCalendarView() {
     <div class="settings-version-latest" id="settings-version-latest-row" style="display:none">
       Latest: <a href="https://github.com/Big-Edge2297/homie-dashboard/releases/latest" target="_blank" rel="noopener" style="text-transform:none">v<span id="settings-version-latest"></span></a><span class="settings-version-update-badge" id="settings-version-update-badge" style="display:none">Update available</span>
     </div>
-  </div>
-  <div class="settings-about-card">
-    <div>
-      <div class="settings-about-danger-title" style="color:#fff">Setup wizard</div>
-      <div class="settings-about-danger-subtitle">Change which lights, scenes, cameras and other entities are shown.</div>
-    </div>
-    <button class="settings-reset" onclick="try{window.parent.homieBridge.openSetup()}catch(e){alert('Open the dashboard from the Home Assistant sidebar to use the setup wizard.')}">OPEN SETUP</button>
   </div>
   <div class="settings-about-card settings-about-danger">
     <div>
@@ -26224,7 +26350,7 @@ function closeCalendarView() {
     cfg.entities.forEach(e => { entityMap[e.entity] = e; });
     const ids = Object.keys(entityMap).join(",");
 
-    const hours = (_settings && _settings.presenceHours) || cfg.hoursOfHistory || 6;
+    const hours = _presenceHours();
     const end = new Date();
     const start = new Date(end.getTime() - hours * 3600 * 1000);
 
@@ -26292,12 +26418,15 @@ function closeCalendarView() {
 
   const PRESENCE_HOUR_PRESETS = [3, 6, 12, 24];
 
+  // Window shown on the timeline: the on-screen chip choice, else 24 hours.
+  function _presenceHours() {
+    const own = Number(_settings && _settings.presenceHours);
+    return own >= 1 ? own : 24;
+  }
+
   function _presenceSetHours(h) {
     _settings.presenceHours = h;
     if (typeof saveSettings === "function") saveSettings();
-    // Keep the Settings panel input in sync if it happens to be in the DOM
-    const settingsInput = document.getElementById("st-presence-hours");
-    if (settingsInput) settingsInput.value = h;
     _presenceRefresh();
   }
   window._presenceSetHours = _presenceSetHours;
@@ -26305,7 +26434,7 @@ function closeCalendarView() {
   function _presenceRenderWindowChips() {
     const wrap = document.getElementById("presence-window-chips");
     if (!wrap) return;
-    const current = (_settings && _settings.presenceHours) || 6;
+    const current = _presenceHours();
     wrap.innerHTML = PRESENCE_HOUR_PRESETS.map(h => `
       <button class="presence-chip${h === current ? ' active' : ''}" onclick="_presenceSetHours(${h})">${h}h</button>
     `).join("");
@@ -26316,7 +26445,7 @@ function closeCalendarView() {
     const dayLabel = document.getElementById("presence-day-label");
     if (!list) return;
 
-    const hours = (_settings && _settings.presenceHours) || 6;
+    const hours = _presenceHours();
     if (dayLabel) dayLabel.textContent = `Past ${hours} Hour${hours === 1 ? '' : 's'}`;
     _presenceRenderWindowChips();
 
@@ -26367,6 +26496,11 @@ function closeCalendarView() {
   window.openPresenceTimeline = function () {
     if (typeof haptic === "function") haptic("light");
     if (typeof _closeLauncher === "function") _closeLauncher();
+    const pcfg = (typeof CONFIG !== "undefined" && CONFIG.presence) || null;
+    if (!pcfg || !Array.isArray(pcfg.entities) || !pcfg.entities.length) {   // no presence sensors configured
+      if (_isUserTap()) _showSetupHint("Indoor Presence", "No presence or motion sensors have been chosen yet.");
+      return;
+    }
     document.getElementById("presence-overlay")?.classList.add("open");
     _presenceRefresh();
     clearInterval(_presenceRefreshTimer);

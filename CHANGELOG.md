@@ -3,6 +3,22 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.4.0] - 2026-12-06
+
+### Changed
+- **Brighter backgrounds.** The themed Overview background is about one step brighter in every Bloom intensity setting (Subtle, Vivid and Radiant), with softer blooms that reach further into the screen and a slightly lighter base. Everyone keeps their chosen setting; each one just looks brighter.
+- **Lighter highlight colour in four themes.** Arctic Cyan, Amethyst Purple, Solar Yellow and Crimson Red used a highlight colour darker than their accent, which made highlighted values (for example "On") hard to read on the brighter background. They now use a lighter highlight.
+- Refreshed README screenshots for the Overview screens and all themes.
+
+- **Clear message when a dashboard isn't set up.** Tapping Indoor AQI, Indoor Presence, Thermostat, Cameras, Weather, Solar, Pet Stats or Now Playing with nothing chosen used to do nothing (AQI, Thermostat), open a blank screen (Presence, Cameras, Now Playing) or show rows of dashes (Weather, Solar, Pet Stats). A short message now explains what is missing and offers to open the Setup wizard. Startup and screensaver stay silent.
+- **Setup wizard has its own button.** It moved out of About into a new Setup entry in Settings, between Behavior and About.
+- **Presence history window:** the "hours" setting is gone from Settings > Behavior and from the Setup wizard, because it clashed with the 3, 6, 12 and 24 hour buttons on the Presence screen. Those buttons are now the only control, and the default is 24 hours. A window already chosen on a device is kept.
+
+### Fixed
+- **Time of Day theme:** tapping Morning, Afternoon, Evening or Night opened its list and then closed the whole section straight away. The slot now opens in place and picking a theme keeps it open.
+- **Language setting:** changing the language before My Day had been opened raised an error that stopped the clock and My Day labels from updating straight away. It now applies immediately.
+- **Overview status row dividers:** since 5.3.1 the dividers in the second row no longer lined up with the first row, because each tile was sized to its own label. All tiles now share one width (a fifth of the row, or the widest label when that is wider), so rows line up, a short last row stays centred and long labels never overlap.
+
 ## [5.3.1] - 2026-12-05
 
 ### Fixed

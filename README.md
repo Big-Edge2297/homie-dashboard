@@ -145,7 +145,7 @@ To update later, repeat the steps and overwrite the folder. Your setup is stored
 <details>
 <summary><b>Show the setup wizard steps</b></summary>
 
-The wizard opens automatically the first time, and any time later from **Settings → About → Open setup** inside the dashboard.
+The wizard opens automatically the first time, and any time later from **Settings → Setup → Open setup** inside the dashboard.
 
 The steps are grouped into six sections along the top. A section with several steps shows them as a second row of tabs, sorted A to Z. **Back** and **Next** move through every step in the order below.
 

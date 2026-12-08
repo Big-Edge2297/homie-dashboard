@@ -111,11 +111,19 @@ Choose **one** of the options below, then continue with [Add the integration](#a
 <details open>
 <summary><b>Option A: Marketplace (recommended)</b>: Home Assistant 2026.11 or newer</summary>
 
+Homie Dashboard is in the Home Assistant Marketplace, built into Home Assistant 2026.11 and newer:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Big-Edge2297&repository=homie-dashboard&category=integration)
+
+Or by hand:
+
 1. Open **Settings → Marketplace** in Home Assistant. The first time, accept the warning about community integrations.
 2. Search for **Homie Dashboard** and click **Install**.
 3. If Home Assistant asks for a restart (a repair appears under **Settings → System → Repairs**), restart it. Otherwise the setup page opens straight away.
 
 You do not need a GitHub account to install from the catalog. Updates appear under **Settings → Updates**, and still need a restart.
+
+Installed Homie Dashboard v5 through HACS before? Nothing to do: when you update to 2026.11, the Marketplace takes over, and the integration stays installed and keeps getting updates.
 
 </details>
 
@@ -138,6 +146,13 @@ To update later, repeat the steps and overwrite the folder. Your setup is stored
 3. Choose the sidebar title and icon (you can change these later from the integration's **Configure** button) and submit.
 4. A new item appears in the sidebar. Open it and the [setup wizard](#setup-wizard) walks you through the rest. You do **not** need to create a dashboard yourself.
 5. If a wall tablet was already open, reload the page. In the Companion app clear the app **cache** (not storage), or just restart the app.
+
+### Removing
+
+1. Optional: to delete your saved setup too, open the setup wizard first and use **Reset everything**. Removing the integration alone keeps your settings, so adding it again restores them.
+2. Go to **Settings → Devices & services → Homie Dashboard**, open the three-dot menu and choose **Delete**. The sidebar item goes away.
+3. In **Settings → Marketplace**, open **Homie Dashboard** and remove it. For a manual install, delete `config/custom_components/homie_dashboard/` instead.
+4. Restart Home Assistant. If you added a Kiosk Satellite automation, delete it too.
 
 ---
 ## Setup wizard

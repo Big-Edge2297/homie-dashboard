@@ -113,9 +113,14 @@ class SignedUrlEncodingTests(unittest.TestCase):
 
     def _ha_sign(self, path):
         # What async_sign_path does with the path (homeassistant/components/http/auth.py): URL(path).path is decoded
-        from yarl import URL
-        url = URL(path)
-        return f"{url.path}?authSig=TOKEN", url.path
+        # yarl ships with Home Assistant but not on the plain CI runner; unquote decodes these names the same way
+        try:
+            from yarl import URL
+            decoded = URL(path).path
+        except ImportError:
+            from urllib.parse import unquote
+            decoded = unquote(path)
+        return f"{decoded}?authSig=TOKEN", decoded
 
     def test_special_names_round_trip(self):
         from urllib.parse import quote, urlsplit, unquote

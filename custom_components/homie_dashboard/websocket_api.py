@@ -20,7 +20,7 @@ from .const import (
     PHOTO_URL_TTL_HOURS,
     URL_PHOTOS,
 )
-from .media import list_images
+from .media import encode_signed_url, list_images
 
 
 def _can_use_saved_code(store, connection: websocket_api.ActiveConnection) -> bool:
@@ -50,7 +50,7 @@ async def _signed_photos(
         items = []
         for name in files:
             path = f"{URL_PHOTOS}/{kind}/{quote(name)}"
-            url = async_sign_path(hass, path, expiry, refresh_token_id=connection.refresh_token_id)
+            url = encode_signed_url(async_sign_path(hass, path, expiry, refresh_token_id=connection.refresh_token_id))
             items.append({"path": path, "url": url})
         result[kind] = items
     return result

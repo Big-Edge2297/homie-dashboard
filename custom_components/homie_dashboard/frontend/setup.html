@@ -38,13 +38,27 @@
   textarea { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; min-height:340px; }
   input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); flex:none; }
   .search { margin-bottom:10px; }
+  /* Searchable entity box (replaces a plain dropdown): type to narrow the list, pick with a tap, the arrow keys or Enter */
+  .combo { position:relative; }
+  .combo input[type=text], .row .extra .combo input[type=text] { padding-right:34px; text-overflow:ellipsis; width:100%; flex:none; }
+  .combo-btn { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:28px; height:28px; border:none; background:none; color:var(--muted); font:inherit; font-size:16px; line-height:1; cursor:pointer; border-radius:6px; }
+  .combo-pop { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; max-height:300px; overflow-y:auto; background:var(--card2); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.5); padding:4px; display:none; }
+  .combo.open .combo-pop { display:block; }
+  .combo-opt { padding:6px 9px; border-radius:7px; cursor:pointer; }
+  .combo-opt b, .combo-opt small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .combo-opt b { font-weight:500; }
+  .combo-opt small { color:var(--muted); font-size:11px; }
+  .combo-opt.active, .combo-opt:hover { background:rgba(212,174,120,.14); }
+  .combo-opt.sel b { color:var(--accent); }
+  .combo-head { padding:8px 9px 4px; color:var(--accent); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  .combo-note { padding:8px 9px; color:var(--muted); font-size:12px; }
   .area-head { display:flex; align-items:center; justify-content:space-between; margin:16px 0 6px; padding:0 2px; color:var(--accent); font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
   .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--line); }
   .row .nm { flex:1 1 220px; min-width:0; }
   .row .nm b { font-weight:500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .row .nm small { color:var(--muted); font-size:11px; }
   .row .extra { flex:2 1 300px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .row .extra input[type=text], .row .extra select { flex:1 1 130px; width:auto; }
+  .row .extra input[type=text], .row .extra select, .row .extra .combo { flex:1 1 130px; width:auto; }
   .row .extra label { font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center; }
   .row.missing .nm b { color:var(--danger); }
   .field { margin:12px 0; }
@@ -52,7 +66,7 @@
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
   details.card summary { cursor:pointer; font-weight:600; font-size:14px; }
-  .count { color:var(--muted); font-weight:400; margin-left:6px; }
+  .count { color:var(--muted); font-weight:400; margin-left:6px; white-space:nowrap; }
   .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--card2); border:1px solid var(--accent); padding:10px 18px; border-radius:10px; z-index:10; max-width:90%; }
   .danger-zone { border-color:rgba(229,102,95,.55); }
   .danger-zone h3 { color:var(--danger); }
@@ -70,9 +84,9 @@
   .days label.on { background:var(--accent); border-color:var(--accent); color:#111; font-weight:600; }
   .days input { display:none; }
 </style>
-<link rel="stylesheet" href="fonts/fonts.css">
-<script src="homie-common.js"></script>
-<script src="homie-defaults.js"></script>
+<link rel="stylesheet" href="fonts/fonts.css?v=5.5.0">
+<script src="homie-common.js?v=5.5.0"></script>
+<script src="homie-defaults.js?v=5.5.0"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -119,12 +133,16 @@ function areaOf(id) {
   return (a && H.areas && H.areas[a]) ? H.areas[a].name : "";
 }
 function nameOf(id) { var s = hass().states[id]; return (s && s.attributes && s.attributes.friendly_name) || id; }
-function entityList(domains) {
+/* Entities of these domains, sorted by area and name. Hidden entities and the ones Home Assistant files under
+ * "Configuration" or "Diagnostic" (for example a camera's privacy-mode switch) are left out to keep the lists short,
+ * unless `others` is true: then only those are returned. */
+function entityList(domains, others) {
   var H = hass();
   return Object.keys(H.states).filter(function (id) {
     if (domains.indexOf(id.split(".")[0]) < 0) return false;
     var r = H.entities && H.entities[id];
-    return !(r && (r.hidden || r.entity_category));
+    var extra = !!(r && (r.hidden || r.entity_category));
+    return others ? extra : !extra;
   }).map(function (id) { return { id: id, name: nameOf(id), area: areaOf(id) }; })
     .sort(function (a, b) { return (a.area ? 0 : 1) - (b.area ? 0 : 1) || a.area.localeCompare(b.area) || a.name.localeCompare(b.name); });
 }
@@ -291,7 +309,8 @@ function migrateLegacySecurity() {
 function initModels() {
   migrateLegacySecurity();
   model = parseControls(cfg.controls);
-  camMap = new Map((cfg.cameras || []).map(function (c) { return [c.entity, { label: c.label, motion: c.motionEntity || "" }]; }));
+  // x keeps the camera's other settings (for example recordingEntity or hidden) so a save from setup does not drop them
+  camMap = new Map((cfg.cameras || []).map(function (c) { return [c.entity, { label: c.label, motion: c.motionEntity || "", x: omit(c, ["label", "entity", "motionEntity"]) }]; }));
   musicMap = new Map((cfg.musicPlayers || []).map(function (p) { return [p.entity, { label: p.label }]; }));
   var labels = (cfg.calendarDashboard && cfg.calendarDashboard.labels) || {};
   calMap = new Map((cfg.calendarEntities || []).map(function (e) { return [e, { label: labels[e] || autoLabel(nameOf(e), "") }]; }));
@@ -366,7 +385,11 @@ function collect() {
   if (cfg.habitsMoodHistoryEntities) { var hh = cfg.habitsMoodHistoryEntities; Object.keys(hh).forEach(function (k) { if (!hh[k]) delete hh[k]; }); if (!Object.keys(hh).length) delete cfg.habitsMoodHistoryEntities; }
   cfg.garden = cfg.garden || {};
   cfg.garden.soilMoisture = Array.from(soilMap.entries()).map(function (e) { return Object.assign({ entity: e[0], label: e[1].label || autoLabel(nameOf(e[0]), "") }, e[1].x || {}); });
-  cfg.cameras = Array.from(camMap.entries()).map(function (e) { var o = { entity: e[0], label: e[1].label || nameOf(e[0]) }; if (e[1].motion) o.motionEntity = e[1].motion; return o; });
+  cfg.cameras = Array.from(camMap.entries()).map(function (e) {
+    var o = Object.assign({ entity: e[0], label: e[1].label || nameOf(e[0]) }, e[1].x || {});
+    if (e[1].motion) o.motionEntity = e[1].motion;
+    return o;
+  });
   cfg.musicPlayers = Array.from(musicMap.entries()).map(function (e) { return { entity: e[0], label: e[1].label || nameOf(e[0]) }; });
   cfg.calendarEntities = Array.from(calMap.keys());
   var old = cfg.calendarDashboard || {}, labels = {}, colors = {}, i = 0;
@@ -378,15 +401,106 @@ function collect() {
 }
 
 /* ───────────────────────── widgets ───────────────────────── */
+/* Remember the cards the user opened or closed, so they keep that state when their list is redrawn after a change.
+ * Opening a card in code also fires a "toggle" event (later, asynchronously): that one is skipped, so a card that was
+ * only opened automatically still follows the automatic rule next time. */
+function keepOpenState(d, set, key) {
+  var skip = d.open;
+  d.addEventListener("toggle", function () {
+    if (skip) { skip = false; return; }
+    if (d.open) set.add(key); else set.delete(key);
+  });
+}
+
+/* A searchable box for picking one entity. Type part of the name or entity id to narrow the list; the normal entities
+ * come first, then the configuration, diagnostic and hidden ones in their own group. onchange(value) is called with the
+ * chosen entity id ("" when cleared). */
 function entitySelect(domains, value, onchange, filter) {
-  var list = entityList(domains);
-  if (filter) list = list.filter(filter);
-  var sel = h("select", { onchange: function () { onchange(sel.value); } }, h("option", { value: "" }, "— none —"));
-  var seen = false;
-  list.forEach(function (e) { if (e.id === value) seen = true; sel.appendChild(h("option", { value: e.id, selected: e.id === value }, e.name + "  (" + e.id + ")")); });
-  if (value && !seen) sel.appendChild(h("option", { value: value, selected: true }, value + " (not found)"));
-  sel.value = value || "";
-  return sel;
+  var list = entityList(domains), more = entityList(domains, true);
+  if (filter) { list = list.filter(filter); more = more.filter(filter); }
+  var known = {};
+  list.concat(more).forEach(function (e) { known[e.id] = e; });
+  var MAX = 150, items = [], active = -1;
+  var wrap = h("div", { class: "combo" });
+  var input = h("input", { type: "text", autocomplete: "off", spellcheck: "false", autocapitalize: "off", autocorrect: "off", placeholder: "Search by name or entity id…" });
+  var btn = h("button", { type: "button", class: "combo-btn" });
+  var pop = h("div", { class: "combo-pop", role: "listbox" });
+  wrap.appendChild(input); wrap.appendChild(btn); wrap.appendChild(pop);
+
+  function labelOf(id) {
+    var e = known[id];
+    return e ? e.name + "  (" + id + ")" : id + (hass().states[id] ? "" : " (not found)");
+  }
+  // The button clears the choice only while the list is open (a stray tap on a closed box cannot wipe it);
+  // otherwise it opens or closes the list. "— none —" in the list clears it too.
+  function setBtn() {
+    var clear = !!value && wrap.classList.contains("open");
+    btn.textContent = clear ? "×" : "▾";
+    btn.title = clear ? "Clear" : "Show the list";
+  }
+  function showValue() {
+    input.value = value ? labelOf(value) : "";
+    setBtn();
+  }
+  function setActive(i) {
+    if (active >= 0 && items[active]) items[active].el.classList.remove("active");
+    active = i;
+    if (active >= 0 && items[active]) { items[active].el.classList.add("active"); items[active].el.scrollIntoView({ block: "nearest" }); }
+  }
+  function addOpt(id, name, sub) {
+    var el = h("div", { class: "combo-opt" + (id === value ? " sel" : ""), role: "option" }, h("b", {}, name), sub ? h("small", {}, sub) : null);
+    // mousedown, not click: picking must happen before the box loses focus
+    el.addEventListener("mousedown", function (ev) { ev.preventDefault(); choose(id); });
+    items.push({ id: id, el: el });
+    pop.appendChild(el);
+  }
+  function render(q) {
+    pop.innerHTML = ""; items = []; active = -1;
+    q = (q || "").trim().toLowerCase();
+    var hit = function (e) { return !q || e.name.toLowerCase().indexOf(q) >= 0 || e.id.toLowerCase().indexOf(q) >= 0; };
+    var a = list.filter(hit), b = more.filter(hit), shown = 0;
+    if (!q && value) addOpt("", "— none —", "");
+    a.forEach(function (e) { if (shown++ < MAX) addOpt(e.id, e.name, e.id + (e.area ? " · " + e.area : "")); });
+    if (b.length && shown < MAX) {
+      pop.appendChild(h("div", { class: "combo-head" }, "Settings, diagnostic and hidden entities"));
+      b.forEach(function (e) { if (shown++ < MAX) addOpt(e.id, e.name, e.id + (e.area ? " · " + e.area : "")); });
+    }
+    if (a.length + b.length > MAX) pop.appendChild(h("div", { class: "combo-note" }, (a.length + b.length - MAX) + " more — keep typing to narrow the list."));
+    if (!a.length && !b.length) pop.appendChild(h("div", { class: "combo-note" }, q ? "No matches." : "No matching entities were found in Home Assistant."));
+    // start on the current choice, or on the first match while typing
+    var cur = -1;
+    items.forEach(function (it, i) { if (it.id === value && it.id) cur = i; });
+    setActive(q ? (items.length ? (items[0].id === "" ? 1 : 0) : -1) : cur);
+  }
+  function openList() { if (wrap.classList.contains("open")) return; wrap.classList.add("open"); input.value = ""; render(""); setBtn(); }
+  function closeList() { wrap.classList.remove("open"); showValue(); }
+  function choose(id) {
+    var changed = id !== value;
+    value = id;
+    closeList();
+    input.blur();
+    if (changed) onchange(id);
+  }
+  input.addEventListener("focus", openList);
+  input.addEventListener("click", openList);
+  input.addEventListener("input", function () { wrap.classList.add("open"); render(input.value); });
+  input.addEventListener("blur", function () { setTimeout(closeList, 0); });
+  input.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); openList(); setActive(Math.min(items.length - 1, active + 1)); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); setActive(Math.max(0, active - 1)); }
+    else if (ev.key === "Enter") { ev.preventDefault(); if (active >= 0 && items[active]) choose(items[active].id); }
+    else if (ev.key === "Escape") { ev.preventDefault(); closeList(); input.blur(); }
+  });
+  function pressBtn() {
+    if (value && wrap.classList.contains("open")) choose("");
+    else if (wrap.classList.contains("open")) { closeList(); input.blur(); }
+    else input.focus();
+  }
+  btn.addEventListener("mousedown", function (ev) { ev.preventDefault(); pressBtn(); });
+  btn.addEventListener("click", function (ev) { if (ev.detail === 0) pressBtn(); });   // Enter or Space on the button
+
+  showValue();
+  return wrap;
 }
 function cfgCheck(label, key, def) {
   return h("label", { class: "hint", style: "display:flex;gap:8px;align-items:center;margin-top:8px" },
@@ -398,8 +512,15 @@ function field(label, control, hint) { return h("div", { class: "field" }, h("la
 function picker(opts) {
   var map = opts.map, domains = opts.domains;
   var all = entityList(domains), known = {};
-  if (opts.filter) all = all.filter(function (e) { return map.has(e.id) || opts.filter(e); });
+  // Settings, diagnostic and hidden entities (for example a camera's privacy switch): listed while chosen,
+  // otherwise only when searched for, so the normal list stays short
+  var more = entityList(domains, true);
+  if (opts.filter) {
+    all = all.filter(function (e) { return map.has(e.id) || opts.filter(e); });
+    more = more.filter(function (e) { return map.has(e.id) || opts.filter(e); });
+  }
   all.forEach(function (e) { known[e.id] = e; });
+  more.forEach(function (e) { known[e.id] = e; });
   function defLabel(e) { return opts.defLabel ? opts.defLabel(e) : autoLabel(e.name, e.area); }
   function defRoom(e) { return opts.sections ? (opts.sections()[0] || "") : (e.area || "Other"); }
   var wrap = h("div", {});
@@ -409,6 +530,8 @@ function picker(opts) {
   wrap.appendChild(h("div", { style: "display:flex;align-items:center;gap:8px" }, search, counter));
   wrap.appendChild(body);
 
+  var _motionIds = null;   // built once: the motion box of every camera row filters against it
+  function motionIds() { if (!_motionIds) { _motionIds = {}; motionOptions().forEach(function (m) { _motionIds[m.id] = true; }); } return _motionIds; }
   function motionOptions() { return entityList(["binary_sensor"]).filter(function (e) { var s = hass().states[e.id]; var dc = s && s.attributes && s.attributes.device_class; return dc === "motion" || dc === "occupancy" || dc === "moving" || /motion/i.test(e.id); }); }
   function guessMotion(camId) {
     var H = hass(), cam = H.entities && H.entities[camId], opts2 = motionOptions();
@@ -419,7 +542,6 @@ function picker(opts) {
   }
 
   function rowFor(e, missing) {
-    var checked = map.has(e.id);
     var row = h("div", { class: "row" + (missing ? " missing" : "") });
     function render() {
       row.innerHTML = "";
@@ -431,10 +553,10 @@ function picker(opts) {
           if (opts.motion) entry.motion = guessMotion(e.id);
           map.set(e.id, entry);
         } else map.delete(e.id);
-        render(); count();
+        draw();   // a ticked entity moves to the top of the card, an unticked one back to its area
       } });
       row.appendChild(cb);
-      row.appendChild(h("div", { class: "nm" }, h("b", {}, e.name), h("small", {}, e.id + (missing ? " — not found in Home Assistant" : ""))));
+      row.appendChild(h("div", { class: "nm" }, h("b", {}, e.name), h("small", {}, e.id + (missing ? " — not found in Home Assistant" : (e.area && map.has(e.id) ? " · " + e.area : "")))));
       var cur = map.get(e.id);
       if (cur) {
         var extra = h("div", { class: "extra" });
@@ -447,7 +569,8 @@ function picker(opts) {
           extra.appendChild(secSel);
         } else if (opts.rooms || opts.scenes) extra.appendChild(h("input", { type: "text", value: cur.room || "", placeholder: "Room", oninput: function (ev) { cur.room = ev.target.value; } }));
         if (opts.motion) {
-          var ms = entitySelect(["binary_sensor"], cur.motion, function (v) { cur.motion = v; }, function (x) { return motionOptions().some(function (m) { return m.id === x.id; }); });
+          var mids = motionIds();
+          var ms = entitySelect(["binary_sensor"], cur.motion, function (v) { cur.motion = v; }, function (x) { return !!mids[x.id]; });
           ms.title = "Motion sensor (optional)";
           extra.appendChild(ms);
         }
@@ -462,23 +585,29 @@ function picker(opts) {
   function draw() {
     body.innerHTML = "";
     var q = search.value.trim().toLowerCase(), groups = {}, order = [];
-    var shown = all.filter(function (e) { return !q || e.name.toLowerCase().indexOf(q) >= 0 || e.id.indexOf(q) >= 0; });
+    var hit = function (e) { return !q || e.name.toLowerCase().indexOf(q) >= 0 || e.id.indexOf(q) >= 0; };
+    var shown = all.filter(hit).concat(more.filter(function (e) { return hit(e) && (q || map.has(e.id)); }));
     shown.forEach(function (e) { var a = e.area || "No area"; if (!groups[a]) { groups[a] = []; order.push(a); } groups[a].push(e); });
     if (!shown.length) body.appendChild(h("p", { class: "hint", style: "padding:14px 2px" }, all.length ? "No matches." : "No matching entities were found in Home Assistant."));
+    // What is selected comes first, the latest choice at the top, so it can be seen at a glance
+    // (entities no longer in Home Assistant are listed here too, marked "not found")
+    var chosen = Array.from(map.keys()).reverse().filter(function (id) { return known[id] ? hit(known[id]) : (!q || id.indexOf(q) >= 0); });
+    if (chosen.length) {
+      body.appendChild(h("div", { class: "area-head" }, h("span", {}, "Selected (" + chosen.length + ")" + (chosen.length > 1 ? " · newest first" : ""))));
+      chosen.forEach(function (id) { body.appendChild(known[id] ? rowFor(known[id], false) : rowFor({ id: id, name: id, area: "" }, true)); });
+    }
     order.forEach(function (a) {
       var items = groups[a];
+      // the area lists only what is not selected yet (the rest is under Selected). "Select all" ticks what is listed
+      // here; "Untick n" unticks this area's entities in the Selected group, and says how many.
+      var rest = items.filter(function (e) { return !map.has(e.id); });
+      var picked = items.filter(function (e) { return map.has(e.id); });
+      if (!rest.length && !picked.length) return;
       body.appendChild(h("div", { class: "area-head" }, h("span", {}, a),
-        h("span", {}, h("button", { class: "link", onclick: function () { items.forEach(function (e) { if (!map.has(e.id)) { var lab = defLabel(e), en = { label: lab, x: {} }; if (opts.rooms || opts.scenes) en.room = defRoom(e); if (opts.scenes) { var st = sceneStyle(lab); en.color = st.color; en.icon = st.icon; } if (opts.motion) en.motion = guessMotion(e.id); map.set(e.id, en); } }); draw(); } }, "Select all"),
-                       h("button", { class: "link", onclick: function () { items.forEach(function (e) { map.delete(e.id); }); draw(); } }, "None"))));
-      items.forEach(function (e) { body.appendChild(rowFor(e, false)); });
+        h("span", {}, !rest.length ? null : h("button", { class: "link", onclick: function () { items.forEach(function (e) { if (!map.has(e.id)) { var lab = defLabel(e), en = { label: lab, x: {} }; if (opts.rooms || opts.scenes) en.room = defRoom(e); if (opts.scenes) { var st = sceneStyle(lab); en.color = st.color; en.icon = st.icon; } if (opts.motion) en.motion = guessMotion(e.id); map.set(e.id, en); } }); draw(); } }, "Select all"),
+                       !picked.length ? null : h("button", { class: "link", title: "Untick the " + picked.length + " selected in " + a, onclick: function () { picked.forEach(function (e) { map.delete(e.id); }); draw(); } }, "Untick " + picked.length))));
+      rest.forEach(function (e) { body.appendChild(rowFor(e, false)); });
     });
-    if (!q) {
-      var miss = Array.from(map.keys()).filter(function (id) { return !known[id]; });
-      if (miss.length) {
-        body.appendChild(h("div", { class: "area-head" }, h("span", {}, "Not found in Home Assistant")));
-        miss.forEach(function (id) { body.appendChild(rowFor({ id: id, name: id, area: "" }, true)); });
-      }
-    }
     count();
   }
   draw();
@@ -612,7 +741,13 @@ function typedSet(arr, type, entity) {
 }
 function cleanTyped(arr) { return (Array.isArray(arr) ? arr : []).filter(function (x) { return C.isPlain(x) && x.entity; }); }
 
-var STAT_DOMAINS = ["sensor", "binary_sensor", "cover", "lock", "switch", "input_boolean", "light", "climate", "alarm_control_panel", "fan", "media_player", "person", "vacuum", "camera"];
+var STAT_DOMAINS = ["sensor", "binary_sensor", "cover", "lock", "switch", "input_boolean", "light", "climate", "alarm_control_panel", "fan", "media_player", "person", "vacuum", "camera", "select", "input_select"];
+/* A select (for example a camera's recording mode) has options instead of on/off: with "Words for on and off" you
+ * tick which options count as on. By default every option except ones such as "Never", "Off" or "Disabled". */
+function isSelectEntity(id) { return /^(select|input_select)\./.test(id || ""); }
+function selectOptions(id) { var st = hass().states[id]; var o = st && st.attributes && st.attributes.options; return Array.isArray(o) ? o.map(String) : []; }
+function optionLabel(o) { return /^[a-z0-9_]+$/.test(o) ? o.charAt(0).toUpperCase() + o.slice(1).replace(/_/g, " ") : o; }   // "motion_only" -> "Motion only"
+function defaultOnStates(id) { return selectOptions(id).filter(function (o) { return !/^(never|off|disabled|none|no|inactive|stopped)$/i.test(o.trim()); }); }
 var FLOOR_TYPES = [
   ["temp", "Temperature", "°C", true], ["humidity", "Humidity", "%", false], ["aqi", "Air quality index", "", false], ["pm25", "PM2.5", "µg/m³", false],
   ["power", "Power", "kW", true], ["solar", "Solar", "kW", true], ["export", "Grid export / import", "kW", true], ["battery", "Battery", "%", false], ["solar-temp", "Inverter temperature", "°C", true]
@@ -655,8 +790,8 @@ function syncSolarPanel(on) {
 function collectExtras2() {
   /* Home stats */
   if (Array.isArray(cfg.homeStats)) {
-    cfg.homeStats = cfg.homeStats.filter(function (s) { return C.isPlain(s) && s.entity; });
-    cfg.homeStats.forEach(function (s) { s.label = (s.label || "").trim() || autoLabel(nameOf(s.entity), areaOf(s.entity)); });
+    cfg.homeStats = cfg.homeStats.filter(function (s) { return C.isPlain(s) && (s.entity || s.control); });
+    cfg.homeStats.forEach(function (s) { s.label = (s.label || "").trim() || (s.entity ? autoLabel(nameOf(s.entity), areaOf(s.entity)) : s.control); });
     if (!cfg.homeStats.length) delete cfg.homeStats;
   }
   /* Floor sensors. The Solar panel is kept as it is: the Solar step manages it. */
@@ -761,7 +896,7 @@ var steps = [
       } else status.textContent = "No old config found automatically. If you used v4, choose your config.js file below. Otherwise click Next to start fresh.";
     });
     m.appendChild(h("div", { class: "card" }, h("h3", {}, "Photos & backgrounds"),
-      h("p", { class: "hint" }, "Copy pictures into /config/homie_dashboard/photos/ (photo frame) and /config/homie_dashboard/photos/background/ (overview backgrounds) on your Home Assistant server. They are detected automatically. Found now: " + B.photos.frame.length + " photo(s), " + B.photos.background.length + " background(s).")));
+      h("p", { class: "hint" }, "Copy pictures into /config/homie_dashboard/photos/ (photo frame) and /config/homie_dashboard/photos/background/ (overview backgrounds) on your Home Assistant server, and a picture of your car into /config/homie_dashboard/car/ (Car step). They are detected automatically. Found now: " + B.photos.frame.length + " photo(s), " + B.photos.background.length + " background(s).")));
   } },
   { id: "lights", title: "Lights", render: function (m) {
     m.appendChild(h("h2", {}, "Lights"));
@@ -894,11 +1029,11 @@ var steps = [
   } },
   { id: "cameras", title: "Cameras", render: function (m) {
     m.appendChild(h("h2", {}, "Cameras"));
-    m.appendChild(h("p", { class: "lead" }, "The camera dashboard shows up to six cameras. For UniFi Protect, choose the high-resolution channel entity; the dashboard falls back to lower channels automatically. Motion sensors are suggested when found."));
+    m.appendChild(h("p", { class: "lead" }, "The camera dashboard shows every camera you tick here. Many live cameras at once can be a lot for a slower tablet: lower the grid quality or turn off live video in the grid below if it stutters. For UniFi Protect, choose the high-resolution channel entity; the dashboard falls back to lower channels automatically. Motion sensors are suggested when found."));
     m.appendChild(picker({ domains: ["camera"], map: camMap, motion: true }));
     var db = cfg.doorbell = cfg.doorbell || {};
     var card = h("div", { class: "card" }, h("h3", {}, "Doorbell (optional)"),
-      h("p", { class: "hint" }, "When this button entity fires, the dashboard shows the chosen camera full screen."));
+      h("p", { class: "hint" }, "When the doorbell rings, the dashboard shows the chosen camera full screen. Pick the doorbell's event or button entity (for UniFi Protect: the camera's \u201cDoorbell\u201d event): unlike a binary sensor, it remembers the time of the last ring, so a tablet whose screen was off can still show the camera when it wakes up."));
     card.appendChild(field("Doorbell button", entitySelect(["button", "input_button", "binary_sensor", "event"], db.buttonEntity, function (v) { db.buttonEntity = v; })));
     card.appendChild(field("Doorbell camera", entitySelect(["camera"], db.cameraEntity, function (v) { db.cameraEntity = v; })));
     card.appendChild(field("Overlay title", h("input", { type: "text", value: db.label || "Doorbell", oninput: function (e) { db.label = e.target.value; } })));
@@ -1510,35 +1645,77 @@ var steps = [
   } },
   { id: "homestats", title: "Home stats", render: function (m) {
     m.appendChild(h("h2", {}, "Home stats"));
-    m.appendChild(h("p", { class: "lead" }, "The small stat tiles on the overview, for example Temperature, Humidity or Doors. Each tile shows a label and the live state of one entity. Leave empty to hide them."));
+    m.appendChild(h("p", { class: "lead" }, "The small stat tiles on the overview, for example Temperature, Humidity or Doors. Each tile shows a label and the live state of one entity, or whether anything on one of your control buttons (such as Air Con or Purifiers) is on. Leave empty to hide them."));
     var list = cfg.homeStats = Array.isArray(cfg.homeStats) ? cfg.homeStats.filter(C.isPlain) : [];
     var box = h("div", {});
     function isText(s) { return s.onValue != null || s.offValue != null; }
+    var openStats = new WeakSet();   // tiles whose card is open: they stay open when the list is redrawn after a change
     function draw() {
       box.innerHTML = "";
       list.forEach(function (s, i) {
-        var title = h("span", {}, s.label || (s.entity ? nameOf(s.entity) : "New stat"));
-        var d = h("details", { class: "card", style: "margin:8px 0" }, h("summary", {}, title, h("span", { class: "count" }, s.entity || "no entity")));
-        if (!s.entity || list.length <= 3) d.open = true;
-        var labelIn = h("input", { type: "text", value: s.label || "", placeholder: "Temperature", oninput: function (e) { s.label = e.target.value; title.textContent = s.label || (s.entity ? nameOf(s.entity) : "New stat"); } });
+        var title = h("span", {}, s.label || (s.control ? s.control : s.entity ? nameOf(s.entity) : "New stat"));
+        var d = h("details", { class: "card", style: "margin:8px 0" }, h("summary", {}, title, h("span", { class: "count" }, s.entity || (s.control ? "button: " + s.control : "no entity"))));
+        if (!s.entity && !s.control) openStats.add(s);   // a new tile stays open while you fill it in
+        if (list.length <= 3 || openStats.has(s)) d.open = true;
+        keepOpenState(d, openStats, s);
+        /* A tile can take its state from one of the control buttons (Air Con, Purifiers...) and use the entities
+           that button already has, so no separate Home Assistant group is needed. */
+        var ctrlNames = [];
+        try { buildControls().forEach(function (c) { if (c.label && ctrlNames.indexOf(c.label) < 0 && (c.subEntities || c.subGroups || c.entity)) ctrlNames.push(c.label); }); } catch (e) { ctrlNames = []; }
+        if (s.control && ctrlNames.indexOf(s.control) < 0) ctrlNames.push(s.control);
+        var srcSel = h("select", { onchange: function () {
+          if (srcSel.value) { s.control = srcSel.value; delete s.entity; delete s.unit; delete s.invertColor; delete s.onStates; if (s.onValue == null) s.onValue = "On"; if (s.offValue == null) s.offValue = "Off"; if (!s.label) s.label = s.control; }
+          else { delete s.control; }
+          draw();
+        } }, h("option", { value: "" }, "A single entity"));
+        ctrlNames.forEach(function (n) { srcSel.appendChild(h("option", { value: n }, "The " + n + " button")); });
+        srcSel.value = s.control || "";
+        var labelIn = h("input", { type: "text", value: s.label || "", placeholder: "Temperature", oninput: function (e) { s.label = e.target.value; title.textContent = s.label || (s.control ? s.control : s.entity ? nameOf(s.entity) : "New stat"); } });
         var entSel = entitySelect(STAT_DOMAINS, s.entity || "", function (v) {
           s.entity = v;
+          delete s.onStates;   // they belong to the previous entity's options
           if (v && !s.label) s.label = autoLabel(nameOf(v), areaOf(v));
           if (v && !isText(s) && /^(cover|lock|switch|input_boolean|light|alarm_control_panel|fan|vacuum|binary_sensor|media_player|camera|person)\./.test(v)) { delete s.unit; s.onValue = "On"; s.offValue = "Off"; }
           else if (v && !isText(s) && !s.unit) s.unit = unitOf(v);
           draw();
         });
+        if (s.control) {
+          d.appendChild(h("div", { class: "grid2", style: "margin-top:12px" }, field("Take the state from", srcSel, "On when any item on that button is on. It uses the entities the button already has."), field("Label", labelIn, "Each tile needs its own label.")));
+          d.appendChild(h("div", { class: "grid2" },
+            field("Text when on", h("input", { type: "text", value: s.onValue == null ? "" : s.onValue, placeholder: "On", oninput: function (e) { s.onValue = e.target.value; } }), "Use {n} for how many are on, for example {n} on."),
+            field("Text when off", h("input", { type: "text", value: s.offValue == null ? "" : s.offValue, placeholder: "Off", oninput: function (e) { s.offValue = e.target.value; } }))));
+          var dupC = list.filter(function (o) { return o !== s && (o.label || "").trim() && (o.label || "").trim() === (s.label || "").trim(); }).length;
+          if (dupC) d.appendChild(h("div", { class: "hint warn" }, "Another tile has the same label. Give each tile a different label."));
+          d.appendChild(rowTools(list, i, draw, "stat"));
+          box.appendChild(d);
+          return;
+        }
         d.appendChild(h("div", { class: "grid2", style: "margin-top:12px" }, field("Entity", entSel), field("Label", labelIn, "Each tile needs its own label.")));
+        if (ctrlNames.length) d.appendChild(field("Take the state from", srcSel, "Pick a control button to show whether anything on it is on, without making a group in Home Assistant."));
         var modeSel = h("select", { onchange: function () {
-          if (modeSel.value === "text") { delete s.unit; s.onValue = s.onValue || "On"; s.offValue = s.offValue || "Off"; }
-          else { delete s.onValue; delete s.offValue; delete s.invertColor; if (s.unit == null) s.unit = unitOf(s.entity); }
+          if (modeSel.value === "text") { delete s.unit; s.onValue = s.onValue || "On"; s.offValue = s.offValue || "Off"; if (isSelectEntity(s.entity) && !(Array.isArray(s.onStates) && s.onStates.length)) s.onStates = defaultOnStates(s.entity); }
+          else { delete s.onValue; delete s.offValue; delete s.invertColor; delete s.onStates; if (s.unit == null) s.unit = unitOf(s.entity); }
           draw();
         } }, h("option", { value: "state" }, "The value, with a unit"), h("option", { value: "text" }, "Words for on and off"));
         modeSel.value = isText(s) ? "text" : "state";
-        d.appendChild(field("Show as", modeSel, "Use words for things that are on or off, such as lights, locks, covers or alarms."));
+        d.appendChild(field("Show as", modeSel, isSelectEntity(s.entity) ? "The value shows the chosen option as it is, for example Always. With words you pick which options count as on." : "Use words for things that are on or off, such as lights, locks, covers or alarms."));
+        if (isText(s) && isSelectEntity(s.entity)) {
+          // none ticked (for example the entity listed no options when this tile was set up): start from the defaults
+          var opts = selectOptions(s.entity), onSet = Array.isArray(s.onStates) && s.onStates.length ? s.onStates : (s.onStates = defaultOnStates(s.entity));
+          (onSet || []).forEach(function (o) { if (opts.indexOf(o) < 0) opts.push(o); });   // keep a ticked option the entity no longer lists
+          var box2 = h("div", { class: "days" });
+          opts.forEach(function (o) {
+            box2.appendChild(h("label", { class: onSet.indexOf(o) >= 0 ? "on" : "" }, h("input", { type: "checkbox", checked: onSet.indexOf(o) >= 0, onchange: function (e) {
+              var i2 = s.onStates.indexOf(o);
+              if (e.target.checked && i2 < 0) s.onStates.push(o); else if (!e.target.checked && i2 >= 0) s.onStates.splice(i2, 1);
+              e.target.parentElement.classList.toggle("on", e.target.checked);
+            } }), optionLabel(o)));
+          });
+          d.appendChild(field("Counts as on", opts.length ? box2 : h("div", { class: "hint" }, "This entity lists no options right now."), "The tile shows the text when on while the entity is set to one of the ticked options."));
+        }
         if (isText(s)) {
           d.appendChild(h("div", { class: "grid2" },
-            field("Text when on", h("input", { type: "text", value: s.onValue == null ? "" : s.onValue, placeholder: "On", oninput: function (e) { s.onValue = e.target.value; } }), "On means on, open, locked, armed or running."),
+            field("Text when on", h("input", { type: "text", value: s.onValue == null ? "" : s.onValue, placeholder: "On", oninput: function (e) { s.onValue = e.target.value; } }), isSelectEntity(s.entity) ? "For example Recording." : "On means on, open, locked, armed or running."),
             field("Text when off", h("input", { type: "text", value: s.offValue == null ? "" : s.offValue, placeholder: "Off", oninput: function (e) { s.offValue = e.target.value; } }))));
           d.appendChild(h("label", { class: "hint", style: "display:flex;gap:8px;align-items:center;margin-top:4px" },
             h("input", { type: "checkbox", checked: !!s.invertColor, onchange: function (e) { if (e.target.checked) s.invertColor = true; else delete s.invertColor; } }),
@@ -1689,12 +1866,15 @@ var steps = [
     var matches = entityList(["binary_sensor"]).filter(looksRight).length;
     showAll = matches === 0;
     var box = h("div", {});
+    var openRows = new WeakSet();   // cards stay open when the list is redrawn after a change
     function draw() {
       box.innerHTML = "";
       ents.forEach(function (r, i) {
         var title = h("span", {}, r.room || (r.entity ? (areaOf(r.entity) || nameOf(r.entity)) : "New sensor"));
         var d = h("details", { class: "card", style: "margin:8px 0" }, h("summary", {}, title, h("span", { class: "count" }, r.type === "animal" ? "animal" : "person")));
-        if (!r.entity || ents.length <= 4) d.open = true;
+        if (!r.entity) openRows.add(r);   // a new sensor stays open while you fill it in
+        if (ents.length <= 4 || openRows.has(r)) d.open = true;
+        keepOpenState(d, openRows, r);
         var roomIn = h("input", { type: "text", value: r.room || "", placeholder: "Living room", oninput: function (e) { r.room = e.target.value; title.textContent = r.room || "New sensor"; } });
         var typeSel = h("select", { onchange: function () { r.type = typeSel.value; draw(); } }, h("option", { value: "person" }, "Person"), h("option", { value: "animal" }, "Animal"));
         typeSel.value = r.type === "animal" ? "animal" : "person";

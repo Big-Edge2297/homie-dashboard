@@ -18,7 +18,7 @@ It provides a customizable overview of your home while supporting dedicated dash
 - ❌ Desktop browsers as primary usage
 - ❌ Small screens
 
-[Screenshots](#screenshots) · [Installation](#installation) · [Setup wizard](#setup-wizard) · [Kiosk Satellite](#kiosk-satellite-setup-and-automations) · [Upgrading from v4](#upgrading-from-v4x) · [Security](#security) · [Troubleshooting](#troubleshooting) · [Changelog](CHANGELOG.md)
+[Screenshots](#screenshots) · [Installation](#installation) · [Setup wizard](#setup-wizard) · [Kiosk Satellite](#kiosk-satellite-setup-and-automations) · [Automations and Alexa](#open-screens-from-automations-and-alexa) · [Upgrading from v4](#upgrading-from-v4x) · [Security](#security) · [Troubleshooting](#troubleshooting) · [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
 > **v5.0.0 is a major change.** Homie is now a proper Home Assistant integration installed from the Marketplace (or manually). There is no `config.js` and **no access token to paste anywhere**. If you are on v4.x, read [Upgrading from v4.x](#upgrading-from-v4x) first. Your settings can be imported in one click.
@@ -183,7 +183,7 @@ The steps are grouped into six sections along the top. A section with several st
 | 4. Dashboards | Air Quality | Outdoor AQI and pollutant sensors, the colours and wording of the outdoor air quality levels, and the rooms and sensors of the Indoor AQI screen |
 | 4. Dashboards | Alarm | Alarm panel and code, the Alarm screen status groups, siren and garage buttons |
 | 4. Dashboards | Calendar | Calendars and the meal calendar |
-| 4. Dashboards | Cameras | Up to 6 cameras, motion sensors (suggested automatically), a doorbell and camera behaviour |
+| 4. Dashboards | Cameras | Your cameras, motion sensors (suggested automatically), a doorbell and camera behaviour |
 | 4. Dashboards | Car | Optional: the sensors for the Car dashboard |
 | 4. Dashboards | Music | Music players and how long the player bar stays |
 | 4. Dashboards | My Day | The four meal slots (label, icon, hour, order), the daily habit bubbles, the mood picker, and habits and mood sync |
@@ -215,6 +215,13 @@ The folders are created for you when the integration starts.
 Run Homie on a wall tablet with Kiosk Satellite and open any screen from a Home Assistant automation, for example Now Playing when music starts.
 
 **[Open the Kiosk Satellite guide →](docs/kiosk-satellite.md)** It covers installing and connecting Kiosk Satellite, the Home Assistant commands and automations (open Now Playing when music plays, screen on with a presence sensor), and the `?screen=` deeplinks for every dashboard.
+
+---
+## Open screens from automations and Alexa
+
+Switch Homie to any screen from a Home Assistant automation or script, without reloading the page. For example, show Now Playing on the tablet next to the Echo that starts playing, or say *"Alexa, show the clock"*. Works with the Home Assistant Companion app on Android tablets.
+
+**[Open the automations and Alexa guide →](docs/automations-and-alexa.md)** A step-by-step setup from start to end: preparing the tablets, Alexa Media Player, the scripts that wake the right tablet and open a screen, a script per screen (weather, clock, cameras …), showing Now Playing automatically when an Echo plays, exposing the scripts to Alexa, the Alexa routines, turning a tablet's screen off, and waking the tablets when the doorbell rings.
 
 ---
 ## Upgrading from v4.x
@@ -274,11 +281,13 @@ Prefer to stay on the old version? It remains available as release [v4.3.0](http
 | Entities missing in the wizard | Entities hidden or marked as config/diagnostic in HA are not listed. Unhide them in Home Assistant. |
 | Old settings didn't import | Make sure you chose your v4 `config.js` (not the HTML file). |
 | Blank page after updating | Reload; on the Companion app clear the cache (Settings → Companion app → Troubleshooting). |
-| A tablet gets IP-banned ("Banned IP … for too many login attempts") | Fixed in 5.1.1: the dashboard now checks its session token before every request, so a tablet waking from sleep no longer sends an expired one. Update, then unban the device: remove its address from `/config/ip_bans.yaml` and restart Home Assistant. |
+| A tablet gets IP-banned ("Banned IP … for too many login attempts") | Fixed in 5.1.1 (expired session token after sleep) and 5.5.0 (expired photo links after a night off, and photos whose file name contains `#`, `?` or `%`). Update, then unban the device: remove its address from `/config/ip_bans.yaml` and restart Home Assistant. |
+| A camera is choppy or says "no video received" on a tablet, but plays on a PC | The tablet cannot decode that stream (often a 4K channel). For UniFi Protect, enable the **Medium** resolution channel in the camera's settings (Share Livestream → Secure RTSPS Output) and reload the UniFi Protect integration: Homie switches to it on the tablet by itself and remembers it there, while a PC keeps 4K. |
 | A camera does not play when I am away from home | Streams on your own network need nothing extra. From outside your network a stream may need a STUN or TURN server: in the wizard's **Cameras** step add one under **Own STUN or TURN servers**, for example `stun:stun.example.com:3478`. |
 | A `?screen=` link opens the overview | Check the name against [the list](docs/kiosk-satellite.md#1-test-the-deeplinks-first) (an unknown name is ignored) and that you are signed in. `car` only works once a car sensor is chosen. After updating, reload the page or clear the Companion app cache. |
 | No **Car** button in the Dashboards hub | The button appears once at least one sensor is chosen in the wizard's **Car** step, and it can be turned off under Settings. |
 | Photos or the car picture do not show | Check the folder and file type (`jpg`, `jpeg`, `png`, `webp`, `gif`), then reload the dashboard. Pictures are only shown to signed-in users. |
+| A screen does not open from an automation or Alexa | See [Open screens from automations and Alexa](docs/automations-and-alexa.md#troubleshooting). |
 | Tablet automations (Kiosk Satellite) do not work | See the [Kiosk Satellite guide](docs/kiosk-satellite.md#troubleshooting). |
 | "Home Assistant session expired" | Reload the page. If it repeats, sign out and back in on that device. |
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import time
+from urllib.parse import quote
 
 from .const import IMAGE_EXTENSIONS
 
@@ -77,3 +78,18 @@ def resolve_photo(media_dir: str, kind: str, filename: str) -> str | None:
     if os.path.dirname(full) != os.path.realpath(directory) or not os.path.isfile(full):
         return None
     return full
+
+
+def encode_signed_url(signed: str) -> str:
+    """Re-encode the path part of a link from Home Assistant's async_sign_path.
+
+    async_sign_path returns the path decoded, so a photo called "a#1.jpg" would come back as ".../a#1.jpg?authSig=...".
+    A browser treats everything after "#" as a fragment and sends the request without the signature, which Home Assistant
+    rejects as a failed login (and counts toward its IP ban). Home Assistant checks the signature against the decoded path
+    of the request, so encoding the path again keeps the signature valid.
+    """
+    # Split at the LAST "?": the name itself may contain one, the signature (a JWT) never does
+    path, sep, query = signed.rpartition("?")
+    if not sep:
+        return quote(signed)
+    return quote(path) + sep + query

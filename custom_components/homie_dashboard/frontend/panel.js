@@ -9,7 +9,7 @@ class HomieDashboardPanel extends HTMLElement {
     super();
     this._hass = null;
     this._started = false;
-    this._data = { configured: false, config: {}, settings: {}, photos: { frame: [], background: [] } };
+    this._data = { configured: false, config: {}, settings: {}, photos: { frame: [], background: [], car: [] } };
     this._token = "";
     this._iframe = null;
   }

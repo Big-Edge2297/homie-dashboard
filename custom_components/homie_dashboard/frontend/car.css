@@ -46,10 +46,12 @@
 .cr-act-row .d{width:9px;height:9px;border-radius:50%;background:#8a9aa3;flex:none}.cr-act-row .d.w{background:#d98a00}
 .cr-act-row .t{display:flex;align-items:center;gap:10px;min-width:0}
 .cr-act-row .t div{font-size:.86rem;font-weight:600}.cr-act-row .t span{font-size:.72rem;color:#2c3e48;font-weight:500}
-.cr-loc{overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:240px}
+.cr-loc{overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:150px}
 .cr-rdw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .cr-rdw svg{height:100%;width:auto;max-width:100%;max-height:210px}
 .cr-none{padding:18px 0;color:#364852;font-size:.85rem}
+/* Shorter screens (a 720p wall display, say): tighten the cards so the right-hand column, with Location at the bottom, fits without being cut off */
+@media (max-height:860px){.cr-c{padding:12px 16px;border-radius:20px}.cr-col{gap:10px}.cr-stack{gap:5px;margin-top:8px}.cr-row{font-size:.85rem}.cr-tyres{gap:4px;margin-top:6px}.cr-tyres .cr-n{font-size:1.5rem!important}.cr-body{padding-bottom:16px}.cr-head{padding-top:14px}}
 @media (max-width:1000px){.cr-grid{grid-template-columns:1fr;height:auto}.cr-mid{order:-1}.cr-head{flex-wrap:wrap}}
 
 .cr-actc{display:flex;flex-direction:column}

@@ -107,5 +107,28 @@ class ListImagesTests(unittest.TestCase):
             self.assertEqual(media.list_images(d)["frame"], ["a.png"])   # timestamp changed: listed again
 
 
+
+class SignedUrlEncodingTests(unittest.TestCase):
+    """Photo names with # ? % must keep their signature (Home Assistant's async_sign_path returns the path decoded)."""
+
+    def _ha_sign(self, path):
+        # What async_sign_path does with the path (homeassistant/components/http/auth.py): URL(path).path is decoded
+        from yarl import URL
+        url = URL(path)
+        return f"{url.path}?authSig=TOKEN", url.path
+
+    def test_special_names_round_trip(self):
+        from urllib.parse import quote, urlsplit, unquote
+        for name in ["a#1.jpg", "what?.jpg", "100%.png", "x y (2).jpg", "Ελλάδα.jpg", "plain.jpg"]:
+            path = f"/api/homie_dashboard/photos/frame/{quote(name)}"
+            signed, claim = self._ha_sign(path)
+            url = media.encode_signed_url(signed)
+            parts = urlsplit(url)
+            self.assertEqual(parts.fragment, "", name)            # nothing cut off as a fragment
+            self.assertEqual(parts.query, "authSig=TOKEN", name)  # the signature reaches the server
+            self.assertEqual(unquote(parts.path), claim, name)    # the server's decoded path matches the signed claim
+            self.assertEqual(parts.path, path, name)              # same as the stable path the frontend uses as key
+
+
 if __name__ == "__main__":
     unittest.main()

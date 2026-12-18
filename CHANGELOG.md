@@ -3,10 +3,64 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [5.4.1] - 2026-12-06
+## [5.5.0] - 2026-12-18
+
+### Added
+- **Open a screen from an automation without loading a new page.** Fire the event `homie_dashboard_show_screen` with `screen: clock` (any of the `?screen=` link names) and the Homie that is already open switches to that screen. This avoids the second window and the Home Assistant sidebar that a Companion app `command_webview` notification can bring up. Popups, Settings and the Dashboards screen close first, so the screen is never hidden underneath. If the tablet is asleep when the event arrives, the screen opens when it wakes, provided that is within a minute. Home Assistant only lets administrator users listen for custom events, so the account Homie is signed in with on the tablet must be an administrator.
+- **Several tablets: name each one** in Settings → Behavior → This device (lower case, for example `office`), then add `device: office` to the event so only that tablet reacts. Without `device` every tablet reacts, as before.
+- **"Ready" event for scripts** (`homie_dashboard_ready`, with the tablet's `device` name): sent every time Homie connects or the screen wakes up, so a script that wakes a sleeping tablet can wait for it and the screen opens on the first try.
+- **New guide: [Open screens from automations and Alexa](https://github.com/Big-Edge2297/homie-dashboard/blob/main/docs/automations-and-alexa.md)**: a start-to-end setup with ready-to-use scripts, including Now Playing on the tablet next to the Echo that starts playing, Alexa routines such as "Alexa, show the weather", and turning a tablet's screen off.
+- **Status tiles can use your control buttons**: a tile can take its state from one of the buttons at the bottom of the overview (Air Con, Purifiers, Lights and so on) instead of a single entity, so you no longer need a separate group in Home Assistant. The text can include how many are on, for example `{n} On`. Setup → General → Home Stats → "Take the state from".
+- **Status tiles for select entities**, for example a camera's recording mode: show the chosen option as it is ("Always"), or words such as "Recording" / "Off" with the options that count as on ticked in setup (by default every option except ones like "Never" or "Off").
+- **Memories: choose how long each photo stays on screen**: Settings → Screens → Memories, 10, 20, 30 or 60 seconds (default 20, as before).
+- **Cameras: recording shown in the grid**: a camera that is recording shows "· REC" (in red) after its name, for example LIVING · REC. The camera's Recording mode decides: Always shows REC, Never never does (Home Assistant's camera state is not reliable for this with UniFi Protect). With Detections, Adaptive or Schedule, or for a camera without a recording mode, REC shows while Home Assistant reports the camera as "recording". Checked every few seconds.
+- **Cameras: each device learns which channel it can play.** A tablet often cannot show a camera's 4K channel ("no video received") while a PC can. When a lower channel then plays, that tablet starts with it next time instead of waiting for the 4K attempt to fail again; the PC keeps 4K. Only a channel the device cannot show is skipped (a connection problem never is), and every 7 days the better channel is tried again.
+- **"Lighter effects" for slower tablets** (Settings → Behavior → This device, per tablet): switches off the blur behind popups and panels and behind the music artwork, a few other heavy effects (blurred weather clouds, the fine grain over the overview), and makes size changes (popup width, rooms and controls sliding open, settings sections) happen at once instead of animating. Fades and colours still animate.
+- **Setup: search in every entity list.** Every place where you pick one entity (Home Stats, Floor Sensors, Weather, Alarm, Car, Air Quality, Solar, Pet, Presence, the camera motion sensors and more) is now a search box: type part of the name or entity id and pick from the matches, with the arrow keys and Enter on a computer. Entities Home Assistant files under "Configuration" or "Diagnostic" are in their own group at the end of the list.
+- **Setup: what you selected is shown first.** In the lists you tick (Notifications, Lights, Switches, Cameras, Music and the others) the selected entities are listed at the top of the card, the latest one first, so you can see at a glance what is chosen.
+- **Use the mouse like a finger on a computer**: dragging with the left mouse button swipes between the Overview screens, flips carousels, scrolls lists and popups, and swipe-to-close works. A drag never counts as a click, and touch screens are unchanged.
+
+### Changed
+- **Volume is two tap buttons** (speaker − and speaker +) instead of a slider popup, in every player: full-screen Now Playing (portrait and landscape), the overview music player and the Overview 3 music card. Tap for 5 %, hold to keep going; a small pill shows the new level and quick taps are sent as one request. The buttons also work with a keyboard.
+- **Now Playing: the Browse (folder) button** moved to the left of the playback controls, mirroring the volume buttons on the right.
+- **Overview music player tidied up**: a smaller speaker pill that cuts a long name off with "…" (also on the Overview 3 card), and no separate button to open Now Playing next to the volume.
+- **Dashboards screen fits on one screen**: four categories (Car moved to Home Life, Insights to Comfort & Energy), and the tiles scale down when the screen is short.
+- **New README banner**: the feature tiles now read Setup wizard, Dashboards, Themes, Fonts, Languages, Controls, Insights, Alexa Voice and Kiosk Satellite (Alexa Voice replaces Touch-first).
+- **Device names are lower case**: capitals typed in Settings → Behavior → This device are changed to lower case, matching the name Homie sends in its "ready" event.
 
 ### Fixed
-- **Overview status tiles with long names** (issue #32): when only a few tiles had long names, for example "Charger cable status" and "Charger charge mode" on a phone-sized screen, the row sat to the right of centre and ran off the edge of the screen. The row now fits the space around it: it places as many tiles on a row as fit (up to five), keeps every tile the same width so the dividers line up, and always stays centred.
+- **"Too many login attempts" IP ban after a tablet slept overnight.** Photo links are signed and last 12 hours. After a long sleep the Photo Frame requested expired links, Home Assistant counted each rejected request as a failed login, and the frame skipped through every photo within a second, which got the tablet banned. Homie now never requests a link older than 10 hours (it fetches fresh ones first), refreshes the links when the screen wakes after a long sleep, and the Photo Frame never sends failing requests in a burst: after a failure it gets fresh links once, and if photos still fail it waits for the next slide instead of trying the next photo at once.
+- **Photos whose file name contains `#`, `?` or `%` could not load** and each attempt counted toward the IP ban: the signature was cut off from their link. These photos now load normally.
+- **Car image and other photos not loading after the tablet slept overnight** (expired links): they are refreshed on wake, and a photo that fails is retried once with a fresh link.
+- **Screen requests lost after a tablet had slept**: a sleeping tablet could keep a dead connection that still looked open, so a request to open a screen was lost. Homie now checks the connection every time the screen wakes and reconnects at once if it is dead. A connection attempt that never completes is abandoned after 15 seconds and started again.
+- **"Connection lost" bar flashing when a tablet wakes up**: it only appears after the connection has been down for a few seconds. After a renewed session the bar no longer keeps the "session expired" text.
+- **Now Playing showed the previous song for up to half a minute after skipping, and 0:00 when music started**: some players (such as Spotify) only report a new song when Home Assistant next asks them, every 30 seconds. Homie now asks for an update when another player reports a new song, when music starts and after its own next and previous buttons, at most a few times a minute per player.
+- **Now Playing time wrong or negative ("-2:-7") when the device clock differs from Home Assistant's**: the position is corrected for the difference and stays between 0 and the song length. The overview player and the Overview 3 card now count every second, like full-screen Now Playing.
+- **Swiping on a full-screen screen also flipped the overview underneath**: a sideways swipe on Now Playing (its carousel), Weather, Solar, the Clock and other full-screen screens also moved the hidden overview to the next page, so closing the screen landed on a different overview. Only swipes on the overview itself switch it now.
+- **Weather forecast stuck on "Loading…" when opened by a link**: forecasts requested before Home Assistant had connected now load as soon as it is ready.
+- **Car screen not opening from a link** (`?screen=car`), and **cut off on shorter wall displays**.
+- **Car kept updating in the background** after it had been opened twice (for example by an automation) and closed.
+- **A camera stayed on choppy snapshots in the camera grid** while full screen played it live: the grid only tried the camera's lighter channels (low, then medium) and gave up when those failed. It now skips channels Home Assistant reports as unavailable and falls back to the channel chosen in setup, like full screen does.
+- **Closing a camera that was open full screen left the Cameras screen** and went back to the overview. The close gesture now returns to the camera grid; from the grid it closes the Cameras screen as before.
+- **Doorbell rung again while its camera was showing** left an extra picture timer running after it closed, fetching the camera picture every second.
+- **Doorbell: pressing the bell did not open the camera** unless the doorbell entity was an automation. The event, button, input button and binary sensor entities offered in setup now work too (for example `event.entry_camera_doorbell`); a device or Home Assistant restarting does not count as a ring.
+- **Doorbell with the tablet's screen off**: the ring was missed, because a tablet with its screen off cannot hear it. When a tablet wakes up or reconnects, Homie now opens the doorbell camera if the bell rang in the last minute (never twice for the same ring). This needs the doorbell's event or button entity, which keeps the time of the last ring; setup now recommends it. The guide has an automation that turns the tablets' screens on when someone rings.
+- **Solar: the flow lines kept animating** when there was no solar, battery or export flow.
+- **My Day: calendar event cards had lost their card style** (background, border and spacing); they match the To-Do and Meals cards again.
+- **My Day without habit/mood helpers sent requests for an empty entity** every time it synced (Home Assistant answered "not found"). Without the helpers set up, habits and mood now simply stay on the tablet.
+- **Setup: entities Home Assistant files under "Configuration" or "Diagnostic" could not be picked**, for example a camera's privacy-mode switch, and one already chosen showed as "(not found)". They are now listed in their own group at the end of each entity list, and in the tick lists they show while chosen or when you search for them.
+- **Overview status tiles with long names** (issue #32) ran off the edge of the screen; the row now fits the space and stays centred.
+- **After an update a tablet could keep old copies** of some of Homie's files; they are now loaded with the version number, so an update is always picked up.
+
+### Performance
+- Closed full-screen screens (Now Playing, Weather, Solar, Clock, Cameras, Alarm and the others) are fully hidden and no longer keep animating behind the overview.
+- Music and photo-frame progress bars are drawn without re-laying out the page every second.
+- The overview's status tiles are only measured again when their text or the screen size changes, and the speaker pill is only rebuilt when the speaker changes.
+- Popups such as Air Con and Bath open first and add their cards on the next frame.
+
+### Internal
+- About 400 lines of unused styles and the old volume-slider code removed, along with a few unused functions and out-of-date comments. Style values that were always overridden were removed, rules split in two were merged, and repeated inline styles were replaced with classes.
+- New tests: signed photo links with special characters, and versioned file links matching the release version.
 
 ## [5.4.0] - 2026-12-06
 
@@ -319,6 +373,10 @@ First release.
 - Music playback and controls
 - Haptic feedback on supported Android devices
 
+[5.5.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.5.0
+[5.4.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.4.0
+[5.3.1]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.3.1
+[5.3.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.3.0
 [5.2.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.2.0
 [5.1.3]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.1.3
 [5.1.2]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.1.2

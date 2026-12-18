@@ -15,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- DASHBOARD VERSION — update this when releasing a new version -->
-<script>const DASHBOARD_VERSION = "5.4.1";</script>
+<script>const DASHBOARD_VERSION = "5.5.0";</script>
 <!-- GITHUB REPO — used only to check for the latest tagged release in Settings -->
 <script>const GITHUB_REPO = "Big-Edge2297/homie-dashboard";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -23,8 +23,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-fullscreen">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Homie Dashboard</title>
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="car.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=5.5.0">
+<link rel="stylesheet" href="car.css?v=5.5.0">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -316,7 +316,7 @@
   .litter-bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
   .litter-bar-val { font-size: 0.85rem; font-weight: 600; min-height: 1.2em; }
   .litter-bar-wrap { width: 100%; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
-  .litter-bar { width: 100%; max-width: 40px; border-radius: 8px 8px 3px 3px; transition: height 0.4s ease; min-height: 3px; }
+  .litter-bar { width: 100%; max-width: 40px; border-radius: 8px 8px 3px 3px; transition: height 0.4s ease; min-height: 3px; height: 3px; background: rgba(255,255,255,0.1); }
   .litter-bar-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); text-align: center; white-space: nowrap; }
   .pet-card-row { display: flex; gap: 20px; }
   .pet-card {
@@ -380,7 +380,6 @@
   /* Prevent native scroll/pan on the main background — individual scrollable
    * areas re-enable with touch-action: auto */
   .hero-bg { touch-action: none; }
-
 
   /* Grain texture overlay */
   .hero-grain {
@@ -484,65 +483,6 @@
     touch-action: auto;
   }
 
-  /* ─── GARDEN CARD (Screen 1 bottom-area) ─── */
-  .garden-card {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    border: 1px solid var(--ac-25);
-    border-radius: 30px;
-    background: rgba(0,0,0,0.4);
-    max-width: 68.75rem;
-    width: 100%;
-    align-self: center;
-    overflow: hidden;
-    padding: 0;
-    margin-top: 160px;
-  }
-  .garden-card-label {
-    font-size: 0.5625rem;
-    letter-spacing: 0.3em;
-    color: var(--ac-85);
-    text-transform: uppercase;
-    font-weight: 500;
-    padding: 8px 20px;
-    flex-shrink: 0;
-    border-right: 1px solid var(--ac-35);
-    white-space: nowrap;
-  }
-  .garden-card-stats {
-    display: flex;
-    align-items: stretch;
-    flex: 1;
-  }
-  .garden-stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    flex: 1;
-    padding: 8px 16px;
-  }
-  .garden-stat-item + .garden-stat-item {
-    border-left: 1px solid var(--ac-35);
-  }
-  .garden-stat-label {
-    font-size: 0.5rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.45);
-  }
-  .garden-stat-value {
-    font-size: 0.8125rem;
-    color: rgba(255,255,255,0.9);
-    letter-spacing: 0.04em;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .garden-stat-value.moisture-dry  { color: #f0a040; }
-  .garden-stat-value.moisture-wet  { color: #60a5fa; }
-  .garden-stat-value.moisture-good { color: #4cef7a; }
 
   .sensor-row {
     display: flex;
@@ -566,8 +506,6 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 8px 20px;
     flex: 1 1 0;
     min-width: 0;
   }
@@ -589,8 +527,6 @@
   }
   .floor-label,
   .ov2-floor-label {
-    font-size: 0.5625rem;
-    letter-spacing: 0.3em;
     color: var(--ac-85);
     text-transform: uppercase;
     font-weight: 500;
@@ -600,13 +536,11 @@
   .ov2-floor-readings {
     display: flex;
     align-items: center;
-    gap: 12px;
   }
   .floor-reading,
   .ov2-floor-reading {
     display: flex;
     align-items: center;
-    gap: 5px;
   }
   .floor-reading-icon,
   .ov2-floor-reading-icon {
@@ -622,14 +556,12 @@
 
   .floor-reading-val,
   .ov2-floor-reading-val {
-    font-size: 0.8125rem;
     color: rgba(255,255,255,0.9);
     letter-spacing: 0.04em;
     white-space: nowrap;
   }
   .floor-reading-sep {
     width: 1px;
-    height: 10px;
     background: var(--ac-4);
     flex-shrink: 0;
   }
@@ -638,18 +570,14 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
     touch-action: auto;
   }
   .chip {
     display: flex;
     align-items: center;
-    gap: 7px;
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(255,255,255,0.25);
     border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 0.5625rem;
     letter-spacing: 0.25em;
     color: #fff;
     cursor: pointer;
@@ -668,7 +596,6 @@
     color: var(--accent-hi);
   }
   .dot {
-    width: 6px; height: 6px;
     border-radius: 50%;
     background: rgba(255,255,255,0.3);
     transition: background 0.2s;
@@ -748,6 +675,27 @@
     transition: opacity 0.25s ease;
   }
   .popup-overlay.open { opacity: 1; pointer-events: auto; }
+  /* Lighter effects (Settings > Behavior > This device): for slower tablets. The blur behind popups and panels is the heaviest
+     thing to animate, so it is switched off and the scrim made a little darker instead. Animations are also a bit shorter. */
+  .perf-lite *, .perf-lite *::before, .perf-lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .perf-lite .popup-overlay { background: rgba(0,0,0,0.92); transition-duration: 0.15s; }
+  /* The album art behind the music card and the full-screen Now Playing is shown darkened but not blurred (blurring a
+     large picture is expensive) */
+  .perf-lite .ov3-music-bg { filter: brightness(0.3) saturate(1.2); }
+  .perf-lite .np-fs-bg { filter: brightness(0.22) saturate(1.2); inset: 0; }
+  /* Other heavy effects: blurred animated clouds, a glowing pulsing icon, the fine grain blended over the whole overview.
+     The Overview 3 sidebar relied on the blur to stand out, so it gets a darker background instead. */
+  .perf-lite .wfs-cloud svg, .perf-lite .cam-motion-icon.active { filter: none; }
+  .perf-lite .hero-grain { display: none; }
+  .perf-lite .ov3-sidebar { background: rgba(0,0,0,0.5); }
+  /* Size changes (popup width, room panels, light/AC/purifier controls sliding open) re-lay out the whole popup on every
+     frame, which is what makes slower tablets stutter. With lighter effects they change at once; fades and colours still animate. */
+  .perf-lite .popup { transition: transform 0.15s ease !important; }
+  .perf-lite .popup-overlay *, .perf-lite .popup-overlay *::before, .perf-lite .popup-overlay *::after,
+  .perf-lite .mode-launcher-drawer, .perf-lite .settings-section-body, .perf-lite .alm-log-body,
+  .perf-lite #cam-motion-log, .perf-lite .page-dot, .perf-lite .font-weight-btn {
+    transition-property: opacity, transform, color, background-color, border-color, stroke, fill !important;
+  }
   .popup {
     background: #1a1a1a;
     border: 1px solid rgba(255,255,255,0.12);
@@ -761,8 +709,6 @@
     transition: transform 0.25s ease, max-width 0.3s ease, width 0.3s ease;
   }
   .popup-overlay.open .popup { transform: scale(1); }
-  /* Width overrides for specific popup types — avoids inline style attributes */
-  .popup--pet      { max-width: 550px; }
   /* Compact accordion: just the room list, no room expanded yet */
   .popup--compact {
     max-width: 300px;
@@ -1071,40 +1017,6 @@
   .alarm-badge--triggered { background: rgba(230,57,70,0.35);  color: #ff4d57;                 border: 1px solid rgba(230,57,70,0.7); animation: alarm-pulse 0.7s infinite alternate; }
   @keyframes alarm-pulse { from { opacity:1; } to { opacity:0.5; } }
 
-  .alarm-mode-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .alarm-mode-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 15px 10px;
-    background: #111;
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    color: rgba(255,255,255,0.65);
-    font-size: 8px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
-    touch-action: manipulation;
-  }
-  .alarm-mode-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
-  .alarm-mode-btn:active { transform: scale(0.97); }
-  .alarm-mode-btn.active { background: var(--ac-12); border-color: var(--ac-5); color: var(--accent-hi); }
-  .alarm-mode-btn--disarm.active { background: rgba(230,57,70,0.12); border-color: rgba(230,57,70,0.5); color: #f28a92; }
-
-  .alarm-action-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 8px;
-  }
   .alarm-action-section-label {
     font-size: 8px;
     letter-spacing: 0.22em;
@@ -1148,13 +1060,6 @@
   }
   /* Variant: reduced bottom margin (weather popup, security popup) */
   .popup-title--spaced {
-    margin-bottom: 1.2rem;
-  }
-  /* Variant: flex layout for titles that contain inline badges or actions */
-  .popup-title--flex {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     margin-bottom: 1.2rem;
   }
   /* Variant: flex row that spreads title and trailing element apart */
@@ -1850,15 +1755,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .mush-purifier-status {
-    font-size: 9px;
-    color: rgba(255,255,255,0.45);
-    letter-spacing: 0.25em;
-    margin-top: 2px;
-    text-transform: uppercase;
-    transition: color 0.3s;
-  }
-  .mush-purifier-card.on .mush-purifier-status { color: var(--ac-85); }
+
   .mush-purifier-pct {
     font-size: 9px;
     color: rgba(255,255,255,0.45);
@@ -2307,21 +2204,21 @@
     display: flex;
     align-items: center;
   }
-  .np-controls-row .np-source-pill {
+  .np-controls-row .np-source-pill, #ov3-music-src-pill {
     position: static;
+    /* Compact in the overview player: long speaker names are cut off with "…" so the pill never reaches the controls */
+    max-width: 6.5rem;
+    padding: 2px 8px;
+    height: 1.25rem;
+    letter-spacing: 0.1em;
+    display: inline-flex;
+    align-items: center;
+    margin-right: 0;
   }
-  .np-browse-btn {
-    background: var(--ac-15);
-    border: 1px solid var(--ac-3);
-    border-radius: 20px;
-    color: var(--accent-hi);
-    padding: 2px 10px;
-    height: 1.375rem;
-    align-self: center;
-    opacity: 1;
-    transition: background 0.2s;
-  }
-  .np-browse-btn:hover { background: var(--ac-3); }
+  .np-controls-row .np-vol-stepper .np-vol-btn, .ov3-music-vol-side .np-vol-stepper .np-vol-btn { padding: 6px 4px; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .np-source-pill .np-pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .np-source-pill .np-pill-chev { flex: none; margin-left: 4px; }
+
   .np-vol-btn.vol-unavailable,
   .np-fs-vol-btn.vol-unavailable {
     opacity: 0.3 !important;
@@ -2364,79 +2261,13 @@
   }
   .np-vol-btn:hover { opacity: 1; }
   .np-vol-btn:active { transform: scale(0.88); }
-  /* Volume popup — shared base; floats above its trigger button.
-   * .np-vol-popup   sits inside the mini bar;
-   * .np-fs-vol-popup sits inside the fullscreen overlay.       */
-  .np-vol-popup,
-  .np-fs-vol-popup {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background: rgba(15,15,18,0.92);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 24px;
-    padding: 14px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 2.75rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    backdrop-filter: blur(12px);
-    z-index: 200;
-  }
-  .np-vol-popup.open,
-  .np-fs-vol-popup.open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0);
-  }
-  .np-vol-popup-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  /* Vertical slider */
-  .np-vol-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    writing-mode: vertical-lr;
-    direction: rtl;
-    width: 4px;
-    height: 100px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 2px;
-    outline: none;
-    cursor: pointer;
-  }
-  .np-vol-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--accent);
-    cursor: pointer;
-    box-shadow: 0 0 6px rgba(0,0,0,0.4);
-  }
-  .np-vol-slider::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--accent);
-    cursor: pointer;
-    border: none;
-  }
-  /* Track fill — uses a CSS gradient via JS */
-  .np-vol-val {
-    font-size: 9px;
-    letter-spacing: 0.15em;
-    color: rgba(255,255,255,0.55);
-    margin-top: 4px;
-  }
+  /* Filled player icons (previous, play, pause, next) in the accent colour */
+  .ico-accent { fill: var(--accent); }
+  /* Wrapper of a speaker pill: its speaker list is positioned against it */
+  .np-pill-anchor { position: relative; }
+  /* Rising/falling arrow next to a weather reading */
+  .wfs-trend { display: flex; align-items: center; }
+
   /* FS overlay volume button */
   .np-fs-vol-btn {
     background: none;
@@ -2462,8 +2293,7 @@
     gap: 12px;
     margin-top: 2rem;
   }
-  .np-fs-pills .np-source-pill,
-  .np-fs-pills .np-browse-btn {
+  .np-fs-pills .np-source-pill {
     font-size: 10px;
     padding: 6px 18px;
     height: 32px;
@@ -2472,8 +2302,7 @@
     border: 1px solid rgba(255,255,255,0.12);
     color: var(--accent);
   }
-  .np-fs-pills .np-source-pill:hover,
-  .np-fs-pills .np-browse-btn:hover {
+  .np-fs-pills .np-source-pill:hover {
     background: rgba(255,255,255,0.14);
   }
 
@@ -2606,9 +2435,11 @@
   }
   .np-progress-fill {
     height: 100%;
-    width: 0%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
     background: var(--accent);
-    transition: width 1s linear;
+    transition: transform 1s linear;
   }
   .np-bar-time-row {
     display: flex;
@@ -2731,8 +2562,10 @@
     height: 100%;
     background: var(--accent);
     border-radius: 2px;
-    width: 0%;
-    transition: width 1s linear;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1s linear;
   }
   .np-fs-time-row {
     display: flex;
@@ -2749,7 +2582,7 @@
     gap: 2rem;
     position: relative;
     width: 100%;
-    padding-right: 56px;
+    padding: 0 84px;
   }
   /* Volume sits to the right of FS controls without shifting the centred buttons */
   .np-fs-vol-side {
@@ -2760,6 +2593,41 @@
     display: flex;
     align-items: center;
   }
+  /* Volume: two tap buttons (down / up) instead of a slider */
+  .np-vol-stepper { position: relative; display: flex; align-items: center; }
+  .np-vol-stepper .np-fs-vol-btn { padding: 8px 7px; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .np-vol-pill {
+    position: absolute; bottom: calc(100% + 6px); right: 0;
+    padding: 4px 12px; border-radius: 14px;
+    background: rgba(15,15,18,0.92); border: 1px solid rgba(255,255,255,0.12);
+    font-size: 12px; letter-spacing: 0.08em; color: var(--accent);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+  }
+  .np-vol-pill.visible { opacity: 1; }
+  /* Browse button mirrors the volume button on the left */
+  .np-fs-browse-side {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+  }
+  .np-fs-browse-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.65;
+    padding: 8px;
+    border-radius: 50%;
+    transition: opacity 0.18s, background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .np-fs-browse-btn:hover { opacity: 1; background: rgba(255,255,255,0.08); }
+  .np-fs-browse-btn:active { transform: scale(0.9); }
   .np-fs-btn {
     background: transparent;
     border: none;
@@ -2780,11 +2648,6 @@
     border: 1px solid rgba(255,255,255,0.12);
   }
   .np-fs-btn--play:hover { background: rgba(255,255,255,0.14); }
-  /* NP fullscreen button active state when overlay is open */
-  .np-fs-open-btn.active {
-    background: var(--ac-15);
-    color: var(--accent-hi);
-  }
 
   /* ─── NP CAROUSEL ─── */
   .np-carousel {
@@ -2865,8 +2728,10 @@
     height: 100%;
     background: var(--accent);
     border-radius: 2px;
-    width: 0%;
-    transition: width 1s linear;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1s linear;
   }
 
   /* ─── DOT INDICATORS ─── */
@@ -2892,35 +2757,6 @@
     background: var(--accent);
     transform: scale(1.3);
   }
-  /* ─── NOW PLAYING HEADER (mirrors .daily-header) ─── */
-  .np-fs-header {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: 0.9rem 1.8rem;
-    background: none;
-    backdrop-filter: none;
-  }
-  .np-fs-header-left {
-    display: flex;
-    align-items: center;
-  }
-  .np-fs-header-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  .np-fs-header-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-  }
-
   /* ─── DAILY VIEW FULLSCREEN OVERLAY ─── */
   #daily-overlay {
     position: fixed;
@@ -2959,15 +2795,13 @@
   #cal-overlay .cal-c.t{border-color:var(--accent-hi);box-shadow:0 0 0 1px var(--accent-hi),0 0 18px var(--accent-glow)}
   .cal-c.t b{background:var(--accent-hi);color:#07080a;font-weight:600}
   .cal-p{display:block;font-style:normal;font-size:10.5px;padding:3px 6px;border-radius:6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cal-side{width:min(372px,34vw);display:flex;flex-direction:column;gap:16px;min-height:0}
+
   .cal-card{background:linear-gradient(160deg,#1a1f25,#0f1214);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;box-sizing:border-box}
   .cal-count{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .cal-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
   .cal-big{font-size:40px;font-weight:300;line-height:1.15;margin-top:4px}
   .cal-when{text-align:right;font-size:13px;color:rgba(255,255,255,.7);line-height:1.4}
-  .cal-ag{flex:1;overflow-y:auto;padding-top:16px;min-height:0}
-  .cal-ag h2{margin:0;font-size:20px;font-weight:300}
-  .cal-ag .cal-lbl{margin:14px 0 2px}
+
   .cal-row{display:flex;gap:12px;align-items:center;padding:8px 12px;margin-top:6px;border-radius:10px;font-size:13px}
   .cal-row .t{width:46px;flex:none;color:rgba(255,255,255,.6);font-size:12px}
   .cal-row .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2990,9 +2824,7 @@
   .cal-wc{display:grid;grid-template-columns:repeat(7,1fr)}
   .cal-col{position:relative;border-left:1px solid rgba(255,255,255,.07)}
   .cal-ev{position:absolute;border-radius:8px;padding:4px 7px;font-size:11px;box-sizing:border-box;overflow:hidden}
-  .cal-days{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-content:start}
-  .cal-day{background:#0f1214;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 20px}
-  .cal-day .cal-lbl{margin:0 0 2px}
+
   .cal-agv{flex-direction:row;gap:24px}
   .cal-aglist{flex:1;min-width:0;overflow-y:auto;padding-top:0}
   .cal-agside{width:min(372px,34vw);display:flex;flex-direction:column;gap:16px;overflow-y:auto;min-height:0;padding-top:16px} /* 16px = first date heading's top margin in the list */
@@ -3087,11 +2919,6 @@
     scrollbar-width: none;
   }
   .daily-scroll::-webkit-scrollbar { display: none; }
-  .daily-habits-section {
-    margin-top: 0;
-    border-top: none;
-    padding-top: 0;
-  }
   .daily-week-strip {
     display: flex;
     margin-bottom: 1rem;
@@ -3263,6 +3090,9 @@
     flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
+    margin-top: 0;
+    border-top: none;
+    padding-top: 0;
   }
   .daily-habits-header {
     display: flex;
@@ -3284,13 +3114,6 @@
     justify-content: flex-start;
     align-items: flex-start;
     gap: 6px;
-  }
-  .habit-count {
-    text-align: center;
-    font-size: 8px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.75);
   }
   .habit-bubble {
     display: flex;
@@ -3583,16 +3406,7 @@
     opacity: 1;
   }
   .history-habit-dot svg { width: 10px; height: 10px; }
-  .history-habit-count {
-    font-size: 8px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.4);
-    white-space: nowrap;
-    flex-shrink: 0;
-    margin-left: 8px;
-  }
-  .history-habit-count.full { color: var(--accent); }
+
   .history-mood-chip {
     font-size: 20px;
     line-height: 1;
@@ -3624,8 +3438,8 @@
   }
   .history-icon-btn:hover { opacity: 1; background: transparent; }
 
-
   /* ── Calendar event card ── */
+  .daily-event-card {
     background: var(--ac-06);
     border: 1px solid var(--ac-18);
     border-radius: 12px;
@@ -3637,27 +3451,13 @@
     transition: background 0.15s;
   }
   .daily-event-card:hover { background: var(--ac-1); }
-  .daily-event-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+
   .daily-event-time {
     font-size: 10px; letter-spacing: 0.22em;
     color: var(--accent); text-transform: uppercase;
   }
   .daily-event-allday .daily-event-time { color: rgba(255,255,255,0.35); }
-  .daily-event-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--accent); flex-shrink: 0;
-  }
-  .daily-event-dot.today {
-    animation: dot-blink 1.6s ease-in-out infinite;
-  }
-  @keyframes dot-blink {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.15; }
-  }
+
   .daily-event-body {
     display: flex;
     align-items: center;
@@ -3787,15 +3587,7 @@
     font-size: 12px; color: rgba(255,255,255,0.85); letter-spacing: 0.03em; line-height: 1.4;
   }
   .daily-todo.done .daily-todo-text { text-decoration: line-through; color: rgba(255,255,255,0.3); }
-  .daily-todo-list-tag {
-    font-size: 7px; letter-spacing: 0.2em;
-    color: rgba(255,255,255,0.25); text-transform: uppercase;
-  }
-  .daily-section-label {
-    font-size: 8px; letter-spacing: 0.3em;
-    color: rgba(255,255,255,0.2); text-transform: uppercase;
-    padding: 6px 2px 2px;
-  }
+
   @keyframes daily-fade-in {
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -3830,7 +3622,6 @@
     line-height: 1.6;
   }
 
-  /* ─── PHOTO FRAME OVERLAY ─── */
   /* ── Cameras overlay ─────────────────────────────────────────────────────── */
   #cameras-overlay {
     position: fixed;
@@ -3868,6 +3659,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
   }
   .cam-cell img {
     width: 100%;
@@ -3910,6 +3702,9 @@
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     pointer-events: none;
   }
+  .cam-rec { display: none; }
+  .cam-rec.on { display: inline; }
+  .cam-rec b { color: #ff3b30; font-weight: 700; }
   .cam-cell-last-motion {
     position: absolute;
     bottom: 6px;
@@ -3922,7 +3717,6 @@
     text-align: right;
   }
 
-  .cam-cell { cursor: pointer; }
   .cam-cell.empty { cursor: default; }
   @keyframes cam-motion-pulse {
     0%, 100% { opacity: 1; }
@@ -4186,8 +3980,6 @@
     white-space: nowrap;
   }
 
-
-
     #photoframe-overlay {
     position: fixed;
     inset: 0;
@@ -4252,8 +4044,10 @@
     height: 100%;
     background: var(--accent);
     border-radius: 2px;
-    width: 0%;
-    transition: width 0.5s linear;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.5s linear;
   }
   /* Buttons row */
   .pf-btns {
@@ -4729,14 +4523,7 @@
   .wfs-weather-card .wfs-hilo {
     font-size: 13px;
   }
-  .wfs-extra-card-title {
-    font-size: 9px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #fff;
-    font-weight: 500;
-    flex-shrink: 0;
-  }
+
   /* Sun arc */
   .wfs-sun-arc-wrap {
     position: relative;
@@ -4745,31 +4532,7 @@
     min-height: 0;
   }
   .wfs-sun-arc-wrap svg { width: 100%; height: 100%; max-height: 150px; }
-  .wfs-sun-times { display: none; }
-  .wfs-sun-times {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-shrink: 0;
-  }
-  .wfs-sun-time-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-  .wfs-sun-time-label {
-    font-size: 8px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.6);
-  }
-  .wfs-sun-time-val {
-    font-size: 13px;
-    color: #fff;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-  }
+
   /* AQI ring */
   .wfs-aqi-ring-wrap {
     display: flex;
@@ -4802,12 +4565,7 @@
     text-transform: uppercase;
     color: rgba(255,255,255,0.5);
   }
-  .wfs-aqi-desc {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex-shrink: 0;
-  }
+
   .wfs-aqi-quality {
     font-size: 11px;
     font-weight: 600;
@@ -4816,11 +4574,7 @@
     border-left: 2px solid #4caf8a;
     line-height: 1.2;
   }
-  .wfs-aqi-quality-text {
-    font-size: 9px;
-    color: rgba(255,255,255,0.6);
-    line-height: 1.35;
-  }
+
   .wfs-aqi-pm-stats {
     display: flex;
     flex-direction: row;
@@ -5006,14 +4760,6 @@
     pointer-events: auto;
   }
 
-  .therm-current-temp {
-    font-size: 12px;
-    letter-spacing: 0.35em;
-    color: var(--accent);
-    text-transform: uppercase;
-    font-weight: 500;
-  }
-
   .therm-body {
     flex: 1;
     display: flex;
@@ -5168,6 +4914,7 @@
     color: #fff;
     line-height: 1;
     text-align: center;
+    text-transform: uppercase;
   }
   .therm-set-label {
     font-size: 11px;
@@ -5484,16 +5231,6 @@
   }
   .ov2-sidebar::-webkit-scrollbar { display: none; }
 
-  /* Sidebar section label */
-  .ov2-section-label {
-    font-size: 7px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: #fff;
-    padding: 1.2rem 1.4rem 0.5rem;
-    flex-shrink: 0;
-  }
-
   /* Control buttons in the sidebar */
   .ov2-ctrl-btn {
     display: flex;
@@ -5558,32 +5295,6 @@
     font-size: 10px;
     opacity: 0.5;
     flex-shrink: 0;
-  }
-
-  /* Sidebar sensor mini-section */
-  .ov2-sensors {
-    padding: 10px 1.4rem;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .ov2-sensor-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    color: rgba(255,255,255,0.6);
-  }
-  .ov2-sensor-name {
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-size: 7.5px;
-    color: rgba(255,255,255,0.4);
-  }
-  .ov2-sensor-val {
-    color: rgba(255,255,255,0.85);
-    font-size: 10px;
   }
 
   /* Right main area */
@@ -5656,49 +5367,6 @@
   .ov2-sensor-strip::-webkit-scrollbar { display: none; }
 
   /* ov2 floor panel and reading classes are merged with .floor-* above */
-
-  /* Music bar in ov2 */
-  .ov2-music {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .ov2-music-info {
-    display: flex;
-    flex-direction: column;
-  }
-  .ov2-music-track {
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.8);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 140px;
-  }
-  .ov2-music-artist {
-    font-size: 8px;
-    letter-spacing: 0.2em;
-    color: var(--accent);
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 140px;
-  }
-  .ov2-np-btn {
-    background: transparent;
-    border: none;
-    padding: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    -webkit-tap-highlight-color: transparent;
-  }
-
 
   /* ─── SCREEN 2 BODY-CLASS ADJUSTMENTS ──────────────────────────────────────
    * When screen 2 is active we add .ov2-active to <body>. This shifts the
@@ -6442,8 +6110,10 @@
     height: 100%;
     background: var(--accent);
     border-radius: 2px;
-    width: 0%;
-    transition: width 1s linear;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1s linear;
   }
   .ov3-music-time-row {
     display: flex;
@@ -6452,8 +6122,6 @@
     letter-spacing: 0.1em;
     color: rgba(255,255,255,0.4);
   }
-
-
 
   .ov3-greeting-card {
     grid-column: 2;
@@ -7162,25 +6830,6 @@
     flex-shrink: 0;
   }
   .ov3-wx-hourly::-webkit-scrollbar { display: none; }
-  .ov3-wx-hour {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-    min-width: 38px;
-  }
-  .ov3-wx-hour-time {
-    font-size: 8px;
-    letter-spacing: 0.15em;
-    color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-  }
-  .ov3-wx-hour-temp {
-    font-size: 10px;
-    color: rgba(255,255,255,0.9);
-    letter-spacing: 0.04em;
-  }
 
   /* Security card — right column, row 1 */
   .ov3-security-card {
@@ -7206,12 +6855,7 @@
 
   .ov3-security-card.armed-away { border-color: rgba(50,210,130,0.4); }
   .ov3-security-card.triggered  { border-color: rgba(230,57,70,0.7); animation: alarm-pulse 0.7s infinite alternate; }
-  .ov3-sec-header {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex-shrink: 0;
-  }
+
   .ov3-sec-btns {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -7333,13 +6977,7 @@
     justify-content: space-between;
     flex-shrink: 0;
   }
-  .ov3-events-label {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: #fff;
-  }
+
   .ov3-events-open-btn {
     background: none;
     border: none;
@@ -7843,24 +7481,7 @@
     scrollbar-width: none;
   }
   .settings-rail::-webkit-scrollbar { display: none; }
-  .settings-close-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid var(--ac-15, rgba(255,255,255,0.12));
-    background: rgba(255,255,255,0.04);
-    color: rgba(255,255,255,0.55);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-  }
-  .settings-close-btn:hover {
-    background: rgba(255,255,255,0.08);
-    color: #fff;
-  }
+
   .settings-rail-btn {
     display: flex;
     flex-direction: column;
@@ -8228,11 +7849,7 @@
     border-top: 1px solid var(--ac-15);
     margin: 6px 16px 0;
   }
-  .settings-footer {
-    padding: 12px 16px 4px;
-    border-top: 1px solid var(--ac-15);
-    margin-top: 8px;
-  }
+
   .settings-reset {
     background: none;
     border: 1px solid var(--ac-25);
@@ -8300,6 +7917,31 @@
     opacity: 1;
     pointer-events: auto;
   }
+  /* Closed full-screen screens are only faded out. Hide them fully once the fade has finished and pause their
+     animations (solar flow lines, weather clouds and rain), so they do not keep running behind the overview all day. */
+  #nowplaying-overlay:not(.open), #weather-fs-overlay:not(.open), #solar-fs-overlay:not(.open) {
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+  }
+  #nowplaying-overlay:not(.open) *, #weather-fs-overlay:not(.open) *, #solar-fs-overlay:not(.open) * { animation-play-state: paused !important; }
+  /* The other full-screen screens the same way, each after its own fade-out time */
+  #thermostat-overlay:not(.open), #aqi-fs-overlay:not(.open), #presence-overlay:not(.open), #pet-overlay:not(.open),
+  #system-stats-overlay:not(.open), #dashboards-hub-overlay:not(.open) {
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+  #daily-overlay:not(.open), #clock-overlay:not(.open), #doorbell-overlay:not(.open) {
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  }
+  #cameras-overlay:not(.open), #security-overlay:not(.open) {
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+  }
+  #thermostat-overlay:not(.open) *, #aqi-fs-overlay:not(.open) *, #presence-overlay:not(.open) *, #pet-overlay:not(.open) *,
+  #system-stats-overlay:not(.open) *, #dashboards-hub-overlay:not(.open) *, #daily-overlay:not(.open) *, #clock-overlay:not(.open) *,
+  #doorbell-overlay:not(.open) *, #cameras-overlay:not(.open) *, #security-overlay:not(.open) * { animation-play-state: paused !important; }
+
   /* Animated gradient background */
   .sfs-bg {
     position: absolute;
@@ -8367,6 +8009,8 @@
     stroke-dasharray: 8 192;
     stroke-linecap: round;
   }
+  /* No flow on this line: stop the dot (a running animation would override an inline opacity) */
+  .sfs-flow-dot.sfs-idle { animation: none; opacity: 0; }
   .sfs-dot-solar    { animation: sfs-flow-dot 1.8s linear infinite; }
   .sfs-dot-solar-2  { animation: sfs-flow-dot 1.8s linear infinite 0.9s; }
   .sfs-dot-battery  { animation: sfs-flow-dot 2.2s linear infinite; }
@@ -8574,13 +8218,6 @@
     transform: scale(1.3);
   }
 
-  /* Node glow pulse */
-  @keyframes sfs-node-pulse {
-    0%, 100% { opacity: 0.6; }
-    50%       { opacity: 1; }
-  }
-  .sfs-node-active { animation: sfs-node-pulse 2s ease-in-out infinite; }
-
   /* Respect the device's "reduce motion" / "remove animations" setting. Animations and transitions finish
      immediately (and still end in their final state); nothing is hidden or disabled. */
   @media (prefers-reduced-motion: reduce) {
@@ -8752,7 +8389,7 @@
     <div class="np-controls-row">
       <!-- Source selector pill — positioned left, mirrors vol on the right -->
       <div class="np-src-side">
-        <div style="position:relative;">
+        <div class="np-pill-anchor">
           <button class="np-source-pill" id="np-source-pill" onclick="openSourceDropdown('np-src-dropdown')" title="Select source" style="display:none"></button>
           <div class="np-src-dropdown np-src-dropdown--above" id="np-src-dropdown"></div>
         </div>
@@ -8761,54 +8398,40 @@
       <!-- Skip Previous: vertical bar + filled triangle pointing left -->
       <button class="np-btn" id="np-prev" onclick="mediaCommand('media_previous_track')" title="Previous">
         <svg width="24" height="24" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="3" width="2.5" height="12" rx="1" style="fill:var(--accent)"/>
-          <path d="M15 3.8 L6.5 9 L15 14.2 Z" style="fill:var(--accent)"/>
+          <rect x="2" y="3" width="2.5" height="12" rx="1" class="ico-accent"/>
+          <path d="M15 3.8 L6.5 9 L15 14.2 Z" class="ico-accent"/>
         </svg>
       </button>
       <!-- Play / Pause: toggled by JS -->
       <button class="np-btn np-play-pause" id="np-playpause" onclick="mediaCommand('media_play_pause')" title="Play / Pause">
         <svg id="np-icon-play" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M5 2.8 L13 8 L5 13.2 Z" style="fill:var(--accent)"/>
+          <path d="M5 2.8 L13 8 L5 13.2 Z" class="ico-accent"/>
         </svg>
         <svg id="np-icon-pause" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none">
-          <rect x="3.5" y="2.5" width="3" height="11" rx="1" style="fill:var(--accent)"/>
-          <rect x="9.5" y="2.5" width="3" height="11" rx="1" style="fill:var(--accent)"/>
+          <rect x="3.5" y="2.5" width="3" height="11" rx="1" class="ico-accent"/>
+          <rect x="9.5" y="2.5" width="3" height="11" rx="1" class="ico-accent"/>
         </svg>
       </button>
       <!-- Skip Next: filled triangle pointing right + vertical bar -->
       <button class="np-btn" id="np-next" onclick="mediaCommand('media_next_track')" title="Next">
         <svg width="24" height="24" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3 3.8 L11.5 9 L3 14.2 Z" style="fill:var(--accent)"/>
-          <rect x="13.5" y="3" width="2.5" height="12" rx="1" style="fill:var(--accent)"/>
+          <path d="M3 3.8 L11.5 9 L3 14.2 Z" class="ico-accent"/>
+          <rect x="13.5" y="3" width="2.5" height="12" rx="1" class="ico-accent"/>
         </svg>
       </button>
       </div>
-      <!-- Volume: absolutely positioned right so it doesn't offset the centred controls -->
+      <!-- Volume: two tap buttons, absolutely positioned right so they don't offset the centred controls -->
       <div class="np-vol-side">
-        <div class="np-vol-popup-wrap">
-          <button class="np-btn np-vol-btn" id="np-vol-btn" onclick="toggleVolPopup('np-vol-popup')" title="Volume">
-            <svg id="np-vol-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path id="np-vol-wave1" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-              <path id="np-vol-wave2" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            </svg>
+        <div class="np-vol-stepper">
+          <span class="np-vol-pill">50%</span>
+          <button class="np-btn np-vol-btn" id="np-vol-btn" onpointerdown="volHoldStart(-5, event)" onclick="if (event.detail === 0) stepVolume(-5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume down">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/></svg>
+          </button>
+          <button class="np-btn np-vol-btn" onpointerdown="volHoldStart(5, event)" onclick="if (event.detail === 0) stepVolume(5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume up">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/><line x1="18.5" y1="9" x2="18.5" y2="15"/></svg>
           </button>
           <span class="np-vol-tip">Phone volume only</span>
-          <div class="np-vol-popup" id="np-vol-popup">
-            <input class="np-vol-slider" id="np-vol-slider" type="range" min="0" max="100" value="50"
-              oninput="onVolSliderInput('np-vol-slider','np-vol-label')"
-              onchange="setVolume(this.value)">
-            <span class="np-vol-val" id="np-vol-label">50</span>
-          </div>
         </div>
-        <button class="np-btn np-vol-btn" onclick="openNowPlayingFS()" title="Open Music Dashboard" style="margin-left:4px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 3 21 3 21 9"/>
-            <polyline points="9 21 3 21 3 15"/>
-            <line x1="21" y1="3" x2="14" y2="10"/>
-            <line x1="3" y1="21" x2="10" y2="14"/>
-          </svg>
-        </button>
       </div>
     </div>
     <div class="np-progress-bg">
@@ -9104,7 +8727,7 @@
           <div class="ov3-music-controls-row">
             <!-- Source selector -->
             <div class="ov3-music-src-side">
-              <div style="position:relative;">
+              <div class="np-pill-anchor">
                 <button class="np-source-pill" id="ov3-music-src-pill" onclick="openSourceDropdown('ov3-music-src-dropdown')" title="Select source" style="display:none"></button>
                 <div class="np-src-dropdown np-src-dropdown--above" id="ov3-music-src-dropdown"></div>
               </div>
@@ -9135,20 +8758,15 @@
             </div>
             <!-- Volume -->
             <div class="ov3-music-vol-side">
-              <div class="np-vol-popup-wrap">
-                <button class="ov3-music-btn np-vol-btn" onclick="toggleVolPopup('ov3-music-vol-popup')" title="Volume">
-                  <svg id="ov3-music-vol-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                    <path id="ov3-music-vol-wave1" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                    <path id="ov3-music-vol-wave2" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  </svg>
+              <div class="np-vol-stepper">
+                <span class="np-vol-pill">50%</span>
+                <button class="ov3-music-btn np-vol-btn" onpointerdown="volHoldStart(-5, event)" onclick="if (event.detail === 0) stepVolume(-5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume down">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/></svg>
                 </button>
-                <div class="np-vol-popup" id="ov3-music-vol-popup">
-                  <input class="np-vol-slider" id="ov3-music-vol-slider" type="range" min="0" max="100" value="50"
-                    oninput="onVolSliderInput('ov3-music-vol-slider','ov3-music-vol-label')"
-                    onchange="setVolume(this.value)">
-                  <span class="np-vol-val" id="ov3-music-vol-label">50</span>
-                </div>
+                <button class="ov3-music-btn np-vol-btn" onpointerdown="volHoldStart(5, event)" onclick="if (event.detail === 0) stepVolume(5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume up">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/><line x1="18.5" y1="9" x2="18.5" y2="15"/></svg>
+                </button>
+                <span class="np-vol-tip">Phone volume only</span>
               </div>
             </div>
           </div>
@@ -9449,23 +9067,23 @@
       <div class="pet-stat-row">
         <div class="pet-stat pet-stat-litter">
           <div class="pet-stat-col">
-            <div class="pet-stat-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"/><path d="M5.5 8 4 3.5 8 6.5ZM18.5 8 20 3.5 16 6.5Z"/><ellipse cx="9.5" cy="12" rx="1" ry="1.3" style="fill:var(--accent)"/><ellipse cx="14.5" cy="12" rx="1" ry="1.3" style="fill:var(--accent)"/><path d="M11.2 14.5 12 15.2 12.8 14.5"/></svg>Litter today</div>
+            <div class="pet-stat-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"/><path d="M5.5 8 4 3.5 8 6.5ZM18.5 8 20 3.5 16 6.5Z"/><ellipse cx="9.5" cy="12" rx="1" ry="1.3" class="ico-accent"/><ellipse cx="14.5" cy="12" rx="1" ry="1.3" class="ico-accent"/><path d="M11.2 14.5 12 15.2 12.8 14.5"/></svg>Litter today</div>
             <div class="pet-stat-num"><span id="pet-litter-today">—</span><span class="pet-unit"> visits</span></div>
             <div class="pet-stat-sub" id="pet-litter-last">—</div>
           </div>
           <div class="pet-mini">
             <div class="pet-stat-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg>Last 5 days</div>
             <div class="litter-chart-bars" id="litter-chart-bars">
-          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v0"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b0" style="height:3px;background:rgba(255,255,255,0.1)"></div></div><div class="litter-bar-label" id="lbc-l0">—</div></div>
-          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v1"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b1" style="height:3px;background:rgba(255,255,255,0.1)"></div></div><div class="litter-bar-label" id="lbc-l1">—</div></div>
-          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v2"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b2" style="height:3px;background:rgba(255,255,255,0.1)"></div></div><div class="litter-bar-label" id="lbc-l2">—</div></div>
-          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v3"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b3" style="height:3px;background:rgba(255,255,255,0.1)"></div></div><div class="litter-bar-label" id="lbc-l3">—</div></div>
-          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v4"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b4" style="height:3px;background:rgba(255,255,255,0.1)"></div></div><div class="litter-bar-label" id="lbc-l4">—</div></div>
+          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v0"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b0"></div></div><div class="litter-bar-label" id="lbc-l0">—</div></div>
+          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v1"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b1"></div></div><div class="litter-bar-label" id="lbc-l1">—</div></div>
+          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v2"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b2"></div></div><div class="litter-bar-label" id="lbc-l2">—</div></div>
+          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v3"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b3"></div></div><div class="litter-bar-label" id="lbc-l3">—</div></div>
+          <div class="litter-bar-col"><div class="litter-bar-val" id="lbc-v4"></div><div class="litter-bar-wrap"><div class="litter-bar" id="lbc-b4"></div></div><div class="litter-bar-label" id="lbc-l4">—</div></div>
             </div>
           </div>
         </div>
         <div class="pet-stat">
-          <div class="pet-stat-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11Q4 18 12 18Q20 18 20 11ZM3.5 11h17"/><circle cx="9" cy="14" r="1" style="fill:var(--accent)"/><circle cx="12" cy="14.8" r="1" style="fill:var(--accent)"/><circle cx="15" cy="14" r="1" style="fill:var(--accent)"/></svg>Fed today</div>
+          <div class="pet-stat-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11Q4 18 12 18Q20 18 20 11ZM3.5 11h17"/><circle cx="9" cy="14" r="1" class="ico-accent"/><circle cx="12" cy="14.8" r="1" class="ico-accent"/><circle cx="15" cy="14" r="1" class="ico-accent"/></svg>Fed today</div>
           <div class="pet-stat-num"><span id="pet-food-weight">—</span><span class="pet-unit"> g</span></div>
           <div class="pet-stat-sub"><span id="pet-food-count">—</span> feeds dispensed</div>
         </div>
@@ -9548,9 +9166,9 @@ const ICONS = {
      live in config.js. Edit that file — never this one — to customise the
      dashboard for your home.
   ──────────────────────────────────────────────────────────────────────── -->
-<script src="homie-common.js"></script>
-<script src="homie-defaults.js"></script>
-<script src="config-runtime.js"></script>
+<script src="homie-common.js?v=5.5.0"></script>
+<script src="homie-defaults.js?v=5.5.0"></script>
+<script src="config-runtime.js?v=5.5.0"></script>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -9793,7 +9411,21 @@ function _evictStaleStateCacheEntries() {
  * ────────────────────────────────────────────────────────────────────────── */
 let _ws              = null;   // active WebSocket instance
 let _wsReady         = false;  // true once auth+subscribe handshake is done
+let _showSubOk       = false;  // true once the homie_dashboard_show_screen subscription is confirmed
+let _wsPingId        = null, _wsPingTimer = null;   // wake-up connection check
+// One-off requests (the weather forecast) that were asked for before the connection was ready, for example when
+// the page is opened straight onto a screen. Keyed so a repeated request replaces the waiting one.
+const _wsReadyJobs = new Map();
+function _whenWsReady(key, fn) {
+  if (_ws && _wsReady) fn(); else _wsReadyJobs.set(key, fn);
+}
+function _runWsReadyJobs() {
+  const jobs = [..._wsReadyJobs.values()];
+  _wsReadyJobs.clear();
+  jobs.forEach(fn => { try { fn(); } catch (e) { /* a job must not stop the others */ } });
+}
 let _wsConnecting    = false;  // true while a connection attempt is in progress
+let _wsConnectTimer  = null;   // gives up on a connection attempt that never finishes
 let _wsMsgId         = 1;      // incrementing message ID counter
 let _wsReconnectDelay = 1000;  // current backoff delay in ms
 let _wsReconnectTimer = null;  // pending reconnect setTimeout handle
@@ -9811,9 +9443,19 @@ function _scheduleUiRefresh() {
 function _wsNextId() { return _wsMsgId++; }
 
 /** Show or hide the connection-lost banner */
+let _wsLostTimer = null;
 function _wsSetConnected(ok) {
-  document.getElementById("connection-lost-bar")
-    ?.classList.toggle("visible", !ok);
+  const bar = document.getElementById("connection-lost-bar");
+  clearTimeout(_wsLostTimer);
+  if (ok) {
+    bar?.classList.remove("visible");
+    // Back to the normal text, in case it showed the "session expired" message before the session was renewed
+    const span = bar?.querySelector("span");
+    if (span) span.textContent = "Connection lost — retrying…";
+    return;
+  }
+  // Wait a moment before showing "connection lost": a quick reconnect (for example when a tablet wakes up) should not flash the bar
+  _wsLostTimer = setTimeout(() => bar?.classList.add("visible"), 4000);
 }
 
 /**
@@ -9832,6 +9474,62 @@ function _wsShowAuthError() {
   }
 }
 
+/* ─── DOORBELL RING DETECTION ─────────────────────────────────────────────── */
+
+/* When did the doorbell entity last ring (ms), from its state alone? Used after the tablet wakes or reconnects, when
+ * the ring itself was missed because the screen was off and the connection paused. */
+function _doorbellRingTime(st) {
+  if (!st) return NaN;
+  const domain = st.entity_id.split(".")[0];
+  if (domain === "automation") return Date.parse(st.attributes?.last_triggered);
+  // A binary sensor is not used: when Home Assistant restarts while it is on, its last change is the restart time,
+  // and a short ring (on, then off again) while the tablet slept leaves no trace. Event and button entities keep
+  // the time of the last ring, so they are recommended for a doorbell.
+  if (domain === "binary_sensor") return NaN;
+  return Date.parse(st.state);   // event, button, input_button: the state is the time of the last press
+}
+// Ring time already shown, so a ring is never shown twice; kept for this browser tab so reloading the page
+// (for example after Setup) within a minute of a ring does not show it again.
+let _doorbellHandled = NaN;
+try { _doorbellHandled = +sessionStorage.getItem("homie_doorbell_handled") || NaN; } catch (e) {}
+function _doorbellMarkHandled(t) {
+  _doorbellHandled = t;
+  try { sessionStorage.setItem("homie_doorbell_handled", String(t)); } catch (e) {}
+}
+const DOORBELL_LATE_MS = 60000;
+/* Show the camera for a ring in the last minute that this tablet has not shown yet */
+function _doorbellCheckRecent() {
+  const ent = CONFIG.doorbell?.buttonEntity;
+  if (!ent || !CONFIG.doorbell?.cameraEntity || typeof openDoorbellCamera !== "function") return;
+  const t = _doorbellRingTime(haGetCached(ent));
+  if (!isFinite(t) || t === _doorbellHandled) return;
+  const age = Date.now() + (typeof _serverSkewMs === "number" ? _serverSkewMs : 0) - t;
+  if (age < -5000 || age > DOORBELL_LATE_MS) return;
+  _doorbellMarkHandled(t);
+  openDoorbellCamera();
+}
+
+/* Did the doorbell entity just report a ring? Each kind of entity shows it differently:
+ *  - event, button, input_button: the state is the time of the last press, so a new time means a ring
+ *    (an event entity also says which event in event_type; any event of a doorbell counts);
+ *  - binary_sensor: it turns on;
+ *  - automation: its last_triggered time changes.
+ * A change caused by Home Assistant or the device restarting (from "unavailable") is never a ring. */
+function _doorbellRang(newState, oldState) {
+  if (!newState || !oldState) return false;
+  const bad = st => !st || ["unavailable", "unknown"].includes(st.state);
+  const domain = newState.entity_id.split(".")[0];
+  if (domain === "automation") {
+    const n = newState.attributes?.last_triggered, o = oldState.attributes?.last_triggered;
+    return !!n && n !== o;
+  }
+  if (domain === "binary_sensor") return !bad(oldState) && newState.state === "on" && oldState.state !== "on";
+  // event, button, input_button (and anything else): a new press time. "unknown" before is fine (an entity that never
+  // fired before starts as unknown); "unavailable" before means it just came back after a restart.
+  if (bad(newState) || oldState.state === "unavailable") return false;
+  return newState.state !== oldState.state;
+}
+
 /**
  * _wsConnect — opens a new WebSocket and wires up the full HA handshake:
  *   1. auth_required  → send auth message with HA_TOKEN
@@ -9843,10 +9541,12 @@ function _wsShowAuthError() {
 function _wsConnect() {
   if (_ws) { try { _ws.close(); } catch {} }
   _wsReady      = false;
+  _showSubOk    = false;
   _wsConnecting = true;
 
   let getStatesId   = null;
   let subscribeId   = null;
+  let showScreenId  = null;   // subscription for the homie_dashboard_show_screen event
 
   try {
     _ws = new WebSocket(CONFIG.wsUrl);
@@ -9861,6 +9561,11 @@ function _wsConnect() {
     try { msg = JSON.parse(evt.data); } catch { return; }
 
     switch (msg.type) {
+
+      /* ── Reply to the wake-up connection check: the connection is alive ── */
+      case "pong":
+        if (msg.id === _wsPingId) { _wsPingId = null; clearTimeout(_wsPingTimer); _announceReady(); }
+        break;
 
       /* ── Step 1: server asks for auth ── */
       case "auth_required":
@@ -9888,6 +9593,9 @@ function _wsConnect() {
           type: "subscribe_events",
           event_type: "state_changed"
         }));
+        // An automation or script can ask this dashboard to open a screen without loading a new page
+        showScreenId = _wsNextId();
+        _ws.send(JSON.stringify({ id: showScreenId, type: "subscribe_events", event_type: "homie_dashboard_show_screen" }));
         break;
 
       /* ── Auth rejected ── */
@@ -9913,6 +9621,8 @@ function _wsConnect() {
 
       /* ── Step 3: result messages ── */
       case "result":
+        // The show-screen subscription is in place: tell scripts this tablet can now be asked to open a screen
+        if (showScreenId !== null && msg.id === showScreenId && msg.success) { _showSubOk = true; _announceReady(); }
         if (msg.id === getStatesId && msg.success && Array.isArray(msg.result)) {
           // Seed the cache with the full state snapshot
           stateCache = new Map(msg.result.map(s => [s.entity_id, s]));
@@ -9922,6 +9632,9 @@ function _wsConnect() {
           stateCache.forEach((_, id) => _stateCacheSeenAt.set(id, now));
           _evictStaleStateCacheEntries();
           _wsReady = true;
+          _runWsReadyJobs();
+          try { _doorbellCheckRecent(); } catch (e) {}   // the bell rang while this tablet was asleep
+          _announceReady();
           // Sync derived state and render
           syncAcCardStateFromCache();
           syncPurifierCardStateFromCache();
@@ -9936,12 +9649,14 @@ function _wsConnect() {
 
       /* ── Step 4: live state_changed events ── */
       case "event":
+        if (showScreenId !== null && msg.id === showScreenId) { _showScreenRequest(msg.event?.data?.screen, msg.event?.data?.device); break; }
         if (!_wsReady) break;
         if (msg.id === subscribeId && msg.event?.event_type === "state_changed") {
           const newState = msg.event.data?.new_state;
           if (newState?.entity_id) {
             stateCache.set(newState.entity_id, newState);
             _stateCacheSeenAt.set(newState.entity_id, Date.now());
+            try { _musicTitleChanged(newState, msg.event.data?.old_state); } catch (e) {}
             // Keep alarm badge in sync with live WS events
             if (newState.entity_id === CONFIG.alarmEntity) refreshAlarmUI(newState.state);
             else if (document.getElementById("security-overlay")?.classList.contains("open")) almScheduleRender();
@@ -9963,14 +9678,11 @@ function _wsConnect() {
             if (petOpen && CONFIG.petStats && Object.values(CONFIG.petStats).includes(newState.entity_id)) {
               _refreshPetStatsLive();
             }
-            // Doorbell: watch automation entity — any state_changed means it was triggered
-            if (CONFIG.doorbell?.buttonEntity && newState.entity_id === CONFIG.doorbell.buttonEntity) {
-              const oldState = msg.event.data?.old_state;
-              const newTs  = newState.attributes?.last_triggered;
-              const oldTs  = oldState?.attributes?.last_triggered;
-              if (newTs && newTs !== oldTs) {
-                openDoorbellCamera();
-              }
+            // Doorbell: show the camera when the chosen entity reports a ring
+            if (CONFIG.doorbell?.buttonEntity && newState.entity_id === CONFIG.doorbell.buttonEntity &&
+                _doorbellRang(newState, msg.event.data?.old_state)) {
+              _doorbellMarkHandled(_doorbellRingTime(newState));
+              openDoorbellCamera();
             }
             _scheduleUiRefresh();
           }
@@ -9983,6 +9695,18 @@ function _wsConnect() {
   };
 
   const _thisSocket = _ws;
+  // A connection attempt that never finishes (for example a half-open connection after the tablet slept, which sends
+  // neither a reply nor a close) would block every later reconnect. Give up on it after 15 s and start again.
+  clearTimeout(_wsConnectTimer);
+  _wsConnectTimer = setTimeout(() => {
+    if (_thisSocket !== _ws || !_wsConnecting) return;
+    console.warn("[WS] Connection attempt timed out, reconnecting");
+    _wsConnecting = false;
+    _thisSocket.onclose = _thisSocket.onerror = null;   // this timer schedules the reconnect, not the socket as well
+    try { _thisSocket.close(); } catch {}
+    _wsSetConnected(false);
+    _wsScheduleReconnect();
+  }, 15000);
   _ws.onerror = () => {
     if (_thisSocket !== _ws) return;   // a socket that was already replaced
     _wsConnecting = false;
@@ -10010,7 +9734,53 @@ function _wsTryAuthRecovery() {
     _wsConnect();
   });
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) _wsTryAuthRecovery(); });
+/* Event "homie_dashboard_show_screen" with data { screen: "clock" } opens that screen in the dashboard that is already
+ * open, the same names as the ?screen= link. If the page is asleep when it arrives, it is applied on waking, but only
+ * when it is less than a minute old so a stale request never pops up later. */
+let _pendingShowScreen = null, _readyAnnouncedAt = 0;
+/* Event "homie_dashboard_ready" (data { device }) tells scripts this dashboard is connected and listening, so a script
+ * that wakes a sleeping tablet can wait for it instead of guessing. Sent after every (re)connect and every wake.
+ * Needs a Home Assistant user that may fire events; for any other user the request is simply refused and ignored. */
+function _announceReady() {
+  if (!_ws || _ws.readyState !== 1 || !_wsReady || !_showSubOk || Date.now() - _readyAnnouncedAt < 1500) return;
+  _readyAnnouncedAt = Date.now();
+  try {
+    _ws.send(JSON.stringify({ id: _wsNextId(), type: "fire_event", event_type: "homie_dashboard_ready",
+      event_data: { device: String((_settings && _settings.deviceName) || "").trim().toLowerCase() } }));
+  } catch (e) {}
+}
+function _applyShowScreen() {
+  const p = _pendingShowScreen; _pendingShowScreen = null;
+  if (!p || Date.now() - p.at > 60000) return;
+  if (typeof homieOpenScreen === "function") homieOpenScreen(p.screen);
+}
+function _showScreenRequest(screen, device) {
+  const name = String(screen || "").toLowerCase();
+  if (!/^[a-z0-9-]{1,24}$/.test(name)) return;
+  // An event that names a device is only for the tablet with that Device name (Settings → Behavior → This device)
+  const target = String(device ?? "").trim().toLowerCase();
+  if (target && target !== String((_settings && _settings.deviceName) || "").trim().toLowerCase()) return;
+  _pendingShowScreen = { screen: name, at: Date.now() };
+  if (!document.hidden) _applyShowScreen();
+}
+/* When the screen wakes up, check that the connection is really alive. A tablet that slept can keep a dead connection that
+ * still looks open, so screen requests never arrive. Ask Home Assistant to answer; if it does not within 2.5 s, reconnect now. */
+function _wsWakeCheck() {
+  if (_wsAuthFailed || _wsConnecting) return;
+  if (!_ws || _ws.readyState > 1) { _wsReconnectDelay = 500; _wsScheduleReconnect(); return; }
+  if (_ws.readyState !== 1 || !_wsReady) return;
+  const id = _wsNextId(); _wsPingId = id;
+  clearTimeout(_wsPingTimer);
+  const redo = () => { if (_wsPingId === id) { _wsPingId = null; _wsReconnectDelay = 500; _wsConnect(); } };
+  _wsPingTimer = setTimeout(redo, 2500);
+  try { _ws.send(JSON.stringify({ id, type: "ping" })); } catch (e) { redo(); }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  _wsTryAuthRecovery(); _applyShowScreen(); _wsWakeCheck();
+  // a doorbell ring missed while the screen was off (a reconnect checks again once the states are reloaded)
+  setTimeout(() => { try { _doorbellCheckRecent(); } catch (e) {} }, 2000);
+});
 window.addEventListener("online", _wsTryAuthRecovery);
 window.addEventListener("focus", _wsTryAuthRecovery);
 
@@ -10204,7 +9974,7 @@ function refreshWeather() {
  * openWeatherPopup — populates and opens the weather detail popup.
  * Fetches the daily forecast via the HA weather.get_forecasts service call.
  */
-function openWeatherPopup() {
+function openWeatherPopup(_rerun) {
   const d = haGetCached(CONFIG.weather.entity);
   if (!d) return;
   const attrs = d.attributes || {};
@@ -10245,10 +10015,13 @@ function openWeatherPopup() {
   document.getElementById("wx-popup-forecast").innerHTML =
     `<div style="font-size:9px;letter-spacing:0.15em;color:rgba(255,255,255,0.3);padding:8px 0;">${fmtLoading()}</div>`;
   document.getElementById("weather-overlay").classList.add("open");
-  haptic("light");
+  if (!_rerun) haptic("light");   // not again when it only refills itself after the connection came back
 
   // Fetch daily forecast via WS
-  if (!_ws || !_wsReady) return;
+  if (!_ws || !_wsReady) {
+    _whenWsReady("wx-popup", () => { if (document.getElementById("weather-overlay")?.classList.contains("open")) openWeatherPopup(true); });
+    return;
+  }
   const msgId = _wsNextId();
   const handler = (evt) => {
     let msg;
@@ -10794,7 +10567,7 @@ function _sfsRefresh() {
 
   const setFlow = (ids, active) => ids.forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.opacity = active ? null : "0";
+    if (el) el.classList.toggle("sfs-idle", !active);
   });
   setFlow(["sfs-ani-solar-home", "sfs-ani-solar-home-2", "sfs-ani-home", "sfs-ani-home-2"], solarFlowing);
   setFlow(["sfs-ani-solar-bat", "sfs-ani-solar-bat-2"], batCharging);
@@ -11535,7 +11308,10 @@ function _wfsFetchForecast(unit, icons) {
   if (!fRow) return;
   fRow.innerHTML = `<div style="font-size:9px;letter-spacing:0.15em;color:rgba(255,255,255,0.3);padding:8px 0;width:100%;text-align:center;">${fmtLoading()}</div>`;
 
-  if (!_ws || !_wsReady) return;
+  if (!_ws || !_wsReady) {
+    _whenWsReady("wfs-daily", () => { if (_wfsOpen) _wfsFetchForecast(unit, icons); });
+    return;
+  }
   const msgId = _wsNextId();
   const handler = (evt) => {
     let msg;
@@ -11616,7 +11392,10 @@ function _wfsFetchHourly(unit, icons) {
   if (!container) return;
   container.innerHTML = `<div style="font-size:9px;letter-spacing:0.15em;color:rgba(255,255,255,0.3);padding:8px 0;width:100%;text-align:center;">${fmtLoading()}</div>`;
 
-  if (!_ws || !_wsReady) return;
+  if (!_ws || !_wsReady) {
+    _whenWsReady("wfs-hourly", () => { if (_wfsOpen) _wfsFetchHourly(unit, icons); });
+    return;
+  }
   const msgId = _wsNextId();
   const handler = (evt) => {
     let msg;
@@ -11882,10 +11661,14 @@ function _fitStatGrid(prefix) {
   const tiles = [...grid.querySelectorAll(".stat")];
   const parent = grid.parentElement;
   if (!tiles.length || !parent) return;
+  // This runs on every screen update: only measure again when the text, the tiles or the available width changed
+  const host = parent.parentElement || parent;
+  const sig = grid.textContent + "|" + tiles.length + "|" + host.clientWidth + "|" + (tiles[0].dataset.fit ? 1 : 0) + "|" + (_settings.dashFont || "") + (_settings.dashFontWeight || "");   // a new font changes text widths
+  if (grid._fitSig === sig) return;
+  grid._fitSig = sig;
   // The row may use the width of the screen area around it. The parent shrinks to fit the grid, so measure its
   // parent instead (its width does not depend on the grid, which would make the layout jitter).
   const pcs = getComputedStyle(parent);
-  const host = parent.parentElement || parent;
   const space = host.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
   const capPx = 37.5 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
   const baseW = Math.min(capPx, space);
@@ -11914,15 +11697,53 @@ function _fitStatGrid(prefix) {
     t.style.gridColumn = (last && i === n - last) ? `${perRow - last + 1} / span 2` : "";
   });
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { _fitStatGrid("hs"); _fitStatGrid("ov2hs"); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+  ["hero-stats", "ov2-stats"].forEach(id => { const g = document.getElementById(id); if (g) g._fitSig = ""; });   // text width changed
+  _fitStatGrid("hs"); _fitStatGrid("ov2hs");
+});
 
 /**
  * _refreshStatGrid — shared logic for populating a stat grid by prefix.
  * prefix: 'hs' for screen 1, 'ov2hs' for screen 2.
  */
+/**
+ * _controlStat — a status tile can take its state from one of the control buttons at the bottom of the overview
+ * (Air Con, Purifiers, Lights...) instead of from a single entity, using the entities that button already has.
+ * It counts how many are on. Returns { n, total } or null when none of them has reported yet.
+ */
+const _STAT_CONTROL_DOMAINS = new Set(["climate", "fan", "light", "switch", "input_boolean", "cover", "humidifier", "water_heater", "valve", "group"]);
+function _controlStat(label) {
+  const want = String(label || "").trim().toLowerCase();
+  const c = (CONFIG.controls || []).find(x => String(x.label || "").trim().toLowerCase() === want);
+  if (!c) return null;
+  const subs = c.subGroups ? c.subGroups.flatMap(g => g.subEntities || []) : (c.subEntities || []);
+  const ids = [...new Set(subs.map(x => x && x.entity).filter(Boolean))];
+  if (!ids.length && c.entity) ids.push(c.entity);   // a button with no sub-entities uses its own entity
+  let n = 0, total = 0;
+  ids.forEach(id => {
+    if (!_STAT_CONTROL_DOMAINS.has(id.split(".")[0])) return;
+    const d = haGetCached(id);
+    if (!d || d.state === "unavailable" || d.state === "unknown") return;
+    total++;
+    if (entityIsOn(d.state, id)) n++;
+  });
+  return total ? { n, total } : null;
+}
+
 function _refreshStatGrid(prefix) {
   for (const s of CONFIG.homeStats) {
-    if (!s.entity) continue;
+    if (!s.entity && !s.control) continue;
+    if (s.control) {
+      const el = document.getElementById(`${prefix}-${s.label.replace(/\s/g,'_')}`);
+      const cs = _controlStat(s.control);
+      if (!el) continue;
+      if (!cs) { el.textContent = "\u2014"; el.className = "stat-value"; continue; }   // nothing on that button is reporting
+      const isOn = cs.n > 0;
+      const text = isOn ? (s.onValue != null ? s.onValue : "On") : (s.offValue != null ? s.offValue : "Off");
+      el.textContent = String(text).replace(/\{n\}/g, cs.n).replace(/\{total\}/g, cs.total);
+      el.className = "stat-value " + ((s.invertColor ? !isOn : isOn) ? "on" : "off");
+      continue;
+    }
     const d = haGetCached(s.entity);
     const el = document.getElementById(`${prefix}-${s.label.replace(/\s/g,'_')}`);
     if (!el || !d) continue;
@@ -11931,7 +11752,9 @@ function _refreshStatGrid(prefix) {
     if (s.onValue) {
       const domain = s.entity.split(".")[0];
       let isOn;
-      if (domain === "cover") {
+      if (Array.isArray(s.onStates) && s.onStates.length) {
+        isOn = s.onStates.includes(val);   // a select: the options ticked in setup count as on
+      } else if (domain === "cover") {
         isOn = ["open","opening"].includes(val);
       } else {
         isOn = ["on","locked","armed_away","armed_home","running"].includes(val);
@@ -11943,7 +11766,9 @@ function _refreshStatGrid(prefix) {
       const themed = s.invertColor ? !isOn : isOn;
       cls = themed ? "on" : "off";
     } else {
-      display = val + (s.unit || "");
+      // a select's option is a key such as "always" or "motion_only": shown as "Always", "Motion only"
+      const shown = /^(select|input_select)\./.test(s.entity) && /^[a-z0-9_]+$/.test(val) ? val.charAt(0).toUpperCase() + val.slice(1).replace(/_/g, " ") : val;
+      display = shown + (s.unit || "");
     }
     el.textContent = display;
     el.className = "stat-value " + cls;
@@ -12486,6 +12311,43 @@ document.addEventListener("pointerdown", function(e) {
   }
 }, true);
 
+/* Some players only tell Home Assistant about a new song when it next asks them (the Spotify integration asks every
+ * 30 s), so after "next" the old song could stay up for up to half a minute. When a song changes, ask Home Assistant to
+ * update the player now instead. Only for players in the Music setup, never twice within 1.5 s and at most 6 times a
+ * minute per player, so a player that keeps flipping between playing and paused cannot cause a flood of requests. */
+const _musicNudgeLog = new Map();       // entity -> times of the requests in the last minute
+const _musicNudgePending = new Map();   // entity -> timers of a scheduled "update soon"
+function _musicNudge(entity) {
+  if (!entity || !_musicEntities().includes(entity)) return;
+  const now = Date.now();
+  const recent = (_musicNudgeLog.get(entity) || []).filter(t => now - t < 60000);
+  if ((recent.length && now - recent[recent.length - 1] < 1500) || recent.length >= 6) { _musicNudgeLog.set(entity, recent); return; }
+  recent.push(now);
+  _musicNudgeLog.set(entity, recent);
+  haService("homeassistant", "update_entity", { entity_id: entity }).catch(() => {});
+}
+/* Update a player shortly (1.5 s, giving it a moment to change song) and once more a few seconds later. A newer request
+ * replaces one that is still waiting, so rapid changes add up to one pair of updates. */
+function _musicNudgeSoon(entity) {
+  (_musicNudgePending.get(entity) || []).forEach(clearTimeout);
+  _musicNudgePending.set(entity, [setTimeout(() => _musicNudge(entity), 1500), setTimeout(() => _musicNudge(entity), 5000)]);
+}
+/* Another player (for example the Echo the music plays on) reported a new song: update the other playing players too.
+ * When a player starts playing, its first report often has no song position yet (shown as 0:00 until the next update),
+ * so then every playing player, including that one, is updated soon. */
+function _musicTitleChanged(newState, oldState) {
+  const id = newState?.entity_id;
+  if (!id || !_musicEntities().includes(id)) return;
+  const on = st => ["playing", "on"].includes(st?.state);
+  const t = newState.attributes?.media_title, o = oldState?.attributes?.media_title;
+  if (on(newState) && !on(oldState)) {
+    _musicEntities().forEach(e => { if (e === id || _isPlaying(e)) _musicNudgeSoon(e); });
+    return;
+  }
+  if (!t || !o || t === o) return;
+  _musicEntities().forEach(e => { if (e !== id && _isPlaying(e)) _musicNudge(e); });
+}
+
 async function mediaCommand(service) {
   haptic("light");
   const entity = _activeMusicEntity || _musicEntities()[0];
@@ -12493,6 +12355,9 @@ async function mediaCommand(service) {
     // haService() accepts a plain entity ID string as its third argument —
     // it wraps it as { entity_id } internally. See haService() JSDoc.
     await haService("media_player", service, entity);
+    if (service === "media_next_track" || service === "media_previous_track") {
+      _musicNudgeSoon(entity);   // ask for the new song's details instead of waiting for the player
+    }
     await refreshStateCache();
     refreshMusic();
   } catch (err) {
@@ -12503,74 +12368,11 @@ async function mediaCommand(service) {
 }
 
 /* ─── VOLUME CONTROL ──────────────────────────────────────────────────────────
- * Tapping the volume icon opens a vertical slider popup above it.
- * The slider sends volume_set (0–1 scale) to HA on release.
- * All three volume popups (mini bar, FS portrait, FS landscape) are kept in sync.
+ * Every player (overview bar, Overview 3 card, full-screen Now Playing) has two buttons, volume down and volume up.
+ * Tap = one step of 5 %, hold = keep stepping; quick taps are sent to Home Assistant as one volume_set request.
  * ─────────────────────────────────────────────────────────────────────────── */
-let _volPopupOpen = null; // id of currently open vol popup
-
-function toggleVolPopup(id) {
-  haptic("light");
-  // If volume isn't controllable, show a tooltip instead of the slider
-  if (!_isVolumeControllable()) {
-    _showVolTip();
-    return;
-  }
-  // Close any open popup (including this one if already open)
-  if (_volPopupOpen) {
-    document.getElementById(_volPopupOpen)?.classList.remove("open");
-    if (_volPopupOpen === id) { _volPopupOpen = null; return; }
-  }
-  document.getElementById(id)?.classList.add("open");
-  _volPopupOpen = id;
-}
-
-// Close vol popup when tapping outside
-document.addEventListener("pointerdown", function(e) {
-  if (!_volPopupOpen) return;
-  const popup = document.getElementById(_volPopupOpen);
-  if (popup && !popup.contains(e.target) && !e.target.closest(".np-vol-btn") && !e.target.closest(".np-fs-vol-btn")) {
-    popup.classList.remove("open");
-    _volPopupOpen = null;
-  }
-}, true);
-
-function onVolSliderInput(sliderId, labelId) {
-  const val = parseInt(document.getElementById(sliderId)?.value ?? 50);
-  const label = document.getElementById(labelId);
-  if (label) label.textContent = val;
-  // Sync all sliders and labels
-  _syncVolSliders(val);
-}
-
-function _syncVolSliders(val) {
-  const sliders = ["np-vol-slider", "np-fs-vol-slider", "np-ls-vol-slider"];
-  const labels  = ["np-vol-label",  "np-fs-vol-label",  "np-ls-vol-label"];
-  sliders.forEach(id => { const el = document.getElementById(id); if (el) el.value = val; });
-  labels.forEach(id  => { const el = document.getElementById(id); if (el) el.textContent = val; });
-  _updateVolIcons(val);
-}
-
-function _updateVolIcons(vol) {
-  // vol is 0–100
-  const muted = vol === 0;
-  const low   = vol < 40;
-  const iconSets = [
-    { wave1: "np-vol-wave1",    wave2: "np-vol-wave2"    },
-    { wave1: "np-fs-vol-wave1", wave2: "np-fs-vol-wave2" },
-    { wave1: "np-ls-vol-wave1", wave2: "np-ls-vol-wave2" },
-  ];
-  iconSets.forEach(({ wave1, wave2 }) => {
-    const w1 = document.getElementById(wave1);
-    const w2 = document.getElementById(wave2);
-    if (w1) w1.style.display = muted ? "none" : "";
-    if (w2) w2.style.display = (muted || low) ? "none" : "";
-  });
-}
-
-// Optimistic volume: stores the last value the user explicitly set so that
-// stale HA state (e.g. Spotify always reporting 1.0) doesn't snap the slider
-// back. Cleared when a new player becomes active.
+// Optimistic volume: the last value the user set, used as the starting point for the next step while Home Assistant
+// still reports the old level (e.g. Spotify). Cleared after 8 s and when another player becomes active.
 let _optimisticVolume = null;   // number 0-100 | null
 let _optimisticVolTimer = null; // timeout handle
 
@@ -12591,8 +12393,6 @@ function _isVolumeControllable() {
 /* Update the dim/active state of all volume buttons and tooltips */
 function _updateVolButtonState() {
   const controllable = _isVolumeControllable();
-  const btnIds = ["np-vol-btn", "np-fs-vol-btn-1", "np-ls-vol-btn-1"];
-  // Use querySelectorAll since FS buttons don't have fixed IDs — match by class
   document.querySelectorAll(".np-vol-btn, .np-fs-vol-btn").forEach(btn => {
     btn.classList.toggle("vol-unavailable", !controllable);
   });
@@ -12609,31 +12409,41 @@ function _showVolTip() {
   }, 2200);
 }
 
-async function setVolume(val) {
-  haptic("light");
-  if (!_isVolumeControllable()) return; // guard: ignore if unavailable
+/* Volume buttons: tap = one step, hold = keep stepping. Quick taps are sent as one request. */
+let _volHoldTimer = null, _volSendTimer = null;
+function _showVolPill(v) {
+  document.querySelectorAll(".np-vol-pill").forEach(p => { p.textContent = v + "%"; p.classList.add("visible"); });
+  clearTimeout(_showVolPill._t);
+  _showVolPill._t = setTimeout(() => document.querySelectorAll(".np-vol-pill").forEach(p => p.classList.remove("visible")), 1400);
+}
+function stepVolume(delta) {
+  if (!_isVolumeControllable()) { _showVolTip(); return false; }
   const entity = _activeMusicEntity || _musicEntities()[0];
-  if (!entity) return;
-  const intVal = parseInt(val, 10);
-  // Store optimistic value; hold it for 8 s to cover slow Spotify state updates
-  _optimisticVolume = intVal;
+  if (!entity) return false;
+  const level = haGetCached(entity)?.attributes?.volume_level;
+  const cur = _optimisticVolume !== null ? _optimisticVolume : Math.round((+level || 0) * 100);
+  const next = Math.max(0, Math.min(100, cur + delta));
+  _showVolPill(next);
+  if (next === cur) return false;
+  _optimisticVolume = next;                       // hold the value we set until Home Assistant catches up
   clearTimeout(_optimisticVolTimer);
   _optimisticVolTimer = setTimeout(() => { _optimisticVolume = null; }, 8000);
-  _syncVolSliders(intVal);
-  const volume_level = intVal / 100;
-  await haService("media_player", "volume_set", { entity_id: entity, volume_level });
-  // Do NOT read back from HA — Spotify takes time to reflect the change
+  clearTimeout(_volSendTimer);
+  _volSendTimer = setTimeout(() => haService("media_player", "volume_set", { entity_id: entity, volume_level: next / 100 }), 250);
+  return true;
 }
+function volHoldStart(delta, ev) {
+  if (ev && ev.button > 0) return;   // only the main button / a finger
+  haptic("light");
+  volHoldStop();
+  if (!stepVolume(delta)) return;
+  _volHoldTimer = setTimeout(function rep() { if (stepVolume(delta)) _volHoldTimer = setTimeout(rep, 160); }, 450);
+}
+function volHoldStop() { clearTimeout(_volHoldTimer); _volHoldTimer = null; }
 
-// Called from refreshMusic() to sync the slider with the current player volume.
-// If the user just set a volume we trust that over stale HA state.
-function _refreshVolFromState(attrs) {
+// Called from refreshMusic(): dim the volume buttons when the player's volume cannot be changed from here.
+function _refreshVolFromState() {
   _updateVolButtonState();
-  if (_optimisticVolume !== null) return; // hold user-set value until HA catches up
-  if (attrs.volume_level !== undefined && attrs.volume_level !== null) {
-    const v = Math.round(attrs.volume_level * 100);
-    _syncVolSliders(v);
-  }
 }
 
 const MUSIC_HIDE_DELAY_MS = CONFIG.musicHideDelay ?? 10_000;
@@ -12645,7 +12455,7 @@ function _hideMusicBar() {
   if (bar) { bar.style.opacity = "0"; bar.classList.remove("playing"); }
   safeText("np-time-cur", "0:00");
   safeText("np-time-rem", "—");
-  document.getElementById("np-progress-fill").style.width = "0%";
+  _setFill(document.getElementById("np-progress-fill"), 0);
   _musicHideTimer = null;
   if (_npFsOpen) refreshNowPlayingFS();
 }
@@ -12669,6 +12479,7 @@ function refreshMusic() {
     return;
   }
 
+  const prevActive = _activeMusicEntity;
   // Auto-switch: if manually chosen source stopped but another is playing, follow it
   if (_activeMusicEntity && !playing.includes(_activeMusicEntity)) {
     _activeMusicEntity = playing[0];
@@ -12677,6 +12488,7 @@ function refreshMusic() {
   if (!_activeMusicEntity || !entities.includes(_activeMusicEntity)) {
     _activeMusicEntity = playing[0];
   }
+  if (_activeMusicEntity !== prevActive) _optimisticVolume = null;   // another player: its own volume, not the last one set
 
   clearTimeout(_musicHideTimer);
   _musicHideTimer = null;
@@ -12699,12 +12511,9 @@ function refreshMusic() {
 
   if (attrs.media_duration && attrs.media_position !== undefined) {
     const fmtTime = s => { const m = Math.floor(s/60); const sec = Math.floor(s%60); return `${m}:${String(sec).padStart(2,"0")}`; };
-    const updatedAt = attrs.media_position_updated_at
-      ? new Date(attrs.media_position_updated_at).getTime() : null;
-    const elapsed = (updatedAt && d.state === "playing") ? (Date.now() - updatedAt) / 1000 : 0;
-    const pos = Math.min(attrs.media_duration, attrs.media_position + elapsed);
+    const pos = _mediaPosition(attrs, d.state === "playing");
     const pct = Math.min(100, (pos / attrs.media_duration) * 100);
-    document.getElementById("np-progress-fill").style.width = pct + "%";
+    _setFill(document.getElementById("np-progress-fill"), pct);
     safeText("np-time-cur", fmtTime(pos));
     safeText("np-time-rem", "-" + fmtTime(attrs.media_duration - pos));
   }
@@ -12712,19 +12521,28 @@ function refreshMusic() {
   _updateSourcePill(playing);
 }
 
+/* Speaker pill: name and chevron in separate parts, so a long name can be cut off with "…" and the chevron stays visible.
+ * Rebuilt only when the name changes (this runs every couple of seconds). */
+function _setSourcePill(el, label) {
+  if (el.dataset.pillLabel === label && el.firstChild) return;
+  el.dataset.pillLabel = label;
+  el.textContent = "";
+  const nm = document.createElement("span"); nm.className = "np-pill-name"; nm.textContent = label; el.appendChild(nm);
+  const ch = document.createElement("span"); ch.className = "np-pill-chev"; ch.textContent = "⌄"; el.appendChild(ch);
+  el.title = label;
+}
+
 function _updateSourcePill(playingEntities) {
   const entities = _musicEntities();
   const active = _activeMusicEntity || entities[0];
   const multiSource = entities.length >= 2;
   const label = _sourceName(active);
-  // Show a chevron-down indicator to signal it's a dropdown
-  const pillLabel = multiSource ? label + " ⌄" : label;
 
   function _applyPill(el) {
     if (!el) return;
     if (!multiSource) { el.style.display = "none"; return; }
     el.style.display = "";
-    el.textContent = pillLabel;
+    _setSourcePill(el, label);
     el.style.opacity = "1";
     el.style.cursor  = "pointer";
   }
@@ -12989,8 +12807,12 @@ async function openPopup(i) {
   }
 
   c._flatSubs = flatSubs;
-  list.innerHTML = c.twoColumnGrid ? `<div class="popup-two-col-grid">${html}</div>` : html;
+  // Start the open animation first and add the cards on the next frame (the popup is still almost transparent then),
+  // so building a long list does not hold up the first frames of the animation. Same as the room-list popups.
+  list.innerHTML = "";
   _openPopupOverlay("popup--narrow");
+  await new Promise(r => requestAnimationFrame(r));
+  list.innerHTML = c.twoColumnGrid ? `<div class="popup-two-col-grid">${html}</div>` : html;
   // Narrow width for flat entity lists (bath, irrigation, AC single-room, etc.)
 
   // For climate: use _acCardState (in-memory) if available; fetch HA only on first open.
@@ -14306,9 +14128,9 @@ async function triggerPopupScene(entity, bubbleId) {
  * closePopup — closes the control detail popup when the backdrop is tapped.
  * Also resets the open accordion tracker so re-opening the popup starts fresh.
  */
-function closePopup(e) {
+function closePopup(e, quiet) {
   if (e && e.target !== document.getElementById("popup-overlay")) return;
-  haptic("light");
+  if (!quiet) haptic("light");
   document.getElementById("popup-overlay").classList.remove("open");
   _openAccordionRoomId = null;
   _gardenPopupOpen = false;
@@ -14410,7 +14232,6 @@ function closeSecurity() {
   document.getElementById("security-overlay").classList.remove("open");
   if (typeof almCloseModal === "function") almCloseModal();
 }
-// Kept for backwards compatibility with any older callers
 // Module-level references for the active alarm WS handler and its safety
 // timeout. Stored here so a second alarmAction() call can cancel the first
 // before registering a new one — preventing duplicate handlers from building
@@ -15607,7 +15428,14 @@ const _startupMode = _deepLinkScreen() || _settings.startupMode || "overview1";
   } else if (_startupMode === "pet") {
     setTimeout(() => openPetStats(), 300);
   } else if (_startupMode === "car") {
-    setTimeout(() => { if (typeof openCar === "function" && (typeof _carConfigured !== "function" || _carConfigured())) openCar(); }, 300);
+    // car.js is a separate file loaded after this script, and on a slow tablet it can arrive after the first 300 ms,
+    // so wait for it (up to about 8 seconds) rather than giving up when it is not there yet
+    let _carTries = 0;
+    const _openCarWhenReady = () => {
+      if (typeof openCar === "function" && typeof _carConfigured === "function") { if (_carConfigured()) openCar(); return; }
+      if (++_carTries < 80) setTimeout(_openCarWhenReady, 100);
+    };
+    setTimeout(_openCarWhenReady, 300);
   }
 
   // Hide page dots for any disabled Overview screens, and bounce off the
@@ -15750,7 +15578,7 @@ function closeNowPlayingFS() {
 }
 
 // ── Carousel helpers ──
-// PHOTO_FRAME_IMAGES is declared in config.js
+// PHOTO_FRAME_IMAGES is declared in config-runtime.js
 
 const _pf = {
   images:        PHOTO_FRAME_IMAGES,
@@ -15827,16 +15655,57 @@ const CamLive = (function () {
   }
   const chanName = e => (e.match(/_(high|medium|low)_resolution_channel$/) || [, "stream"])[1].toUpperCase();
 
-  // Channels for the small grid cells: the lightest ones that exist in HA.
-  // cameraGridChannel in config.js: "auto" (low, then medium), "low" or "medium"
+  // Channels for the small grid cells: the lightest ones that work, then the camera's own channel.
+  // cameraGridChannel in config.js: "auto" (low, then medium), "low" or "medium".
+  // A lighter channel that is unavailable in HA is skipped, and if the lighter ones fail (for example a channel that
+  // is switched off in the camera's own app) the cell falls back to the channel chosen in setup, as full screen does,
+  // instead of staying on snapshots.
   function gridChannels(entity) {
     const m = entity.match(/^(.*)_(high|medium|low)_resolution_channel$/);
     if (!m) return [entity];
     const pref = (typeof CONFIG !== "undefined" && CONFIG.cameraGridChannel) || "auto";
     const order = pref === "medium" ? ["medium", "low"] : ["low", "medium"];
-    return order.map(q => `${m[1]}_${q}_resolution_channel`).filter(e => {
-      try { return !!haGetCached(e); } catch { return false; }
-    });
+    const usable = e => {
+      try { const d = haGetCached(e); return !!d && !["unavailable", "unknown"].includes(d.state); } catch { return false; }
+    };
+    const list = order.map(q => `${m[1]}_${q}_resolution_channel`).filter(usable);
+    if (!list.includes(entity)) list.push(entity);
+    return list;
+  }
+
+  /* Per-device memory of which channel plays. A tablet often cannot decode a camera's 4K channel ("no video received")
+   * while a PC can. When a later channel plays because the earlier ones failed, this device starts with that channel
+   * next time instead of waiting for the failure again. After 7 days the better channel is tried again, in case
+   * something changed (camera settings, another tablet). Stored only in this browser. */
+  const PREF_KEY = "homie_cam_channel_pref", PREF_DAYS = 7;
+  function _prefs() {
+    try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); return p && typeof p === "object" && !Array.isArray(p) ? p : {}; }
+    catch { return {}; }
+  }
+  function _savePrefs(p) {
+    const now = Date.now();
+    Object.keys(p).forEach(k => { if (!p[k] || now - (p[k].at || 0) > PREF_DAYS * 86400000) delete p[k]; });   // drop expired ones
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch {}
+  }
+  function preferred(list) {
+    const p = _prefs()[list.join(",")];
+    if (!p || !p.ch || Date.now() - (p.at || 0) > PREF_DAYS * 86400000) return list;
+    const i = list.indexOf(p.ch);
+    return i > 0 ? [p.ch].concat(list.filter(e => e !== p.ch)) : list;
+  }
+  // Only learnt when every better channel failed with "no video received" just now (this device cannot show them).
+  // A connection problem is temporary, so it never makes a device settle for a lower channel.
+  // keepLightest: the grid's list goes from lightest to the camera's own (heaviest) channel. There, only a lighter
+  // channel is ever learnt: if the light ones fail (for example many cells at once), settling on the heaviest
+  // one for a week would be the worst choice.
+  function remember(list, playing, cannotShow, keepLightest) {
+    const p = _prefs(), key = list.join(",");
+    if (playing === list[0]) { if (p[key]) { delete p[key]; _savePrefs(p); } return; }   // the best channel plays here
+    if (keepLightest && playing === list[list.length - 1]) return;
+    const better = list.slice(0, list.indexOf(playing));
+    if (!better.length || !better.every(e => cannotShow.has(e))) return;
+    p[key] = { ch: playing, at: Date.now() };   // also renews it after the 7 days, when the better channel failed again
+    _savePrefs(p);
   }
 
   // opts: { channels: [entity,...], fit: "contain"|"cover", label: false }
@@ -15846,10 +15715,12 @@ const CamLive = (function () {
     if (typeof CONFIG !== "undefined" && CONFIG.cameraLiveStream === false) return h;
     if (!imgEl || !imgEl.parentNode || !window.RTCPeerConnection) return h;
     const parent = imgEl.parentNode;
-    const entities = opts.channels || channels(entity);
-    if (!entities.length) return h;
+    const allChannels = opts.channels || channels(entity);   // best first
+    if (!allChannels.length) return h;
+    const entities = preferred(allChannels);                  // this device's working channel first, if it learnt one
 
     let stopped = false, idx = 0, gen = 0, pc = null, wsCleanup = null, retryTimer = null;
+    const cannotShow = new Set();   // channels that connected but sent no picture this device could show
     let lastTime = -1, stalls = 0;
 
     // Video sits on top of the snapshot and is revealed once it plays
@@ -15883,6 +15754,7 @@ const CamLive = (function () {
 
     video.addEventListener("playing", () => {
       if (stopped) return;
+      if (!h.live) remember(allChannels, entities[idx], cannotShow, !!opts.grid);
       h.live = true; stalls = 0;
       video.style.opacity = "1"; imgEl.style.display = "none"; hideTap();
     });
@@ -15972,6 +15844,7 @@ const CamLive = (function () {
       gen++; h.live = false; release();
       const msg = reason && reason.message || String(reason);
       console.warn(`[CamLive] ${entities[idx]} failed:`, reason);
+      if (msg === "no video received") cannotShow.add(entities[idx]);
       if (idx < entities.length - 1) {
         const failedCh = chanName(entities[idx]);
         idx++;
@@ -16006,7 +15879,7 @@ const CamLive = (function () {
     };
     return h;
   }
-  return { start, gridChannels };
+  return { start, gridChannels, _order: preferred, _remember: remember };   // the last two only for tests
 })();
 
 // All camera config comes from CONFIG.cameras — see config.js
@@ -16072,7 +15945,7 @@ function _camGridLiveStart() {
       const img = document.getElementById(`cam-img-${i}`);
       if (!img || _camGridLive[i]) return;
       _camGridLive[i] = CamLive.start(cam.entity, img,
-        { channels: CamLive.gridChannels(cam.entity), fit: "cover", label: false });
+        { channels: CamLive.gridChannels(cam.entity), fit: "cover", label: false, grid: true });
     }, 300 * i);
   });
 }
@@ -16090,8 +15963,49 @@ function _camRefresh() {
 }
 
 // Poll motion sensors and update icon state + last-motion timestamp
+/* Is this camera recording? The camera's "Recording mode" select decides when there is one: Always = recording,
+ * Never = not recording. Home Assistant's camera state is not reliable for that with UniFi Protect (it can stay
+ * "idle" while the camera records and "recording" after recording was turned off). Only with the modes that depend on
+ * events (Detections, Adaptive, Schedule), or for a camera without a mode select, does the camera's own "recording"
+ * state count. */
+// camera entity -> { sel, at }: its recording-mode select, or "" when none was found (looked for again after a
+// minute, in case the select appears later, for example after the camera integration was reloaded)
+const _camRecSelect = new Map();
+function _camRecordingSelect(cam) {
+  if (cam.recordingEntity) return cam.recordingEntity;   // set by hand in the config
+  const c = _camRecSelect.get(cam.entity);
+  if (c && (c.sel || Date.now() - c.at < 60000)) return c.sel;
+  // 1. by name, the way UniFi Protect names it: camera.<name>_high_resolution_channel -> select.<name>_recording_mode
+  const stem = cam.entity.replace(/^camera\./, "").replace(/_(high|medium|low)_resolution_channel(_insecure)?$/, "");
+  let sel = haGetCached(`select.${stem}_recording_mode`) ? `select.${stem}_recording_mode` : "";
+  // 2. otherwise the recording-mode select of the same device (entities renamed, doorbell package camera …)
+  if (!sel) {
+    try {
+      const reg = _homieBridge && _homieBridge.hass && _homieBridge.hass().entities;
+      const dev = reg && reg[cam.entity] && reg[cam.entity].device_id;
+      if (dev) {
+        const hit = Object.values(reg).find(r => r.device_id === dev && /^select\./.test(r.entity_id) &&
+          (r.translation_key === "recording_mode" || /_recording_mode$/.test(r.entity_id)));
+        if (hit) sel = hit.entity_id;
+      }
+    } catch (e) {}
+  }
+  if (sel || _wsReady) _camRecSelect.set(cam.entity, { sel, at: Date.now() });   // not before the states have loaded
+  return sel;
+}
+function _camIsRecording(cam) {
+  const sel = _camRecordingSelect(cam);
+  const mode = String((sel && haGetCached(sel)?.state) || "").toLowerCase();
+  if (mode === "always") return true;
+  if (mode === "never") return false;
+  return haGetCached(cam.entity)?.state === "recording";
+}
+
 function _camMotionPoll() {
   _getCamEntities().forEach((cam, i) => {
+    // "· REC" after the name while the camera records
+    const rec = document.getElementById(`cam-rec-${i}`);
+    if (rec) rec.classList.toggle("on", _camIsRecording(cam));
     if (!cam.motionEntity) return;
     const d    = haGetCached(cam.motionEntity);
     const icon = document.getElementById(`cam-motion-${i}`);
@@ -16219,7 +16133,7 @@ function openCameras() {
       </div>
       ${cam.motionEntity ? `<div class="cam-motion-icon" id="cam-motion-${i}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><circle cx="13" cy="3.5" r="1.8"/><path d="M9.5 8.5L7 21h2l1.5-6 2 3v6h2v-7l-2-3 .5-3.5L15 13h4v-2h-3.5l-2-4.5L9.5 8.5z"/><line x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>` : ''}
       ${cam.motionEntity ? `<span class="cam-cell-last-motion" id="cam-last-motion-${i}"></span>` : ''}
-      <div class="cam-cell-label"><span>${escapeHtml(cam.label || cam.entity)}</span></div>
+      <div class="cam-cell-label"><span>${escapeHtml(cam.label || cam.entity)}</span><span class="cam-rec" id="cam-rec-${i}"> · <b>REC</b></span></div>
     </div>`;
   }).join("");
   // No empty filler cells — the grid fills exactly the camera count.
@@ -16394,19 +16308,23 @@ function openPhotoFrame() {
   const overlay = document.getElementById("photoframe-overlay");
   overlay.classList.add("open");
   overlay.addEventListener("pointerdown", _pfTapped);
+  _pf.errStreak = 0;   // a new start: a failure gets its fresh-links retry again
   if (_pf.images.length > 0) {
     document.getElementById("pf-empty").style.display = "none";
     _pfShow();
     _pfSetPlaying(true);
   } else {
     // No images configured — show a helpful empty state instead of a black screen
-    document.getElementById("pf-empty").style.display = "";
-    document.getElementById("pf-empty-hint").innerHTML =
-      "Add photos to <code>/config/homie_dashboard/photos/</code> " +
-      "on your Home Assistant server, then reload.";
+    _pfShowEmpty("Add photos to <code>/config/homie_dashboard/photos/</code> on your Home Assistant server, then reload.");
   }
   _pfShowControls();
   window._showSwipeDownHint?.();
+}
+
+function _pfShowEmpty(hintHtml) {
+  _pfSetPlaying(false);
+  document.getElementById("pf-empty").style.display = "";
+  document.getElementById("pf-empty-hint").innerHTML = hintHtml;   // fixed text only, never file names
 }
 
 function closePhotoFrame() {
@@ -16438,26 +16356,36 @@ function _pfShow() {
   if (!_pf.images.length) return;
   const img = document.getElementById("pf-img");
   if (!img) return;
+  // Links that may have expired (a tablet that slept for hours): get fresh ones first. Requesting an expired link is
+  // rejected by Home Assistant and counts toward its IP ban.
+  if (typeof homiePhotosStale === "function" && homiePhotosStale()) {
+    if (typeof homieRefreshPhotos === "function") homieRefreshPhotos().then(() => { if (!homiePhotosStale()) _pfShow(); });
+    return;
+  }
   img.classList.remove("visible");
   img.src = homiePhotoUrl(_pf.images[_pf.index]);
-  // If the image fails to load (wrong path, missing file), skip to the next one
-  // so the slideshow never stalls on a blank frame.
+  img.onload = () => { _pf.errStreak = 0; };
+  // If the image fails to load, see img.onerror below: it never tries several photos at once.
   img.onerror = () => {
-    console.warn("[PhotoFrame] Could not load image:", _pf.images[_pf.index],
-      "— the file may have been removed from the photos folder");
-    // Remove the broken entry so we don't hit it again this session
-    _pf.images.splice(_pf.index, 1);
-    if (_pf.images.length === 0) {
-      // All images have failed — show the empty state rather than closing
-      _pfSetPlaying(false);
-      document.getElementById("pf-empty").style.display = "";
-      document.getElementById("pf-empty-hint").innerHTML =
-        "All photos failed to load. Check the files in " +
-        "<code>/config/homie_dashboard/photos/</code> and reload.";
+    // Every failed photo request counts toward Home Assistant's IP ban, so failures must never come in a burst:
+    // - first failure: the link may have expired. Get fresh links once and try this photo again (a file that was
+    //   removed from the folder simply drops out of the fresh list);
+    // - still failing with fresh links (Home Assistant restarting, unreadable file): do nothing now. The slideshow's
+    //   own timer moves on to the next photo, so at most one request per interval while the problem lasts.
+    _pf.errStreak = (_pf.errStreak || 0) + 1;
+    const path = _pf.images[_pf.index], idx = _pf.index;
+    if (_pf.errStreak === 1 && typeof homieRefreshPhotos === "function") {
+      homieRefreshPhotos().then(() => {
+        // Only if the frame is still open on that photo (not closed, and the user did not move on meanwhile)
+        if (!document.getElementById("photoframe-overlay")?.classList.contains("open") || _pf.index !== idx) return;
+        if (!_pf.images.length) { _pfShowEmpty("Add photos to <code>/config/homie_dashboard/photos/</code> on your Home Assistant server, then reload."); return; }
+        const i = _pf.images.indexOf(path);
+        _pf.index = i >= 0 ? i : _pf.index % _pf.images.length;
+        _pfShow();
+      });
       return;
     }
-    _pf.index = _pf.index % _pf.images.length;
-    _pfShow();
+    console.warn("[PhotoFrame] Could not load image:", path);
   };
   requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("visible")));
   // Update counter
@@ -16468,9 +16396,28 @@ function _pfShow() {
   _pfUpdateProgress();
 }
 
+/* Seconds per photo: Settings → Screens → Memories (10, 20, 30 or 60, default 20) */
+function _pfInterval() {
+  const v = +(_settings && _settings.memoriesSeconds);
+  return [10, 20, 30, 60].includes(v) ? v : SETTINGS_DEFAULTS.memoriesSeconds;
+}
+function applyMemoriesSeconds(sec) {
+  applySetting("memoriesSeconds", sec);
+  document.querySelectorAll('input[name="memoriesSeconds"]').forEach(r => { r.checked = +r.value === sec; });
+  // A running slideshow switches to the new time at once, starting again from the current photo
+  if (_pf.playing) { _pf.elapsed = 0; _pfSetPlaying(true); _pfUpdateProgress(); }
+}
+
+/* Progress bars (music, photo frame) are scaled instead of resized: changing the width re-lays out the page every
+ * second, a scale is only drawn. pct is 0–100. */
+function _setFill(el, pct) {
+  const v = parseFloat(pct);   // also accepts "45%"
+  if (el) el.style.transform = "scaleX(" + Math.max(0, Math.min(100, isFinite(v) ? v : 0)) / 100 + ")";
+}
+
 function _pfUpdateProgress() {
   const fill = document.getElementById("pf-progress-fill");
-  if (fill) fill.style.width = Math.min(100, (_pf.elapsed / PHOTO_FRAME_INTERVAL) * 100) + "%";
+  _setFill(fill, Math.min(100, (_pf.elapsed / _pfInterval()) * 100));
 }
 
 function _pfSetPlaying(on) {
@@ -16482,7 +16429,7 @@ function _pfSetPlaying(on) {
   clearInterval(_pf.timer);
   clearInterval(_pf.progressTimer);
   if (on) {
-    _pf.timer         = setInterval(pfNext, PHOTO_FRAME_INTERVAL * 1000);
+    _pf.timer         = setInterval(pfNext, _pfInterval() * 1000);
     _pf.progressTimer = setInterval(() => { _pf.elapsed += 0.5; _pfUpdateProgress(); }, 500);
   }
 }
@@ -16500,14 +16447,14 @@ function pfNext() {
     }
   }
   _pfShow();
-  if (_pf.playing) { clearInterval(_pf.timer); _pf.timer = setInterval(pfNext, PHOTO_FRAME_INTERVAL * 1000); }
+  if (_pf.playing) { clearInterval(_pf.timer); _pf.timer = setInterval(pfNext, _pfInterval() * 1000); }
 }
 
 function pfPrev() {
   if (!_pf.images.length) return;
   _pf.index = (_pf.index - 1 + _pf.images.length) % _pf.images.length;
   _pfShow();
-  if (_pf.playing) { clearInterval(_pf.timer); _pf.timer = setInterval(pfNext, PHOTO_FRAME_INTERVAL * 1000); }
+  if (_pf.playing) { clearInterval(_pf.timer); _pf.timer = setInterval(pfNext, _pfInterval() * 1000); }
 }
 
 function pfToggleShuffle() {
@@ -16602,8 +16549,8 @@ function refreshNowPlayingFS() {
 
         const fillEl   = document.getElementById("np-fs-progress-fill");
         const lsFillEl = document.getElementById("np-ls-progress-fill");
-        if (fillEl)   fillEl.style.width = "0%";
-        if (lsFillEl) lsFillEl.style.width = "0%";
+        _setFill(fillEl, 0);
+        _setFill(lsFillEl, 0);
         safeText("np-fs-time-cur", "0:00");
         safeText("np-fs-time-rem", "—");
         safeText("np-ls-time-cur", "0:00");
@@ -16682,7 +16629,7 @@ function refreshNowPlayingFS() {
     if (bgEl) bgEl.style.backgroundImage = `url(${JSON.stringify(thumbUrl)})`;
     // Ensure the landscape art panel is fully shown when art is available
     const lsArtWrap = _npLsArtWrap;
-    if (lsArtWrap) lsArtWrap.style.visibility = "visible";
+    if (lsArtWrap) lsArtWrap.style.visibility = "";   // back to the stylesheet (also hidden again when Now Playing closes)
   } else {
     if (artEl) artEl.style.display = "none";
     if (artPh) artPh.style.display = "flex";
@@ -16701,15 +16648,12 @@ function refreshNowPlayingFS() {
   const dur = attrs.media_duration;
   const basePos = attrs.media_position;
   if (dur && basePos !== undefined) {
-    const updatedAt = attrs.media_position_updated_at
-      ? new Date(attrs.media_position_updated_at).getTime() : null;
-    const elapsed = (updatedAt && isPlaying) ? (Date.now() - updatedAt) / 1000 : 0;
-    const pos = Math.min(dur, basePos + elapsed);
+    const pos = _mediaPosition(attrs, isPlaying);
     const pct = Math.min(100, (pos / dur) * 100);
     const fillEl   = document.getElementById("np-fs-progress-fill");
     const lsFillEl = document.getElementById("np-ls-progress-fill");
-    if (fillEl)   fillEl.style.width   = pct + "%";
-    if (lsFillEl) lsFillEl.style.width = pct + "%";
+    _setFill(fillEl, pct);
+    _setFill(lsFillEl, pct);
 
     const fmtTime = s => {
       const m = Math.floor(s / 60);
@@ -16721,6 +16665,38 @@ function refreshNowPlayingFS() {
     safeText("np-ls-time-cur", fmtTime(pos));
     safeText("np-ls-time-rem", "-" + fmtTime(dur - pos));
   }
+}
+
+/* ─── SONG POSITION ─────────────────────────────────────────────────────────
+ * Players stamp their song position with Home Assistant's clock. If this device's clock is a little off, "now minus the stamp"
+ * is wrong (even negative: "-2:-7"). So the difference to the server's clock is measured from the HTTP "Date" header,
+ * remembered on this device, and used for every position shown. The result never goes below 0 or above the song length.
+ * ────────────────────────────────────────────────────────────────────────── */
+let _serverSkewMs = 0;
+try { const k = localStorage.getItem("homie_server_skew_ms"); if (k !== null && isFinite(+k) && Math.abs(+k) <= 86400000) _serverSkewMs = +k; } catch (e) {}
+function _measureServerSkew() {
+  const t0 = Date.now();
+  // A plain GET of the small public manifest: Home Assistant does not answer HEAD on every route
+  fetch(location.origin + "/manifest.json", { cache: "no-store" }).then(r => {
+    const d = Date.parse(r.headers.get("date"));
+    if (!d) return;
+    const sk = (d + 500) - (t0 + Date.now()) / 2;
+    if (Math.abs(sk) > 86400000) return;   // more than a day off: not a clock difference, ignore it (odd proxy or cached header)
+    _serverSkewMs = sk;
+    try { localStorage.setItem("homie_server_skew_ms", String(Math.round(_serverSkewMs))); } catch (e) {}
+  }).catch(() => {});
+}
+_measureServerSkew();
+setInterval(_measureServerSkew, 600000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) _measureServerSkew(); });
+function _mediaPosition(attrs, playing) {
+  const dur  = +attrs.media_duration || 0;
+  const base = +attrs.media_position || 0;
+  const upd  = attrs.media_position_updated_at ? Date.parse(attrs.media_position_updated_at) : NaN;
+  let el = (playing && isFinite(upd)) ? (Date.now() + _serverSkewMs - upd) / 1000 : 0;
+  if (!(el >= 0)) el = 0;
+  const p = base + el;
+  return Math.max(0, dur ? Math.min(dur, p) : p);
 }
 
 /* ─── REAL-TIME MUSIC PROGRESS TICKER ────────────────────────────────────
@@ -16752,11 +16728,7 @@ function _tickMusicProgress() {
   // last snapshotted media_position. This corrects for time spent away from
   // the dashboard — the +1/tick approach drifted because it started from a
   // stale snapshot rather than accounting for elapsed real time.
-  const updatedAt = attrs.media_position_updated_at
-    ? new Date(attrs.media_position_updated_at).getTime()
-    : null;
-  const elapsed = updatedAt ? (Date.now() - updatedAt) / 1000 : 0;
-  const pos = Math.min(dur, basePos + elapsed);
+  const pos = _mediaPosition(attrs, true);
   const pct = Math.min(100, (pos / dur) * 100);
 
   const fmtTime = s => {
@@ -16765,16 +16737,22 @@ function _tickMusicProgress() {
     return `${m}:${String(sec).padStart(2, "0")}`;
   };
 
-  // Mini-bar progress
+  // Mini-bar progress and time
   const fill = document.getElementById("np-progress-fill");
-  if (fill) fill.style.width = pct + "%";
+  _setFill(fill, pct);
+  safeText("np-time-cur", fmtTime(pos));
+  safeText("np-time-rem", "-" + fmtTime(dur - pos));
+  // Overview 3 music card (it shows the same player)
+  _setFill(document.getElementById("ov3-music-progress-fill"), pct);
+  safeText("ov3-music-time-cur", fmtTime(pos));
+  safeText("ov3-music-time-rem", "-" + fmtTime(dur - pos));
 
   // Fullscreen overlay progress + time labels (only update if overlay is open)
   if (_npFsOpen) {
     const fsFill = document.getElementById("np-fs-progress-fill");
     const lsFill = document.getElementById("np-ls-progress-fill");
-    if (fsFill) fsFill.style.width = pct + "%";
-    if (lsFill) lsFill.style.width = pct + "%";
+    _setFill(fsFill, pct);
+    _setFill(lsFill, pct);
 
     safeText("np-fs-time-cur", fmtTime(pos));
     safeText("np-fs-time-rem", "-" + fmtTime(dur - pos));
@@ -16806,7 +16784,7 @@ function _refreshOv3MusicCard() {
     if (bgEl)     bgEl.style.backgroundImage = "none";
     // Reset progress
     const fill = document.getElementById("ov3-music-progress-fill");
-    if (fill) fill.style.width = "0%";
+    _setFill(fill, 0);
     const safeT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     safeT("ov3-music-time-cur", "0:00");
     safeT("ov3-music-time-rem", "—");
@@ -16845,12 +16823,10 @@ function _refreshOv3MusicCard() {
   const dur = attrs.media_duration;
   const basePos = attrs.media_position;
   if (dur && basePos !== undefined) {
-    const updatedAt = attrs.media_position_updated_at ? new Date(attrs.media_position_updated_at).getTime() : null;
-    const elapsed = (updatedAt && isPlaying) ? (Date.now() - updatedAt) / 1000 : 0;
-    const pos = Math.min(dur, basePos + elapsed);
+    const pos = _mediaPosition(attrs, isPlaying);
     const pct = Math.min(100, (pos / dur) * 100);
     const fill = document.getElementById("ov3-music-progress-fill");
-    if (fill) fill.style.width = pct + "%";
+    _setFill(fill, pct);
     const fmt = s => { const m = Math.floor(s/60); const sec = Math.floor(s%60); return `${m}:${String(sec).padStart(2,"0")}`; };
     const safeT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     safeT("ov3-music-time-cur", fmt(pos));
@@ -16866,22 +16842,8 @@ function _refreshOv3MusicCard() {
       pillEl.style.display = "";
       const active = _activeMusicEntity || entities[0];
       const label  = typeof _sourceName === "function" ? _sourceName(active) : active;
-      pillEl.textContent = label + " ⌄";
+      _setSourcePill(pillEl, label);
     }
-  }
-
-  // Volume slider sync
-  const vol = attrs.volume_level != null ? Math.round(attrs.volume_level * 100) : null;
-  if (vol !== null) {
-    const sl = document.getElementById("ov3-music-vol-slider");
-    const lb = document.getElementById("ov3-music-vol-label");
-    if (sl) sl.value = vol;
-    if (lb) lb.textContent = vol;
-    // Vol icon waves
-    const w1 = document.getElementById("ov3-music-vol-wave1");
-    const w2 = document.getElementById("ov3-music-vol-wave2");
-    if (w1) w1.style.display = vol === 0 ? "none" : "";
-    if (w2) w2.style.display = (vol === 0 || vol < 40) ? "none" : "";
   }
 }
 
@@ -16894,19 +16856,6 @@ function _refreshOv3MusicCard() {
       _refreshOv3MusicCard();
     };
   }
-  // Also sync vol slider list so setVolume syncs the card slider too
-  const _origSyncVol = window._syncVolSliders;
-  if (typeof _origSyncVol === "function") {
-    window._syncVolSliders = function(val) {
-      _origSyncVol.apply(this, arguments);
-      const sl = document.getElementById("ov3-music-vol-slider");
-      const lb = document.getElementById("ov3-music-vol-label");
-      if (sl) sl.value = val;
-      if (lb) lb.textContent = val;
-    };
-  }
-  // Tick — the original _tickMusicProgress already handles ov3 progress via the shared
-  // progress elements; no additional hook needed here.
   // Initial render after boot
   setTimeout(_refreshOv3MusicCard, 2000);
 })();
@@ -17681,6 +17630,11 @@ function _getActiveBackgroundImage() {
 function _applyPictureBg() {
   const img = _getActiveBackgroundImage();
   if (!img) return;
+  if (typeof homiePhotosStale === "function" && homiePhotosStale()) {   // do not request links that may have expired
+    // Apply it once fresh links have arrived, however long that takes (a failed refresh is retried by the next wake-up)
+    if (typeof homieRefreshPhotos === "function") homieRefreshPhotos().then(() => { if (_settings.bgSource === "picture" && !homiePhotosStale()) _applyPictureBg(); });
+    return;
+  }
   document.body.style.background = '#07080a';
   const layered = `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("${homiePhotoUrl(img)}")`;
 
@@ -17884,7 +17838,10 @@ function _haHeaders() {
   };
 }
 
+// Habits and mood are only kept in Home Assistant when their helper entities are set up (Setup → My Day);
+// without them, nothing is sent and they stay on this tablet.
 async function _haGetState(entityId) {
+  if (!entityId) return null;
   try {
     const r = await fetch(`${BASE}/api/states/${encodeURIComponent(entityId)}`, { headers: _haHeaders() });
     if (!r.ok) return null;
@@ -17894,6 +17851,7 @@ async function _haGetState(entityId) {
 }
 
 async function _haSetState(entityId, value) {
+  if (!entityId) return;
   // Truncate safely if somehow over limit
   const str = typeof value === "string" ? value : JSON.stringify(value);
   try {
@@ -18036,26 +17994,16 @@ function buildHabitGrid() {
       <span class="habit-label">${escapeHtml(h.label)}</span>
     </div>
   `).join("");
-
-  // Update the total count label
-  const countEl = document.getElementById("habit-count");
-  if (countEl) countEl.textContent = `0 / ${habits.length} completed`;
 }
 
 function renderHabits() {
   const habits = CONFIG.habits || [];
   if (!habits.length) return;
   const state = loadHabits();
-  let completed = 0;
   habits.forEach(h => {
     const el = document.getElementById('habit-' + h.key);
-    if (!el) return;
-    const done = !!state[h.key];
-    el.classList.toggle('done', done);
-    if (done) completed++;
+    if (el) el.classList.toggle('done', !!state[h.key]);
   });
-  const countEl = document.getElementById('habit-count');
-  if (countEl) countEl.textContent = `${completed} / ${habits.length} completed`;
 }
 
 /* ─── LATEST VERSION CHECK ──────────────────────────────────────────────────
@@ -19042,9 +18990,6 @@ function _aqiDrawChart(containerId, values, color, start) {
 
 /* ─── END INDOOR AQI ────────────────────────────────────────────────────── */
 
-/* ─── MODE LAUNCHER ─── */
-let _modeLauncherOpen = false;
-
 /* ── OV3 sidebar: mode launcher popup ── */
 let _ov3ModeLauncherOpen = false;
 
@@ -19131,7 +19076,6 @@ function _ov3OpenSettings() {
 
 
 function _openLauncher() {
-  _modeLauncherOpen = true;
   // Position the drawer so its 2 rows align with both topbar rows,
   // anchored to the right edge of the toggle button
   const drawer = document.getElementById("mode-launcher-drawer");
@@ -19152,7 +19096,6 @@ function _openLauncher() {
 }
 
 function _closeLauncher() {
-  _modeLauncherOpen = false;
   document.removeEventListener("pointerdown", _closeLauncherOutside);
   document.getElementById("mode-launcher-drawer")?.classList.remove("open");
   const btn = document.getElementById("mode-launcher-toggle");
@@ -19175,7 +19118,8 @@ function _closeLauncherOutside(e) {
 // (which can take 1–2 s on some tablets) cannot swallow the first gestures.
 let _swipeReady = false;
 
-document.addEventListener("touchend", function _pfsTrigger() {
+document.addEventListener("touchend", function _pfsTrigger(e) {
+  if (e && e.__homieMouse) { _swipeReady = true; return; }   // a mouse "touch" on a computer must not force fullscreen
   document.removeEventListener("touchend", _pfsTrigger);
   // Request fullscreen, then mark swipe as ready once the transition settles.
   // fullscreenchange fires when the transition is complete; fall back to a
@@ -19248,8 +19192,8 @@ function switchOverview(idx) {
 }
 
 /* Elements where a horizontal drag should NOT switch overview screens —
- * shared by both the touch and mouse-drag handlers below. */
-const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-overlay, #thermostat-overlay, #pet-overlay, #photoframe-overlay, #nowplaying-fs-overlay, .sensor-row, .ov2-sensor-strip, .ov3-wx-hourly, .ov3-wx-scroll, .ov3-floors-scroll, .ov3-garden-scroll, .ov3-sec-scroll, .mush-ac-card, #ov3-ac-viewport, #ov3-ac-card, #ov3-pur-viewport, #ov3-pur-card";
+ * used by the swipe handler below (a mouse drag is turned into the same touch events). */
+const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-overlay, #thermostat-overlay, #pet-overlay, #photoframe-overlay, #nowplaying-overlay, .sensor-row, .ov2-sensor-strip, .ov3-wx-hourly, .ov3-wx-scroll, .ov3-floors-scroll, .ov3-garden-scroll, .ov3-sec-scroll, .mush-ac-card, #ov3-ac-viewport, #ov3-ac-card, #ov3-pur-viewport, #ov3-pur-card";
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * Swipe gesture — swipe left anywhere on the screen to go to screen 2,
@@ -19274,6 +19218,9 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
     const target = e.target;
     const startTarget = _swipeStartTarget;
     if (target.closest(OV3_SWIPE_EXCLUDE_SELECTOR) || (startTarget && startTarget.closest(OV3_SWIPE_EXCLUDE_SELECTOR))) return;
+    // A full-screen screen, Settings or a popup is open: its own swipes (carousels, swipe-to-close) must not also flip
+    // the overview hidden underneath
+    if (document.querySelector('[id$="-overlay"].open, .history-overlay.open')) return;
     const cur = _activeOverview;
     const idxs = _ovEnabledIndices();
     const pos = idxs.indexOf(cur);
@@ -19281,45 +19228,122 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
     if (dx > 0 && pos > 0) switchOverview(idxs[pos - 1]);
   }, { passive: true });
 
-  // ── Mouse drag (desktop) ─────────────────────────────────────────────────
-  let _mouseDown = false;
-  let _mouseDragStartX = 0, _mouseDragStartY = 0;
-  let _mouseDragStartTarget = null;
-  document.addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
-    if (!_swipeReady) _swipeReady = true;
-    // Don't interfere with interactive elements (inputs, buttons, selects, labels, etc.)
-    if (e.target.closest("input, button, select, textarea, label, a, [onclick], [role='button']")) return;
-    _mouseDown = true;
-    _mouseDragStartX = e.clientX;
-    _mouseDragStartY = e.clientY;
-    _mouseDragStartTarget = e.target;
-    e.preventDefault();
-  });
-  document.addEventListener("mousemove", (e) => {
-    if (!_mouseDown) return;
-    const dx = e.clientX - _mouseDragStartX;
-    document.body.style.cursor = Math.abs(dx) > 20 ? (dx < 0 ? "w-resize" : "e-resize") : "grabbing";
-  });
-  document.addEventListener("mouseup", (e) => {
-    if (!_mouseDown) return;
-    _mouseDown = false;
+  // Mouse drag (desktop) is handled for the whole dashboard by initMouseAsTouch() below.
+})();
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Mouse as a finger (computers).
+ * Homie's swipes are written for touch screens, and lists/carousels scroll by finger. With a mouse none of that worked.
+ * Dragging with the left mouse button now does what a finger does: it sends the same touch events (so swipes between
+ * screens, carousels, and swipe-to-close all work) and scrolls the list or carousel under the pointer.
+ * Only a real mouse is affected (pointerType "mouse"); touch screens keep their own touch handling.
+ * A drag never counts as a click, so dragging over a button does not press it.
+ * ─────────────────────────────────────────────────────────────────────────── */
+(function initMouseAsTouch() {
+  if (window.__homieMouseTouch) return;
+  window.__homieMouseTouch = true;
+  const NO_DRAG = "input, select, textarea, [contenteditable='true'], .no-mouse-drag";
+  const THRESHOLD = 6;
+  let d = null;   // the drag in progress
+
+  const fire = (type, e, target) => {
+    const t = { identifier: 1, target, clientX: e.clientX, clientY: e.clientY, pageX: e.pageX, pageY: e.pageY,
+                screenX: e.screenX, screenY: e.screenY, radiusX: 1, radiusY: 1, force: 1 };
+    const ev = new Event(type, { bubbles: true, cancelable: true, composed: true });
+    const live = type === "touchend" || type === "touchcancel" ? [] : [t];
+    Object.defineProperties(ev, {
+      touches: { value: live }, targetTouches: { value: live }, changedTouches: { value: [t] }, __homieMouse: { value: true }
+    });
+    try { target.dispatchEvent(ev); } catch (err) {}
+  };
+  const canScroll = (el, axis) => {
+    const cs = getComputedStyle(el);
+    return axis === "x" ? /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1
+                        : /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1;
+  };
+  const findScroller = (el, axis) => {
+    for (; el && el !== document.documentElement && el !== document.body; el = el.parentElement) if (canScroll(el, axis)) return el;
+    return null;
+  };
+  const onScrollbar = (e) => {
+    const el = e.target; if (!el || !el.getBoundingClientRect) return false;
+    const r = el.getBoundingClientRect();
+    return (el.offsetWidth - el.clientWidth > 4 && e.clientX > r.left + el.clientWidth) ||
+           (el.offsetHeight - el.clientHeight > 4 && e.clientY > r.top + el.clientHeight);
+  };
+  const finish = (e, cancel) => {
+    if (!d) return;
+    const x = d; d = null;
+    document.body.style.userSelect = x.prevSelect;
+    if (x.moved) {
+      // The next click belongs to the drag, not to a button under the pointer
+      const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener("click", stop, true), 0);
+    }
+    if (x.scroller) {
+      const sc = x.scroller;
+      sc.style.scrollSnapType = x.prevSnap;
+      // settle on the nearest snap position (carousels), the way a finger swipe would
+      if (x.axis === "x" && x.snaps) {
+        const box = sc.getBoundingClientRect();
+        const nearest = () => { let best = null, bd = Infinity; for (const c of sc.children) { const dd = Math.abs(c.getBoundingClientRect().left - box.left); if (dd < bd) { bd = dd; best = c; } } return best; };
+        let best = nearest();
+        // a short flick (50 px or more) goes to the next slide, like a finger swipe
+        if (best && best === x.startChild && Math.abs(x.lastDx) >= 50) {
+          const nb = x.lastDx < 0 ? best.nextElementSibling : best.previousElementSibling;
+          if (nb) best = nb;
+        }
+        if (best) sc.scrollTo({ left: sc.scrollLeft + best.getBoundingClientRect().left - box.left, behavior: "smooth" });
+      }
+    }
+    fire(cancel ? "touchcancel" : "touchend", e, x.target);
     document.body.style.cursor = "";
-    if (!_swipeReady) return;
-    const dx = e.clientX - _mouseDragStartX;
-    const dy = e.clientY - _mouseDragStartY;
-    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-    const target = e.target;
-    if (target.closest(OV3_SWIPE_EXCLUDE_SELECTOR) || (_mouseDragStartTarget && _mouseDragStartTarget.closest(OV3_SWIPE_EXCLUDE_SELECTOR))) return;
-    const cur = _activeOverview;
-    const idxs = _ovEnabledIndices();
-    const pos = idxs.indexOf(cur);
-    if (dx < 0 && pos !== -1 && pos < idxs.length - 1) switchOverview(idxs[pos + 1]);
-    if (dx > 0 && pos > 0) switchOverview(idxs[pos - 1]);
-  });
-  document.addEventListener("mouseleave", () => {
-    if (_mouseDown) { _mouseDown = false; document.body.style.cursor = ""; }
-  });
+  };
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || d) return;
+    if (!_swipeReady) _swipeReady = true;
+    if (e.target.closest && e.target.closest(NO_DRAG)) return;
+    if (onScrollbar(e)) return;
+    d = { target: e.target, x0: e.clientX, y0: e.clientY, moved: false, axis: null, scroller: null,
+          prevSelect: document.body.style.userSelect, prevSnap: "", sx: 0, sy: 0, lastDx: 0, startChild: null };
+    fire("touchstart", e, d.target);
+  }, true);
+
+  document.addEventListener("pointermove", (e) => {
+    if (!d || e.pointerType !== "mouse") return;
+    if (!(e.buttons & 1)) { finish(e, false); return; }          // the button was released outside the window
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.moved) {
+      if (Math.abs(dx) < THRESHOLD && Math.abs(dy) < THRESHOLD) return;
+      d.moved = true;
+      d.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+      d.scroller = findScroller(d.target, d.axis);
+      if (d.scroller) {
+        d.sx = d.scroller.scrollLeft; d.sy = d.scroller.scrollTop;
+        d.prevSnap = d.scroller.style.scrollSnapType;                               // put back exactly what was there (usually nothing)
+        d.snaps = (getComputedStyle(d.scroller).scrollSnapType || "none") !== "none";  // is it a carousel that snaps?
+        if (d.axis === "x") {
+          const box = d.scroller.getBoundingClientRect(); let bd = Infinity;
+          for (const c of d.scroller.children) { const dd = Math.abs(c.getBoundingClientRect().left - box.left); if (dd < bd) { bd = dd; d.startChild = c; } }
+        }
+        d.scroller.style.scrollSnapType = "none";                 // follow the pointer freely while dragging
+      }
+      document.body.style.userSelect = "none";
+      try { getSelection().removeAllRanges(); } catch (err) {}
+    }
+    d.lastDx = dx;
+    if (d.scroller) { d.scroller.scrollLeft = d.sx - dx; d.scroller.scrollTop = d.sy - dy; }
+    document.body.style.cursor = "grabbing";
+    fire("touchmove", e, d.target);
+  }, true);
+
+  window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") finish(e, false); }, true);
+  window.addEventListener("pointercancel", (e) => { if (e.pointerType === "mouse") finish(e, true); }, true);
+  document.documentElement.addEventListener("mouseleave", (e) => { if (d) finish(e, false); });   // the pointer left the window mid-drag
+  // stops the browser's own picture/text drag-and-drop from taking over a drag
+  document.addEventListener("dragstart", (e) => { if (d) e.preventDefault(); }, true);
 })();
 
 /* ─── EXIT GESTURE TO CLOSE MODE OVERLAYS ──────────────────────────────────
@@ -19340,7 +19364,8 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
     { id: "nowplaying-overlay",  close: () => closeNowPlayingFS() },
     { id: "daily-overlay",       close: () => closeDailyView()    },
     { id: "cal-overlay",         close: () => closeCalendarView() },
-    { id: "cameras-overlay",     close: () => closeCameras()      },
+    // a camera open full screen goes back to the grid; from the grid the Cameras screen closes
+    { id: "cameras-overlay",     close: () => (_camFsIndex >= 0 ? closeCamFullscreen() : closeCameras()) },
     { id: "photoframe-overlay",  close: () => closePhotoFrame()   },
     { id: "thermostat-overlay",  close: () => closeThermostat()   },
     { id: "clock-overlay",       close: () => closeClock()        },
@@ -20598,7 +20623,7 @@ let _ov3WxForecastCacheDate = null; // tracks the calendar date the cache was bu
 let _ov3WxForecastRendered = false; // true once the 5-day row has been rendered for the current cache
 
 function _fetchOv3DailyForecast() {
-  if (!_ws || !_wsReady) return;
+  if (!_ws || !_wsReady) { _whenWsReady("ov3-daily", _fetchOv3DailyForecast); return; }
   if (!CONFIG.weather || !CONFIG.weather.entity) return;
   const unit  = CONFIG.weather.tempUnit || "°C";
   const icons = _getWxIcons();
@@ -21143,7 +21168,8 @@ let _ov3ScrollDotsWired  = false;
 
 function _fetchOv3HourlyChart(unit) {
   const container = document.getElementById("ov3-wx-hourly");
-  if (!container || !_ws || !_wsReady) return;
+  if (!container) return;
+  if (!_ws || !_wsReady) { _whenWsReady("ov3-hourly", () => _fetchOv3HourlyChart(unit)); return; }
   const use12h = _settings && _settings.clockFormat === '12h';
   const msgId = _wsNextId();
   const handler = (evt) => {
@@ -21440,6 +21466,7 @@ const SETTINGS_DEFAULTS = {
   showClock:           true,
   clockFormat:         '24h',   // '24h' | '12h'
   startupMode:         "overview1",
+  memoriesSeconds:     20,      // Memories: seconds per photo (10, 20, 30 or 60)
   bgMode:              "vivid",  // "vivid" | "subtle" | "radiant"
   bgSource:            "themed", // "themed" | "picture"
   bgImage:             null,     // path from BACKGROUND_IMAGES, null = first available
@@ -21470,6 +21497,8 @@ const SETTINGS_DEFAULTS = {
   screensaverRotate:   5,   // minutes between mode rotations
   screensaverModes:    ["overview1"],  // array of mode keys
   enabledOverviews:    ["overview1", "overview2", "overview3"],  // which overview screens are active/swipeable
+  lightEffects:        false,   // this tablet only: switch off the blur effects for smoother animations on slower tablets
+  deviceName:          '',   // names this tablet for the homie_dashboard_show_screen event's optional "device" field
   presenceHours:       null, // null = 24h; set by the 3/6/12/24h buttons on the Presence screen
   favoriteDashboards:  ["thermostat-open-btn", "cameras-open-btn", "presence-open-btn", "np-fs-open-btn"],
 };
@@ -21536,6 +21565,8 @@ function applyBgMode() {
 }
 
 function applyAllSettings() {
+  // Lighter effects for slower tablets (this device only)
+  document.documentElement.classList.toggle("perf-lite", !!_settings.lightEffects);
   // Greeting with personalised name
   updateGreeting();
 
@@ -21682,6 +21713,20 @@ function _ssCloseOverlaysExcept(keepId) {
   });
 }
 
+/* Popups, Settings, the Dashboards screen, Insights and the launcher sit on top of every screen. A screen opened by an
+ * automation or a link closes them first, so it is not hidden underneath. */
+function _closeTransientUI() {
+  const isOpen = id => document.getElementById(id)?.classList.contains("open");
+  if (isOpen("popup-overlay")) closePopup(undefined, true);   // quietly: no vibration for a screen an automation opened
+  // the other popups (Weather, Media browser, …) just close
+  document.querySelectorAll(".popup-overlay.open").forEach(el => el.classList.remove("open"));
+  if (isOpen("settings-overlay") && typeof closeSettings === "function") closeSettings();
+  if (isOpen("dashboards-hub-overlay") && typeof window.closeDashboardsHub === "function") window.closeDashboardsHub();
+  if (isOpen("system-stats-overlay") && typeof window.closeSystemStats === "function") window.closeSystemStats();
+  if (typeof _closeLauncher === "function") _closeLauncher();
+  if (typeof _ov3CloseModeLauncher === "function") _ov3CloseModeLauncher();
+}
+
 /* Open a named screen on request: used by links (?screen=…) while the dashboard is already open.
  * Works like a touch: the screensaver stops, any other full-screen screen closes, then the screen opens. */
 const _SCREEN_OVERLAY_IDS = { nowplaying: "nowplaying-overlay", myday: "daily-overlay", memories: "photoframe-overlay", cameras: "cameras-overlay", thermostat: "thermostat-overlay",
@@ -21692,6 +21737,7 @@ function homieOpenScreen(name) {
   if (!isCar && !Object.prototype.hasOwnProperty.call(_SS_LAUNCHERS, name)) return false;
   if (isCar && !(typeof openCar === "function" && (typeof _carConfigured !== "function" || _carConfigured()))) return false;   // no car set up
   if (_ssActive) { _ssActive = false; clearTimeout(_ssRotateTimer); _ssRotateTimer = null; }
+  _closeTransientUI();
   _ssCloseOverlaysExcept(_SCREEN_OVERLAY_IDS[name] || "");
   if (isCar) openCar(); else _ssLaunchMode(name);
   _ssResetIdleTimer();
@@ -21771,15 +21817,6 @@ function applyScreensaverSetting(key, value) {
   _settings[key] = value;
   saveSettings();
   _ssResetIdleTimer(); // restart timer with new delay
-}
-
-function applyPresenceSetting(key, value) {
-  _settings[key] = value;
-  saveSettings();
-  // If the Indoor Presence overlay is open, refresh it immediately with the new window
-  if (document.getElementById("presence-overlay")?.classList.contains("open") && typeof _presenceRefresh === "function") {
-    _presenceRefresh();
-  }
 }
 
 function toggleScreensaverMode(mode) {
@@ -22058,6 +22095,12 @@ function openSettings() {
 
   const nameEl = document.getElementById("st-dashboard-name");
   if (nameEl) nameEl.value = _settings.dashboardName || "";
+  const devNameEl = document.getElementById("st-device-name");
+  if (devNameEl && document.activeElement !== devNameEl) devNameEl.value = _settings.deviceName || "";
+  const msSec = [10, 20, 30, 60].includes(+_settings.memoriesSeconds) ? +_settings.memoriesSeconds : 20;
+  document.querySelectorAll('input[name="memoriesSeconds"]').forEach(r => { r.checked = +r.value === msSec; });
+  const lightEl = document.getElementById("st-light-effects");
+  if (lightEl) lightEl.checked = !!_settings.lightEffects;
   const pNameEl = document.getElementById("st-personalised-name");
   if (pNameEl) pNameEl.value = _settings.personalisedName || "";
 
@@ -22490,7 +22533,7 @@ _applyDailyI18n();
   <div class="popup popup--media-browser">
     <div class="popup-title popup-title--spread mb-header">
       <div class="mb-header-left">
-        <button class="mb-back-btn" id="mb-back-btn" onclick="mediaBrowserBack()" style="display:none">
+        <button class="mb-back-btn" id="mb-back-btn" onclick="mediaBrowserBack()" aria-label="Back" style="display:none">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <span id="mb-title">Browse Media</span>
@@ -22540,44 +22583,41 @@ _applyDailyI18n();
         <!-- Controls -->
         <div class="np-fs-controls">
           <button class="np-fs-btn" onclick="mediaCommand('media_previous_track')" title="Previous">
-            <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="2.5" height="12" rx="1" style="fill:var(--accent)"/><path d="M15 3.8 L6.5 9 L15 14.2 Z" style="fill:var(--accent)"/></svg>
+            <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="2.5" height="12" rx="1" class="ico-accent"/><path d="M15 3.8 L6.5 9 L15 14.2 Z" class="ico-accent"/></svg>
           </button>
           <button class="np-fs-btn np-fs-btn--play" id="np-fs-playpause" onclick="mediaCommand('media_play_pause')" title="Play / Pause">
-            <svg id="np-fs-icon-play" width="28" height="28" viewBox="0 0 16 16" fill="none"><path d="M5 2.8 L13 8 L5 13.2 Z" style="fill:var(--accent)"/></svg>
-            <svg id="np-fs-icon-pause" width="28" height="28" viewBox="0 0 16 16" fill="none" style="display:none"><rect x="3.5" y="2.5" width="3" height="11" rx="1" style="fill:var(--accent)"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" style="fill:var(--accent)"/></svg>
+            <svg id="np-fs-icon-play" width="28" height="28" viewBox="0 0 16 16" fill="none"><path d="M5 2.8 L13 8 L5 13.2 Z" class="ico-accent"/></svg>
+            <svg id="np-fs-icon-pause" width="28" height="28" viewBox="0 0 16 16" fill="none" style="display:none"><rect x="3.5" y="2.5" width="3" height="11" rx="1" class="ico-accent"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" class="ico-accent"/></svg>
           </button>
           <button class="np-fs-btn" onclick="mediaCommand('media_next_track')" title="Next">
-            <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><path d="M3 3.8 L11.5 9 L3 14.2 Z" style="fill:var(--accent)"/><rect x="13.5" y="3" width="2.5" height="12" rx="1" style="fill:var(--accent)"/></svg>
+            <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><path d="M3 3.8 L11.5 9 L3 14.2 Z" class="ico-accent"/><rect x="13.5" y="3" width="2.5" height="12" rx="1" class="ico-accent"/></svg>
           </button>
+          <!-- Browse media: mirrors the volume button on the left so the playback buttons stay centred -->
+          <div class="np-fs-browse-side">
+            <button class="np-fs-browse-btn" onclick="openMediaBrowser()" title="Browse media">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
           <!-- Volume: absolutely positioned right so playback buttons stay centred -->
           <div class="np-fs-vol-side">
-            <div style="position:relative;">
-              <button class="np-fs-vol-btn" onclick="toggleVolPopup('np-fs-vol-popup')" title="Volume">
-                <svg id="np-fs-vol-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <path id="np-fs-vol-wave1" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                  <path id="np-fs-vol-wave2" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                </svg>
+            <div class="np-vol-stepper">
+              <span class="np-vol-pill">50%</span>
+              <button class="np-fs-vol-btn" onpointerdown="volHoldStart(-5, event)" onclick="if (event.detail === 0) stepVolume(-5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume down">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/></svg>
+              </button>
+              <button class="np-fs-vol-btn" onpointerdown="volHoldStart(5, event)" onclick="if (event.detail === 0) stepVolume(5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume up">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/><line x1="18.5" y1="9" x2="18.5" y2="15"/></svg>
               </button>
               <span class="np-vol-tip">Phone volume only</span>
-              <div class="np-fs-vol-popup" id="np-fs-vol-popup">
-                <input class="np-vol-slider" id="np-fs-vol-slider" type="range" min="0" max="100" value="50"
-                  oninput="onVolSliderInput('np-fs-vol-slider','np-fs-vol-label')"
-                  onchange="setVolume(this.value)">
-                <span class="np-vol-val" id="np-fs-vol-label">50</span>
-              </div>
             </div>
           </div>
         </div>
         <!-- Pills -->
         <div class="np-fs-pills">
-          <div style="position:relative;">
+          <div class="np-pill-anchor">
             <button class="np-source-pill" id="np-fs-source-pill" onclick="openSourceDropdown('np-fs-src-dropdown')" title="Select source"></button>
             <div class="np-src-dropdown np-src-dropdown--above" id="np-fs-src-dropdown"></div>
           </div>
-          <button class="np-browse-btn" onclick="openMediaBrowser()" title="Browse media">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          </button>
         </div>
       </div>
     </div>
@@ -22613,44 +22653,41 @@ _applyDailyI18n();
           <!-- Controls -->
           <div class="np-fs-controls" style="margin-top:2rem;justify-content:center;">
             <button class="np-fs-btn" onclick="mediaCommand('media_previous_track')" title="Previous">
-              <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="2.5" height="12" rx="1" style="fill:var(--accent)"/><path d="M15 3.8 L6.5 9 L15 14.2 Z" style="fill:var(--accent)"/></svg>
+              <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="2.5" height="12" rx="1" class="ico-accent"/><path d="M15 3.8 L6.5 9 L15 14.2 Z" class="ico-accent"/></svg>
             </button>
             <button class="np-fs-btn np-fs-btn--play" onclick="mediaCommand('media_play_pause')" title="Play / Pause">
-              <svg id="np-ls-icon-play" width="28" height="28" viewBox="0 0 16 16" fill="none"><path d="M5 2.8 L13 8 L5 13.2 Z" style="fill:var(--accent)"/></svg>
-              <svg id="np-ls-icon-pause" width="28" height="28" viewBox="0 0 16 16" fill="none" style="display:none"><rect x="3.5" y="2.5" width="3" height="11" rx="1" style="fill:var(--accent)"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" style="fill:var(--accent)"/></svg>
+              <svg id="np-ls-icon-play" width="28" height="28" viewBox="0 0 16 16" fill="none"><path d="M5 2.8 L13 8 L5 13.2 Z" class="ico-accent"/></svg>
+              <svg id="np-ls-icon-pause" width="28" height="28" viewBox="0 0 16 16" fill="none" style="display:none"><rect x="3.5" y="2.5" width="3" height="11" rx="1" class="ico-accent"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" class="ico-accent"/></svg>
             </button>
             <button class="np-fs-btn" onclick="mediaCommand('media_next_track')" title="Next">
-              <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><path d="M3 3.8 L11.5 9 L3 14.2 Z" style="fill:var(--accent)"/><rect x="13.5" y="3" width="2.5" height="12" rx="1" style="fill:var(--accent)"/></svg>
+              <svg width="28" height="28" viewBox="0 0 18 18" fill="none"><path d="M3 3.8 L11.5 9 L3 14.2 Z" class="ico-accent"/><rect x="13.5" y="3" width="2.5" height="12" rx="1" class="ico-accent"/></svg>
             </button>
+            <!-- Browse media: mirrors the volume button on the left so the playback buttons stay centred -->
+            <div class="np-fs-browse-side">
+              <button class="np-fs-browse-btn" onclick="openMediaBrowser()" title="Browse media">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
             <!-- Volume: absolutely positioned right so playback buttons stay centred -->
             <div class="np-fs-vol-side">
-              <div style="position:relative;">
-                <button class="np-fs-vol-btn" onclick="toggleVolPopup('np-ls-vol-popup')" title="Volume">
-                  <svg id="np-ls-vol-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                    <path id="np-ls-vol-wave1" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                    <path id="np-ls-vol-wave2" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  </svg>
+              <div class="np-vol-stepper">
+                <span class="np-vol-pill">50%</span>
+                <button class="np-fs-vol-btn" onpointerdown="volHoldStart(-5, event)" onclick="if (event.detail === 0) stepVolume(-5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume down">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/></svg>
+                </button>
+                <button class="np-fs-vol-btn" onpointerdown="volHoldStart(5, event)" onclick="if (event.detail === 0) stepVolume(5)" onpointerup="volHoldStop()" onpointercancel="volHoldStop()" onpointerleave="volHoldStop()" oncontextmenu="return false" title="Volume up">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="15.5" y1="12" x2="21.5" y2="12"/><line x1="18.5" y1="9" x2="18.5" y2="15"/></svg>
                 </button>
                 <span class="np-vol-tip">Phone volume only</span>
-                <div class="np-fs-vol-popup" id="np-ls-vol-popup">
-                  <input class="np-vol-slider" id="np-ls-vol-slider" type="range" min="0" max="100" value="50"
-                    oninput="onVolSliderInput('np-ls-vol-slider','np-ls-vol-label')"
-                    onchange="setVolume(this.value)">
-                  <span class="np-vol-val" id="np-ls-vol-label">50</span>
-                </div>
               </div>
             </div>
           </div>
           <!-- Pills -->
           <div class="np-fs-pills" style="margin-top:1.5rem;justify-content:center;">
-            <div style="position:relative;">
+            <div class="np-pill-anchor">
               <button class="np-source-pill" id="np-ls-source-pill" onclick="openSourceDropdown('np-ls-src-dropdown')" title="Select source"></button>
               <div class="np-src-dropdown np-src-dropdown--above" id="np-ls-src-dropdown"></div>
             </div>
-            <button class="np-browse-btn" onclick="openMediaBrowser()" title="Browse media">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            </button>
           </div>
         </div>
       </div>
@@ -23346,7 +23383,7 @@ function closeCalendarView() {
         </div>
         <div class="wfs-stat-bottom">
           <div class="wfs-stat-value" id="wfs-stat-humidity">—</div>
-          <span id="wfs-trend-humidity" style="display:flex;align-items:center;"></span>
+          <span id="wfs-trend-humidity" class="wfs-trend"></span>
         </div>
       </div>
       <div class="wfs-stat">
@@ -23356,7 +23393,7 @@ function closeCalendarView() {
         </div>
         <div class="wfs-stat-bottom">
           <div class="wfs-stat-value" id="wfs-stat-wind">—</div>
-          <span id="wfs-trend-wind" style="display:flex;align-items:center;"></span>
+          <span id="wfs-trend-wind" class="wfs-trend"></span>
         </div>
       </div>
       <div class="wfs-stat">
@@ -23366,7 +23403,7 @@ function closeCalendarView() {
         </div>
         <div class="wfs-stat-bottom">
           <div class="wfs-stat-value" id="wfs-stat-uv">—</div>
-          <span id="wfs-trend-uv" style="display:flex;align-items:center;"></span>
+          <span id="wfs-trend-uv" class="wfs-trend"></span>
         </div>
       </div>
       <div class="wfs-stat">
@@ -23376,7 +23413,7 @@ function closeCalendarView() {
         </div>
         <div class="wfs-stat-bottom">
           <div class="wfs-stat-value" id="wfs-stat-pressure">—</div>
-          <span id="wfs-trend-pressure" style="display:flex;align-items:center;"></span>
+          <span id="wfs-trend-pressure" class="wfs-trend"></span>
         </div>
       </div>
       <div class="wfs-stat">
@@ -23386,7 +23423,7 @@ function closeCalendarView() {
         </div>
         <div class="wfs-stat-bottom">
           <div class="wfs-stat-value" id="wfs-stat-cloud">—</div>
-          <span id="wfs-trend-cloud" style="display:flex;align-items:center;"></span>
+          <span id="wfs-trend-cloud" class="wfs-trend"></span>
         </div>
       </div>
     </div>
@@ -24025,7 +24062,7 @@ function closeCalendarView() {
     <span class="settings-cat-header-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
     <div>
       <div class="settings-cat-header-title">Screens</div>
-      <div class="settings-cat-header-subtitle">Startup screen, overview pages, and screensaver</div>
+      <div class="settings-cat-header-subtitle">Startup screen, overview pages, screensaver and Memories</div>
     </div>
   </div>
     <div class="settings-section-title" onclick="toggleSettingsSection(this)">
@@ -24297,6 +24334,37 @@ function closeCalendarView() {
         </label>
       </div>
       </div>
+
+    </div>
+<hr class="settings-divider">
+    <div class="settings-section-title" onclick="toggleSettingsSection(this)">
+      MEMORIES
+      <span class="settings-section-chevron"><svg width="12" height="12" aria-hidden="true"><use href="#icon-chevron-down"/></svg></span>
+    </div>
+    <div class="settings-section-body">
+      <p class="settings-hint">How long each photo stays on screen in Memories (the photo frame) before the next one.</p>
+      <div class="startup-mode-list" id="st-memories-seconds">
+        <label class="startup-mode-option" onclick="applyMemoriesSeconds(10); event.preventDefault()">
+          <input type="radio" name="memoriesSeconds" value="10" id="ms-10">
+          <span class="startup-mode-label">10 seconds</span>
+          <span class="startup-mode-check"><svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg></span>
+        </label>
+        <label class="startup-mode-option" onclick="applyMemoriesSeconds(20); event.preventDefault()">
+          <input type="radio" name="memoriesSeconds" value="20" id="ms-20">
+          <span class="startup-mode-label">20 seconds</span>
+          <span class="startup-mode-check"><svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg></span>
+        </label>
+        <label class="startup-mode-option" onclick="applyMemoriesSeconds(30); event.preventDefault()">
+          <input type="radio" name="memoriesSeconds" value="30" id="ms-30">
+          <span class="startup-mode-label">30 seconds</span>
+          <span class="startup-mode-check"><svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg></span>
+        </label>
+        <label class="startup-mode-option" onclick="applyMemoriesSeconds(60); event.preventDefault()">
+          <input type="radio" name="memoriesSeconds" value="60" id="ms-60">
+          <span class="startup-mode-label">60 seconds</span>
+          <span class="startup-mode-check"><svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg></span>
+        </label>
+      </div>
     </div>
 
     
@@ -24306,7 +24374,7 @@ function closeCalendarView() {
     <span class="settings-cat-header-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
     <div>
       <div class="settings-cat-header-title">Behavior</div>
-      <div class="settings-cat-header-subtitle">Gestures and language</div>
+      <div class="settings-cat-header-subtitle">Gestures, language and this device</div>
     </div>
   </div>
 <div class="settings-section-title" onclick="toggleSettingsSection(this)">
@@ -24429,6 +24497,24 @@ function closeCalendarView() {
             <svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg>
           </span>
         </label>
+      </div>
+    </div>
+
+<hr class="settings-divider">
+    <div class="settings-section-title" onclick="toggleSettingsSection(this)">
+      THIS DEVICE
+      <span class="settings-section-chevron"><svg width="12" height="12" aria-hidden="true"><use href="#icon-chevron-down"/></svg></span>
+    </div>
+    <div class="settings-section-body">
+      <p class="settings-hint">If popups and panels open jerkily on this tablet, switch on <b>Lighter effects</b>. It turns off the blur behind popups and panels, which is the heaviest thing to animate on slower tablets. It only affects this tablet.</p>
+      <div class="settings-item">
+        <span class="settings-label">Lighter effects</span>
+        <label class="settings-toggle"><input type="checkbox" id="st-light-effects" onchange="applySetting('lightEffects', this.checked)"><span class="settings-knob"></span></label>
+      </div>
+      <p class="settings-hint">Only needed if you run Homie on more than one tablet. Give this tablet a short name in lower case, for example "office" or "living" (capitals are changed to lower case). An automation can then show a screen on this tablet only, by adding <code>device: office</code> to the <code>homie_dashboard_show_screen</code> event. Leave it empty to react to every event that names no device.</p>
+      <div class="settings-item">
+        <span class="settings-label">Device name</span>
+        <input class="settings-input" id="st-device-name" type="text" maxlength="24" placeholder="e.g. office" autocapitalize="off" autocomplete="off" spellcheck="false" onchange="this.value = this.value.trim().toLowerCase(); applySetting('deviceName', this.value)">
       </div>
     </div>
 
@@ -24856,23 +24942,25 @@ function closeCalendarView() {
   #hub-body {
     flex: 1;
     overflow-y: auto;
-    padding: 0.5rem 0 2.5rem;
+    padding: 0.5rem 1.8rem 1.2rem;
     -webkit-overflow-scrolling: touch;
   }
+  /* The categories sit in columns; the box has no fixed height so the columns balance instead of spilling sideways */
+  #hub-cols { display: block; }
   #hub-body::-webkit-scrollbar { width: 0; }
 
-  .hub-category { padding: 0.7rem 1.8rem 0.4rem; }
+  .hub-category { padding: calc(0.7rem * var(--hub-s, 1)) 0 calc(0.4rem * var(--hub-s, 1)); break-inside: avoid; }
   .hub-cat-title {
     font-size: 0.68rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(255,255,255,0.4);
-    margin-bottom: 0.8rem;
+    margin-bottom: calc(0.8rem * var(--hub-s, 1));
   }
   .hub-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 0.7rem;
+    grid-template-columns: repeat(auto-fill, minmax(calc(90px * var(--hub-s, 1)), 1fr));
+    gap: calc(0.7rem * var(--hub-s, 1));
   }
 
   .hub-tile {
@@ -24880,7 +24968,7 @@ function closeCalendarView() {
     background: linear-gradient(160deg, color-mix(in srgb, var(--tile-color) 14%, transparent), rgba(255,255,255,0.02));
     border: 1px solid color-mix(in srgb, var(--tile-color) 28%, rgba(255,255,255,0.08));
     border-radius: 16px;
-    padding: 0.85rem 0.6rem 0.65rem;
+    padding: calc(0.85rem * var(--hub-s, 1)) 0.6rem calc(0.65rem * var(--hub-s, 1));
   }
   .hub-tile-body {
     display: flex;
@@ -24891,19 +24979,19 @@ function closeCalendarView() {
     cursor: pointer;
   }
   .hub-tile-icon {
-    width: 2.4rem; height: 2.4rem;
+    width: calc(2.4rem * var(--hub-s, 1)); height: calc(2.4rem * var(--hub-s, 1));
     border-radius: 13px;
     display: flex; align-items: center; justify-content: center;
     background: color-mix(in srgb, var(--tile-color) 22%, transparent);
     color: var(--tile-color);
   }
   .hub-tile-icon svg { width: 20px; height: 20px; }
-  .hub-tile-label { font-size: 0.72rem; font-weight: 500; color: #fff; }
+  .hub-tile-label { font-size: calc(0.72rem * max(var(--hub-s, 1), 0.85)); font-weight: 500; color: #fff; }
 
   .hub-star {
     position: absolute;
-    top: 0.5rem; right: 0.5rem;
-    width: 1.3rem; height: 1.3rem;
+    top: calc(0.5rem * var(--hub-s, 1)); right: calc(0.5rem * var(--hub-s, 1));
+    width: max(0.95rem, calc(1.3rem * var(--hub-s, 1))); height: max(0.95rem, calc(1.3rem * var(--hub-s, 1)));
     display: flex; align-items: center; justify-content: center;
     color: rgba(255,255,255,0.25);
     cursor: pointer;
@@ -24958,7 +25046,6 @@ function closeCalendarView() {
     border-top: 1px solid rgba(255,255,255,0.1);
     transform: translateY(-50%) rotate(45deg);
   }
-  .fav-pop-empty { max-width: 190px; white-space: normal; }
   .fav-pop-row { display: flex; flex-wrap: nowrap; justify-content: center; gap: 0.55rem; }
   .fav-pop-icon {
     width: 2.6rem; height: 2.6rem;
@@ -24978,6 +25065,7 @@ function closeCalendarView() {
     color: rgba(255,255,255,0.45);
     max-width: 170px;
     padding: 0.3rem;
+    white-space: normal;
   }
 </style>
 
@@ -24993,16 +25081,16 @@ function closeCalendarView() {
     "alarm-open-btn":      { category: "Security & Presence",  color: "#3fd49a" },
     "cameras-open-btn":    { category: "Security & Presence",  color: "#7f8fa6" },
     "presence-open-btn":   { category: "Security & Presence",  color: "#f0a840" },
-    "car-open-btn":        { category: "Vehicle",              color: "#0066B1" },
+    "car-open-btn":        { category: "Home Life",              color: "#0066B1" },
     "daily-open-btn":      { category: "Home Life",            color: "#9b7fe8" },
     "calendar-open-btn":   { category: "Home Life",            color: "#e8836b" },
     "pet-btn":             { category: "Home Life",            color: "#6fbf73" },
     "clock-open-btn":      { category: "Home Life",            color: "#a0a8b8" },
     "np-fs-open-btn":      { category: "Media",                color: "#b47fe8" },
     "photoframe-open-btn": { category: "Media",                color: "#e87fb0" },
-    "system-open-btn":     { category: "Insights",             color: "#5b9bd5" },
+    "system-open-btn":     { category: "Comfort & Energy",             color: "#5b9bd5" },
   };
-  const HUB_CATEGORY_ORDER = ["Comfort & Energy", "Security & Presence", "Home Life", "Vehicle", "Media", "Insights"];
+  const HUB_CATEGORY_ORDER = ["Comfort & Energy", "Security & Presence", "Home Life", "Media"];
   const HUB_STAR_PATH = `<path d="M12 2.5l2.9 6 6.6.7-4.9 4.5 1.3 6.5L12 17l-5.9 3.2L7.4 13.7 2.5 9.2l6.6-.7z" fill="currentColor" stroke="none"/>`;
 
   // Both the Hub and the Favorites popover read live from the (now-hidden)
@@ -25048,7 +25136,7 @@ function closeCalendarView() {
       return;
     }
 
-    body.innerHTML = order.map(cat => `
+    body.innerHTML = '<div id="hub-cols">' + order.map(cat => `
       <div class="hub-category">
         <div class="hub-cat-title">${escapeHtml(cat)}</div>
         <div class="hub-grid">
@@ -25071,8 +25159,31 @@ function closeCalendarView() {
           }).join("")}
         </div>
       </div>
-    `).join("");
+    `).join("") + '</div>';
+    _fitDashboardsHub();
   }
+
+  /* Fit everything on one screen without scrolling: keep one list of categories and shrink the tiles
+     (icons, labels, spacing) until it fits. On a very small screen it stops at a readable size and scrolls. */
+  function _fitDashboardsHub() {
+    const body = document.getElementById("hub-body");
+    if (!body || !body.firstElementChild) return;
+    const overlay = document.getElementById("dashboards-hub-overlay");
+    if (!overlay || !overlay.offsetHeight) return;
+    const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    body.style.setProperty("--hub-s", "1");
+    if (fits()) return;
+    let lo = 0.5, hi = 1;
+    body.style.setProperty("--hub-s", String(lo));
+    if (!fits()) return;                       // even the smallest size does not fit: scroll at the smallest
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      body.style.setProperty("--hub-s", String(mid));
+      if (fits()) lo = mid; else hi = mid;
+    }
+    body.style.setProperty("--hub-s", String(lo));
+  }
+  window.addEventListener("resize", () => { if (document.getElementById("dashboards-hub-overlay")?.classList.contains("open")) _fitDashboardsHub(); });
 
   window.openDashboardsHub = function () {
     if (typeof haptic === "function") haptic("light");
@@ -26645,6 +26756,11 @@ function closeCalendarView() {
     // Wake screen if screensaver is active
     if (_ssActive) _ssDismiss();
 
+    // Rung again while it is already showing: keep it as it is (starting again would leave the first
+    // picture and clock timers running after it closes)
+    if (document.getElementById("doorbell-overlay")?.classList.contains("open")) { haptic("medium"); return; }
+    clearInterval(_doorbellSnapshotInterval); clearInterval(_doorbellTimeInterval);
+
     // Close any other open overlay gracefully
     const others = [
       { id: "nowplaying-overlay",  fn: "closeNowPlayingFS" },
@@ -26732,6 +26848,6 @@ function closeCalendarView() {
 })();
 </script>
 
-<script src="car.js"></script>
+<script src="car.js?v=5.5.0"></script>
 </body>
 </html>

@@ -67,7 +67,7 @@
   }
   function carLL() {
     var lat = num("lat"), lon = num("lon");
-    if (lat === null || lon === null) { var t = obj("tracker"); if (t && t.attributes && isFinite(t.attributes.latitude)) { lat = +t.attributes.latitude; lon = +t.attributes.longitude; } }
+    if (lat === null || lon === null) { var t = obj("tracker"); var a = t && t.attributes; if (a && a.latitude != null && a.longitude != null && isFinite(a.latitude) && isFinite(a.longitude)) { lat = +a.latitude; lon = +a.longitude; } }
     return lat !== null && lon !== null ? [lat, lon] : null;
   }
   var rad = function (x) { return x * Math.PI / 180; };
@@ -189,7 +189,7 @@
   function mileCard() { var m = num("mileage"); return m === null ? "" : '<div class="cr-c"><div class="cr-l">Mileage</div><div class="cr-n" style="margin-top:10px">' + fmt(m) + "<small>" + E(unit("mileage", "km")) + "</small></div></div>"; }
   function chips() {
     var c = SERVICE.filter(function (s) { return slot(s[0]); }).map(function (s) {
-      var o = okInfo(s[0]);
+      var o = okInfo(s[0]) || { ok: false, txt: "\u2014" };   // no reading yet (the page has only just opened)
       return '<div class="cr-chip"><span class="cr-l" style="font-size:.62rem">' + E(s[1]) + "</span><b" + (o.ok ? "" : ' class="w"') + ">" + E(o.txt) + "</b></div>";
     });
     return c.length ? '<div style="width:100%"><div class="cr-l" style="margin-bottom:10px">Service status</div><div class="cr-chips">' + c.join("") + "</div></div>" : "";
@@ -254,6 +254,7 @@
   }
   window.openCar = function () {
     if (!window._carConfigured()) return;
+    clearInterval(_timer);   // opened again while already open (automation, screensaver): never run two update timers
     haptic("light"); typeof _closeLauncher === "function" && _closeLauncher();
     build(); _open = true; _last = {}; _head = ["", "", ""]; document.getElementById("cr-p0").innerHTML = ""; render();
     document.getElementById("car-overlay").classList.add("open");

@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Homie Dashboard",
+        "description": "Lege fest, wie Homie in der Seitenleiste von Home Assistant angezeigt wird. Öffne Homie anschließend über die Seitenleiste. Der Einrichtungsassistent hilft dir bei der Auswahl von Leuchten, Szenen, Kameras und mehr.",
+        "data": {
+          "sidebar_title": "Titel in der Seitenleiste",
+          "sidebar_icon": "Symbol in der Seitenleiste",
+          "require_admin": "Nur Administratoren anzeigen"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Homie Dashboard ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen für Homie Dashboard",
+        "data": {
+          "sidebar_title": "Titel in der Seitenleiste",
+          "sidebar_icon": "Symbol in der Seitenleiste",
+          "require_admin": "Nur Administratoren anzeigen"
+        }
+      }
+    }
+  }
+}

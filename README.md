@@ -229,12 +229,15 @@ Switch Homie to any screen from a Home Assistant automation or script, without r
 <details>
 <summary><b>Show the upgrade steps</b></summary>
 
+> [!WARNING]
+> **The v4 importer will be removed in the next feature release.** If you are still on v4, upgrade and import now.
+
 Your v4 settings can be imported, but **removing the old entry deletes the old files**, so do these steps in order:
 
 1. **Keep a copy of `config.js`.** Download or copy `config/www/community/homie-dashboard/config.js` (or wherever yours is).
 2. In the **Marketplace** (or **HACS** on Home Assistant 2026.10 or older), remove the old *Homie Dashboard* entry (it was added with type *Dashboard*).
 3. Install the new version using any option in [Installation](#installation) (it is an **Integration**, not a Dashboard), then restart Home Assistant.
-4. Add the **Homie Dashboard** integration. In the wizard's first step choose **Choose config.js…** and select your saved file. (If the old file is still in `www`, the wizard finds it and offers a one-click **Import it**.)
+4. Add the **Homie Dashboard** integration. In the wizard's first step choose **Choose config.js…** and select your saved file. (If the old file is still in `www`, the wizard finds it and offers a one-click **Import it**. That folder can be read without a login, so delete the file after importing.)
 5. Check each step, then **Save & open dashboard**.
 6. **Clean up:**
    - Delete the old *Webpage* dashboard (Settings → Dashboards) that pointed to `/local/…homie-dashboard.html`.

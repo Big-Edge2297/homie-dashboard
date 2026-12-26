@@ -84,9 +84,9 @@
   .days label.on { background:var(--accent); border-color:var(--accent); color:#111; font-weight:600; }
   .days input { display:none; }
 </style>
-<link rel="stylesheet" href="fonts/fonts.css?v=5.5.0">
-<script src="homie-common.js?v=5.5.0"></script>
-<script src="homie-defaults.js?v=5.5.0"></script>
+<link rel="stylesheet" href="fonts/fonts.css?v=5.5.1">
+<script src="homie-common.js?v=5.5.1"></script>
+<script src="homie-defaults.js?v=5.5.1"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -879,7 +879,8 @@ var steps = [
     if (!B.isAdmin) m.appendChild(h("div", { class: "card" }, h("p", { class: "warn" }, "Setup needs a Home Assistant administrator account. Sign in as an admin to make changes.")));
     m.appendChild(backupCard());
     var up = h("div", { class: "card" }, h("h3", {}, "Coming from Homie v4?"),
-      h("p", { class: "hint" }, "Import your existing config.js and every entity, label and setting carries over. The token inside it is never read or stored."));
+      h("p", { class: "hint" }, "Import your existing config.js and every entity, label and setting carries over. The token inside it is never read or stored."),
+      h("p", { class: "hint" }, "The v4 importer will be removed in the next feature release. If you still have a v4 config.js, import it now."));
     var status = h("p", { class: "hint", style: "margin-top:8px" }, "Looking for your old config.js…");
     up.appendChild(status);
     var actions = h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:10px" });
@@ -892,6 +893,8 @@ var steps = [
       detected = d || false;
       if (d) {
         status.innerHTML = ""; status.appendChild(h("span", { class: "ok" }, "Found your old config at " + d.url));
+        /* /local/ is served without a login, and a v4 config.js holds a long-lived access token */
+        up.insertBefore(h("p", { class: "warn", style: "margin-top:10px" }, "This file is still in your www folder, which Home Assistant serves without a login, and it contains your old access token. After importing, delete the file and revoke that token (your profile → Security → Long-lived access tokens)."), actions);
         actions.insertBefore(h("button", { class: "btn primary", onclick: function () { applyImport(d.text, d.url); } }, "Import it"), actions.firstChild);
       } else status.textContent = "No old config found automatically. If you used v4, choose your config.js file below. Otherwise click Next to start fresh.";
     });

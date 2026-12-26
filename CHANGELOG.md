@@ -3,6 +3,17 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.5.1] - 2026-12-26
+
+### Added
+- **German translation** of Home Assistant's setup and options dialogs for Homie (thanks @lejacobdev, #33).
+
+### Security
+- **Setup wizard: a warning when the old v4 `config.js` is still in `www`.** Home Assistant serves that folder without a login, and the file contains a long-lived access token, so the wizard now says to delete the file and revoke the token after importing.
+
+### Deprecated
+- **The v4 `config.js` importer** in the setup wizard will be removed in the next feature release. Anyone still on v4 should upgrade and import now.
+
 ## [5.5.0] - 2026-12-18
 
 ### Added
@@ -373,6 +384,7 @@ First release.
 - Music playback and controls
 - Haptic feedback on supported Android devices
 
+[5.5.1]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.5.1
 [5.5.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.5.0
 [5.4.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.4.0
 [5.3.1]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.3.1

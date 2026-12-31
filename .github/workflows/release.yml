@@ -24,9 +24,10 @@ jobs:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - name: Check out the tagged code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - name: Build the zip
         # The files go at the top of the zip, because the Marketplace and HACS extract it straight into custom_components/homie_dashboard/.

@@ -9,6 +9,7 @@ import tempfile
 import time
 import types
 import unittest
+from urllib.parse import quote
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "custom_components", "homie_dashboard")
 
@@ -69,6 +70,19 @@ class ResolvePhotoTests(unittest.TestCase):
 
 
 class ListImagesTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform.startswith("linux"), "needs a file system that accepts any byte in a name")
+    def test_names_that_cannot_be_linked_are_left_out(self):
+        """One photo with an invalid name used to stop every dashboard from starting."""
+        with tempfile.TemporaryDirectory() as d:
+            photos = os.path.join(d, "photos")
+            os.makedirs(photos)
+            for name in (b"good.jpg", "caf\u00e9 \U0001f600 #1.jpg".encode(), b"bad\xff.png", b"tab\t.jpg", b"line\n.jpg"):
+                open(os.path.join(os.fsencode(photos), name), "w").close()
+            names = media.list_images(d)["frame"]
+            self.assertEqual(names, ["caf\u00e9 \U0001f600 #1.jpg", "good.jpg"])
+            for n in names:
+                quote(n)   # must not raise
+
     def test_listing_follows_folder_changes(self):
         with tempfile.TemporaryDirectory() as d:
             for sub in ("photos/background", "car"):

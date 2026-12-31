@@ -7,7 +7,6 @@
 
   var ICON_PREFIX = "@icon:";   // "@icon:scenes.relax"  ->  ICONS.scenes.relax
   var INF         = "@inf";     // JSON cannot store Infinity (used by AQI bands)
-  var ICON_MARK   = "__homieIconPath";
 
   function isPlain(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
   function clone(v)   { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
@@ -42,38 +41,6 @@
       return o;
     }
     return v;
-  }
-
-  /* Turn a live JS config object (from an old config.js) into plain JSON data. */
-  function serialize(v) {
-    if (typeof v === "function") { var p = v[ICON_MARK]; return p ? ICON_PREFIX + p : undefined; }
-    if (typeof v === "number" && !isFinite(v)) return v > 0 ? INF : undefined;
-    if (Array.isArray(v)) return v.map(serialize).filter(function (x) { return x !== undefined; });
-    if (v && typeof v === "object") {
-      var o = {};
-      Object.keys(v).forEach(function (k) {
-        var d = Object.getOwnPropertyDescriptor(v, k);
-        if (d && d.get) return;                 // skip getters (e.g. welcomeText)
-        var s = serialize(v[k]);
-        if (s !== undefined) o[k] = s;
-      });
-      return o;
-    }
-    return v;
-  }
-
-  /* A stand-in for the dashboard's ICONS object that records which icon was used. */
-  function makeIconProxy() {
-    function make(path) {
-      return new Proxy(function () {}, {
-        get: function (_, prop) {
-          if (prop === ICON_MARK) return path;
-          if (typeof prop === "symbol") return undefined;
-          return make(path ? path + "." + prop : prop);
-        }
-      });
-    }
-    return make("");
   }
 
   var PLACEHOLDER = /^YOUR_/;
@@ -116,8 +83,7 @@
   }
 
   root.HomieCommon = {
-    ICON_PREFIX: ICON_PREFIX, INF: INF, ICON_MARK: ICON_MARK,
     isPlain: isPlain, clone: clone, deepMerge: deepMerge, resolve: resolve,
-    serialize: serialize, makeIconProxy: makeIconProxy, sanitize: sanitize
+    sanitize: sanitize
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -21,14 +21,13 @@ It provides a customizable overview of your home while supporting dedicated dash
 [Screenshots](#screenshots) · [Installation](#installation) · [Setup wizard](#setup-wizard) · [Kiosk Satellite](#kiosk-satellite-setup-and-automations) · [Automations and Alexa](#open-screens-from-automations-and-alexa) · [Upgrading from v4](#upgrading-from-v4x) · [Security](#security) · [Troubleshooting](#troubleshooting) · [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **v5.0.0 is a major change.** Homie is now a proper Home Assistant integration installed from the Marketplace (or manually). There is no `config.js` and **no access token to paste anywhere**. If you are on v4.x, read [Upgrading from v4.x](#upgrading-from-v4x) first. Your settings can be imported in one click.
+> **v5.0.0 is a major change.** Homie is now a proper Home Assistant integration installed from the Marketplace (or manually). There is no `config.js` and **no access token to paste anywhere**. If you are on v4.x, read [Upgrading from v4.x](#upgrading-from-v4x) first.
 
 ## What's new in v5.0
 
 - 🔐 **No token in a file.** Homie signs in with your logged-in Home Assistant session.
 - 🧙 **Setup wizard.** Pick your lights, scenes, climate, cameras, weather, alarm, music players and calendars from your own Home Assistant. No code editing.
 - 💾 **Updates never overwrite your setup.** Your choices live inside Home Assistant, not in the downloaded files.
-- 📥 **One-click import** of your v4 `config.js`.
 - 🖼️ **Photos are detected automatically.** Drop images in a folder, no filename lists.
 
 ## Quick Start
@@ -149,7 +148,7 @@ To update later, repeat the steps and overwrite the folder. Your setup is stored
 
 ### Removing
 
-1. Optional: to delete your saved setup too, open the setup wizard first and use **Reset everything**. Removing the integration alone keeps your settings, so adding it again restores them.
+1. Optional: to delete your saved setup too, open the setup wizard first, go to **Advanced** and use **Reset everything**. Removing the integration alone keeps your settings, so adding it again restores them.
 2. Go to **Settings → Devices & services → Homie Dashboard**, open the three-dot menu and choose **Delete**. The sidebar item goes away.
 3. In **Settings → Marketplace**, open **Homie Dashboard** and remove it. For a manual install, delete `config/custom_components/homie_dashboard/` instead.
 4. Restart Home Assistant. If you added a Kiosk Satellite automation, delete it too.
@@ -166,8 +165,8 @@ The steps are grouped into six sections along the top. A section with several st
 
 | Section | Tab | What you choose |
 |---|---|---|
-| 1. Welcome | Welcome | Import your v4 `config.js` (optional), backup & restore |
-| 2. General | Alexa timers | Live countdown for Echo timers |
+| 1. Welcome | Welcome | Backup & restore, and a warning if an old v4 `config.js` is still in `www` |
+| 2. General | Alexa Timers | Live countdown for Echo timers |
 | 2. General | Floor Sensors | One panel per floor with temperature, humidity, air quality and PM2.5 readings |
 | 2. General | Greeting | Start hour and text of each greeting |
 | 2. General | Home Stats | The stat tiles on the overview: any entity, shown as a value with a unit or as on/off words |
@@ -178,7 +177,7 @@ The steps are grouped into six sections along the top. A section with several st
 | 3. Pills | Climate | Air con and purifiers |
 | 3. Pills | Lights | Which lights to show, grouped by your Home Assistant **areas** |
 | 3. Pills | Plants | Plant moisture sensors and irrigation switches |
-| 3. Pills | Scenes | Your scenes (icons and colours picked from the name) |
+| 3. Pills | Scenes | Your scenes, and automations that set one (icons and colours picked from the name) |
 | 3. Pills | Switches | Switches, on/off helpers and automations |
 | 4. Dashboards | Air Quality | Outdoor AQI and pollutant sensors, the colours and wording of the outdoor air quality levels, and the rooms and sensors of the Indoor AQI screen |
 | 4. Dashboards | Alarm | Alarm panel and code, the Alarm screen status groups, siren and garage buttons |
@@ -230,22 +229,22 @@ Switch Homie to any screen from a Home Assistant automation or script, without r
 <summary><b>Show the upgrade steps</b></summary>
 
 > [!WARNING]
-> **The v4 importer will be removed in the next feature release.** If you are still on v4, upgrade and import now.
+> **Since 5.6.0 the setup wizard no longer imports a v4 `config.js`.** To bring your v4 settings over, install **5.5.1** (the last version with the importer), import, then update. Or simply set Homie up fresh in the wizard.
 
-Your v4 settings can be imported, but **removing the old entry deletes the old files**, so do these steps in order:
+**To import your v4 settings** (removing the old entry deletes the old files, so do these steps in order):
 
 1. **Keep a copy of `config.js`.** Download or copy `config/www/community/homie-dashboard/config.js` (or wherever yours is).
 2. In the **Marketplace** (or **HACS** on Home Assistant 2026.10 or older), remove the old *Homie Dashboard* entry (it was added with type *Dashboard*).
-3. Install the new version using any option in [Installation](#installation) (it is an **Integration**, not a Dashboard), then restart Home Assistant.
-4. Add the **Homie Dashboard** integration. In the wizard's first step choose **Choose config.js…** and select your saved file. (If the old file is still in `www`, the wizard finds it and offers a one-click **Import it**. That folder can be read without a login, so delete the file after importing.)
-5. Check each step, then **Save & open dashboard**.
+3. Install version **v5.5.1** as an **Integration** (not a Dashboard), then restart Home Assistant. In HACS, download *Homie Dashboard* and choose v5.5.1 as the version (on an entry you already have: ⋮ → **Redownload**). If you are not offered a choice of version, install it by hand: download `homie_dashboard.zip` from the [v5.5.1 release](https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.5.1) and follow the manual option in [Installation](#installation).
+4. Add the **Homie Dashboard** integration. In the wizard's first step choose **Choose config.js…** and select your saved file, check each step, then **Save & open dashboard**.
+5. Update Homie to the latest version. Your setup is kept.
 6. **Clean up:**
    - Delete the old *Webpage* dashboard (Settings → Dashboards) that pointed to `/local/…homie-dashboard.html`.
    - Delete the old resource `/local/community/homie-dashboard/homie-dashboard.js` (Dashboards → ⋮ → Resources).
-   - Delete any leftover `config.js` copies.
-   - **Revoke the old Long-Lived Access Token** (Profile → Security → Long-Lived Access Tokens). It is no longer needed.
+   - Delete every leftover `config.js` copy. The `www` folder can be read without a login. The setup wizard warns you if one is still in a usual place (`www/community/homie-dashboard/`, `www/homie-dashboard/` or `www/`); check any other place you copied it to.
+   - **Revoke the old Long-Lived Access Token** (your profile → Security → Long-lived access tokens). It is no longer needed.
 
-The token inside your old `config.js` is **never** read or stored by the importer. Your dashboard preferences (theme, fonts, gestures…) stay on each device and carry over automatically.
+Homie never uses or stores the token inside your old `config.js`. Your dashboard preferences (theme, fonts, gestures…) stay on each device and carry over automatically.
 
 Prefer to stay on the old version? It remains available as release [v4.3.0](https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v4.3.0) and on the `legacy-4.x` branch.
 
@@ -259,11 +258,11 @@ Prefer to stay on the old version? It remains available as release [v4.3.0](http
 
 - **No access token is stored anywhere.** Homie uses the short-lived session token of the Home Assistant user that is signed in, refreshed automatically.
 - Your selections are stored in Home Assistant's private `.storage` folder, not in a file served over the web.
-- **The alarm code never reaches the browser.** If you save one in the wizard, it is kept privately in Home Assistant and added by the server when someone arms or disarms. Home Assistant does not send it to any page, not even to administrators, and the wizard only shows whether one is saved. By default only administrators can use the saved code and other users are asked for the PIN; a wizard option lets non-administrator users, such as a wall-tablet user, use it too. If you leave the code empty, the dashboard asks for a PIN every time.
+- **The alarm code never reaches the browser.** If you save one in the wizard, it is kept privately in Home Assistant and added by the server when someone arms or disarms. Homie never sends it to any page, not even to administrators, and the wizard only shows whether one is saved. Home Assistant itself does record the service calls it makes, including the code: an administrator can see it by listening to `call_service` under Developer tools → Events, and it is stored in the recorder database. To keep it out of the database, add `call_service` under `recorder:` → `exclude:` → `event_types:`. By default only administrators can use the saved code and other users are asked for the PIN; a wizard option lets non-administrator users, such as a wall-tablet user, use it too. If you leave the code empty, the dashboard asks for a PIN every time.
 - **Photos require authentication.** Pictures in `/config/homie_dashboard/photos/` are served through an authenticated endpoint. The dashboard receives time-limited signed links (valid for 12 hours, tied to the signed-in session, refreshed automatically), so someone who can only reach your instance URL cannot download them.
 - **No third-party requests.** All fonts are bundled with the integration, so nothing is loaded from Google. The only outside request is the dashboard's check for a newer Homie release on GitHub.
-- The dashboard is only reachable by signed-in Home Assistant users. You can restrict it to administrators in the integration's **Configure** options.
-- **Who can read and change what.** Any signed-in user who can open the dashboard can read its configuration (entity names, camera settings and so on). Only administrators can change it.
+- The dashboard is only reachable by signed-in Home Assistant users. You can show it to administrators only in the integration's **Configure** options. This hides the panel; it does not make its configuration secret (see the next point).
+- **Who can read and change what.** Any signed-in user can read the dashboard's configuration (entity names, camera settings and so on). Only administrators can change it.
 - **Removing the integration keeps your settings,** so adding it again restores them. To delete them, use **Reset everything** in the setup wizard before you remove it.
 - **Anything you set in the wizard is escaped** before it is shown (names, labels, icons, colours, entity states), so a value that contains markup is displayed as text and never runs.
 - **Camera streams use no public server.** When Home Assistant provides none, Homie does not fall back to a third-party STUN server, so your tablet's address is not sent to anyone. If you watch cameras from outside your network and need one, add your own under **Own STUN or TURN servers** in the wizard's **Cameras** step.
@@ -282,13 +281,14 @@ Prefer to stay on the old version? It remains available as release [v4.3.0](http
 | "Open Homie Dashboard from Home Assistant" | Open **Homie** from the HA sidebar instead of a direct address. |
 | Wizard says setup needs an administrator | Sign in with an admin account to change the setup. |
 | Entities missing in the wizard | Entities hidden or marked as config/diagnostic in HA are not listed. Unhide them in Home Assistant. |
-| Old settings didn't import | Make sure you chose your v4 `config.js` (not the HTML file). |
+| Setup shows "Old Homie v4 file found" | A v4 `config.js` with your old access token is still in `www`. To keep your v4 settings, import them first (see [Upgrading from v4.x](#upgrading-from-v4x)), then delete the file and revoke the token. |
+| Homie shows "could not start" with "Unknown error" | Before 5.6.0, one photo whose file name contains invalid characters (for example from an old zip) could cause this. Update, or rename the photo. |
 | Blank page after updating | Reload; on the Companion app clear the cache (Settings → Companion app → Troubleshooting). |
 | A tablet gets IP-banned ("Banned IP … for too many login attempts") | Fixed in 5.1.1 (expired session token after sleep) and 5.5.0 (expired photo links after a night off, and photos whose file name contains `#`, `?` or `%`). Update, then unban the device: remove its address from `/config/ip_bans.yaml` and restart Home Assistant. |
 | A camera is choppy or says "no video received" on a tablet, but plays on a PC | The tablet cannot decode that stream (often a 4K channel). For UniFi Protect, enable the **Medium** resolution channel in the camera's settings (Share Livestream → Secure RTSPS Output) and reload the UniFi Protect integration: Homie switches to it on the tablet by itself and remembers it there, while a PC keeps 4K. |
 | A camera does not play when I am away from home | Streams on your own network need nothing extra. From outside your network a stream may need a STUN or TURN server: in the wizard's **Cameras** step add one under **Own STUN or TURN servers**, for example `stun:stun.example.com:3478`. |
 | A `?screen=` link opens the overview | Check the name against [the list](docs/kiosk-satellite.md#1-test-the-deeplinks-first) (an unknown name is ignored) and that you are signed in. `car` only works once a car sensor is chosen. After updating, reload the page or clear the Companion app cache. |
-| No **Car** button in the Dashboards hub | The button appears once at least one sensor is chosen in the wizard's **Car** step, and it can be turned off under Settings. |
+| No **Car** button in the Dashboards hub | The button appears once at least one sensor is chosen in the wizard's **Car** step, and it can be turned off under Settings → Layout → Top-Right Elements. |
 | Photos or the car picture do not show | Check the folder and file type (`jpg`, `jpeg`, `png`, `webp`, `gif`), then reload the dashboard. Pictures are only shown to signed-in users. |
 | A screen does not open from an automation or Alexa | See [Open screens from automations and Alexa](docs/automations-and-alexa.md#troubleshooting). |
 | Tablet automations (Kiosk Satellite) do not work | See the [Kiosk Satellite guide](docs/kiosk-satellite.md#troubleshooting). |

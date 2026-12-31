@@ -72,6 +72,10 @@ def resolve_photo(media_dir: str, kind: str, filename: str) -> str | None:
         return None
     if filename != os.path.basename(filename) or filename.startswith(".") or "\\" in filename or "\x00" in filename:
         return None
+    # Control characters and names that are not valid text (for example from an old zip) cannot be put in a link. One such
+    # file used to make every dashboard fail to start.
+    if any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in filename):
+        return None
     if not filename.lower().endswith(IMAGE_EXTENSIONS):
         return None
     full = os.path.realpath(os.path.join(directory, filename))

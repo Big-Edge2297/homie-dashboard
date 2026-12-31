@@ -15,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- DASHBOARD VERSION — update this when releasing a new version -->
-<script>const DASHBOARD_VERSION = "5.5.1";</script>
+<script>const DASHBOARD_VERSION = "5.6.0";</script>
 <!-- GITHUB REPO — used only to check for the latest tagged release in Settings -->
 <script>const GITHUB_REPO = "Big-Edge2297/homie-dashboard";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -23,8 +23,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-fullscreen">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Homie Dashboard</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=5.5.1">
-<link rel="stylesheet" href="car.css?v=5.5.1">
+<link rel="stylesheet" href="fonts/fonts.css?v=5.6.0">
+<link rel="stylesheet" href="car.css?v=5.6.0">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -973,7 +973,7 @@
   .alm-log-row b { font-weight:500; color:#fff; }
   .alm-log-empty { padding:10px 0; font-size:11px; color:rgba(255,255,255,0.8); }
 
-  .alm-modal { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,0.6); backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity .25s; }
+  .alm-modal { position:fixed; inset:0; z-index:100000; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,0.6); backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity .25s; }
   .alm-modal.show { opacity:1; pointer-events:auto; }
   .alm-modal-sheet { width:min(340px,100%); padding:28px 24px 22px; text-align:center; background:#0f1214; border:1px solid rgba(255,255,255,0.1); border-radius:20px; transform:translateY(12px) scale(.97); transition:transform .25s; }
   .alm-modal.show .alm-modal-sheet { transform:none; }
@@ -2700,6 +2700,19 @@
     justify-content: center;
     align-items: center;
     padding: 3rem 2.5rem 3rem 2.8rem;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .np-ls-info .np-fs-controls { width: 100%; }
+  @media (max-width: 1100px) and (orientation: landscape) {
+    .np-ls-layout .np-ls-art-wrap { flex-basis: 50%; }
+    .np-ls-info { padding: 2rem 1rem; }
+    .np-ls-info .np-fs-controls { gap: 0.6rem; }
+  }
+  @media (orientation: portrait) {
+    .np-ls-layout { flex-direction: column; }
+    .np-ls-layout .np-ls-art-wrap { flex: 0 0 52%; width: 100%; }
+    .np-ls-info { padding: 1.5rem 2rem 3.5rem; width: 100%; }
   }
   .np-ls-title {
     font-size: clamp(2rem, 5vw, 3.2rem);
@@ -2941,7 +2954,7 @@
   .daily-week-day.today { background: var(--ac-12); }
   .daily-week-day.selected { background: var(--ac-2); }
   .daily-week-day-name {
-    font-size: 8px; letter-spacing: 0.2em;
+    font-size: 9px; letter-spacing: 0.2em;
     color: rgba(255,255,255,0.9); text-transform: uppercase;
   }
   .daily-week-day.today .daily-week-day-name { color: var(--accent); }
@@ -2965,7 +2978,7 @@
   .daily-view-tab {
     flex: 1;
     padding: 6px 10px;
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.25em;
     text-transform: uppercase;
     text-align: center;
@@ -2983,7 +2996,7 @@
   }
   /* ── All-events date group header ── */
   .daily-date-group {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.28em;
     color: #ffffff;
     text-transform: uppercase;
@@ -3169,7 +3182,7 @@
     transform: scale(0.88);
   }
   .habit-label {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: rgba(255,255,255,0.75);
@@ -3371,7 +3384,7 @@
     border: 1px solid var(--ac-12);
   }
   .history-day-label {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: #fff;
@@ -3415,7 +3428,7 @@
     text-align: center;
   }
   .history-mood-label {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: #fff;
@@ -3548,12 +3561,12 @@
     overflow: hidden;
   }
   .daily-todo-card-title {
-    font-size: 8px; letter-spacing: 0.32em;
+    font-size: 9px; letter-spacing: 0.32em;
     color: var(--accent); text-transform: uppercase;
     font-weight: 500;
   }
   .daily-todo-card-count {
-    font-size: 8px; letter-spacing: 0.15em;
+    font-size: 9px; letter-spacing: 0.15em;
     color: rgba(255,255,255,0.9);
     padding-left: 8px;
     border-left: 1px solid rgba(255,255,255,0.9);
@@ -3583,6 +3596,7 @@
   .daily-todo-check svg { opacity: 0; transition: opacity 0.15s; }
   .daily-todo.done .daily-todo-check svg { opacity: 1; }
   .daily-todo-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .daily-todo-text { overflow-wrap: anywhere; }
   .daily-todo-text {
     font-size: 12px; color: rgba(255,255,255,0.85); letter-spacing: 0.03em; line-height: 1.4;
   }
@@ -3709,7 +3723,7 @@
     position: absolute;
     bottom: 6px;
     right: 8px;
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.08em;
     color: rgba(255,255,255,1);
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
@@ -3811,7 +3825,7 @@
     gap: 7px;
   }
   .cam-log-range {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.18em;
     color: rgba(255,255,255,0.85);
     text-transform: uppercase;
@@ -3828,7 +3842,7 @@
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 20px;
     padding: 3px 10px;
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.15em;
     text-transform: uppercase;
     color: rgba(255,255,255,0.5);
@@ -3863,7 +3877,7 @@
     margin-bottom: 14px;
   }
   .cam-log-day-label {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.28em;
     color: rgba(255,255,255,0.85);
     text-transform: uppercase;
@@ -4274,6 +4288,7 @@
     z-index: 3;
     pointer-events: none;
     background: transparent;
+    opacity: 0;   /* without animation (reduced motion) the flash stays off instead of covering the screen */
   }
   @keyframes wfs-lightning-flash {
     0%   { opacity: 0; }
@@ -4840,6 +4855,7 @@
     width: 100%;
     height: 100%;
     transform: rotate(135deg);
+    pointer-events: none;   /* the corners of the turned square would cover the room tabs */
   }
   .therm-dial-track {
     fill: none;
@@ -5281,9 +5297,9 @@
     white-space: nowrap;
   }
   .ov2-ctrl-count {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.18em;
-    color: var(--accent);
+    color: var(--accent-hi);
     opacity: 0;
     transition: opacity 0.2s;
     flex-shrink: 0;
@@ -5510,7 +5526,7 @@
   .ov3-grid {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));   /* minmax: a long song title must not widen its column */
     grid-template-rows: 160px 120px 180px 110px 110px;
     gap: 1rem;
     min-height: 0;
@@ -5658,7 +5674,7 @@
   }
   .ov3-energy-unit,
   .ov3-aqi-unit {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.18em;
     color: rgba(255,255,255,0.85);
     text-transform: uppercase;
@@ -6118,7 +6134,7 @@
   .ov3-music-time-row {
     display: flex;
     justify-content: space-between;
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.1em;
     color: rgba(255,255,255,0.4);
   }
@@ -6139,6 +6155,7 @@
     overflow: hidden;
   }
   .ov3-greeting-text {
+    flex-shrink: 0;
     font-size: 1.1rem;
     font-weight: 300;
     letter-spacing: 0.12em;
@@ -6151,6 +6168,7 @@
     width: 100%;
   }
   .ov3-greeting-datetime {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -6167,10 +6185,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    margin-top: 6px;
+    margin-top: 4px;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
   }
+  .ov3-greeting-bubbles > * { flex-shrink: 0; }
+  .ov3-bubble-item { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   .ov3-greeting-bubble-row {
     display: inline-flex;
     align-items: center;
@@ -6183,7 +6206,11 @@
     letter-spacing: 0.25em;
     color: #fff;
     text-transform: uppercase;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    line-height: 1.5;
     backdrop-filter: blur(4px);
   }
 
@@ -6316,7 +6343,7 @@
     flex-shrink: 0;
   }
   .ov3-ac-tgt-label {
-    font-size: 7.5px;
+    font-size: 8.5px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: rgba(255,255,255,0.3);
@@ -6374,8 +6401,8 @@
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.1);
     background: rgba(255,255,255,0.04);
-    color: rgba(255,255,255,0.35);
-    font-size: 8px;
+    color: rgba(255,255,255,0.6);
+    font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     padding: 0 4px;
@@ -6414,8 +6441,8 @@
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.1);
     background: rgba(255,255,255,0.04);
-    color: rgba(255,255,255,0.35);
-    font-size: 7.5px;
+    color: rgba(255,255,255,0.6);
+    font-size: 8.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     padding: 0 2px;
@@ -7059,7 +7086,7 @@
     padding: 1.5rem 0;
   }
   .ov3-events-day-label {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: rgba(255,255,255,0.9);
@@ -7113,6 +7140,10 @@
     width: 100%; height: 100%;
     overflow: visible;
   }
+  .ac-sec-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+  .ac-sec-layer line { stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+  .ac-sec-layer .ac-cap { fill: #111; stroke: var(--accent); stroke-width: 1.5; }
+  .ac-sec-layer .ac-cap-dot { fill: var(--accent); }
 
   /* Side stats — calendar (left) and notifications (right) */
   .ac-side-stat {
@@ -7617,9 +7648,9 @@
     opacity: 1 !important;
   }
   .settings-hint {
-    font-size: 9.5px;
-    letter-spacing: 0.06em;
-    color: rgba(255,255,255,0.35);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.6);
     line-height: 1.5;
     margin-bottom: 4px;
     padding: 0 16px;
@@ -8011,6 +8042,8 @@
   }
   /* No flow on this line: stop the dot (a running animation would override an inline opacity) */
   .sfs-flow-dot.sfs-idle { animation: none; opacity: 0; }
+  .perf-lite .sfs-flow-dot { animation: none !important; opacity: 0; }   /* Lighter effects: still lines */
+  .perf-lite .sfs-flow-line { opacity: 0.35; }
   .sfs-dot-solar    { animation: sfs-flow-dot 1.8s linear infinite; }
   .sfs-dot-solar-2  { animation: sfs-flow-dot 1.8s linear infinite 0.9s; }
   .sfs-dot-battery  { animation: sfs-flow-dot 2.2s linear infinite; }
@@ -8126,7 +8159,7 @@
     align-items: center;
   }
   .sfs-chart-title {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.28em;
     color: rgba(255,255,255,0.85);
     text-transform: uppercase;
@@ -8170,7 +8203,7 @@
     display: flex;
     justify-content: space-between;
     padding: 0 2px;
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.08em;
     color: #ffffff;
   }
@@ -8832,7 +8865,7 @@
               </div>
               <!-- Siren controls -->
               <div class="ov3-sec-btns" style="grid-template-columns:1fr 1fr;margin-top:5px">
-                <button class="ov3-sec-btn alarm-mode-btn--siren-on" onclick="securityAction('siren','turn_on')">
+                <button class="ov3-sec-btn alarm-mode-btn--siren-on" onclick="almSirenAsk()">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                   <span>Siren On</span>
                 </button>
@@ -9044,20 +9077,20 @@
       <div class="alm-log-body" id="alm-log-rows"></div>
     </div>
   </div></div>
+</div>
 
-  <!-- Siren confirmation -->
+  <!-- Siren confirmation (Alarm screen and Overview 3) -->
   <div class="alm-modal" id="alm-modal" role="dialog" aria-modal="true" aria-labelledby="alm-modal-title">
     <div class="alm-modal-sheet">
       <div class="alm-modal-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
       <div class="alm-modal-title" id="alm-modal-title">Sound the siren?</div>
-      <div class="alm-modal-text">The siren will start immediately and be very loud. You can switch it off again from this screen.</div>
+      <div class="alm-modal-text">The siren will start immediately and be very loud. You can switch it off again on the same card or screen.</div>
       <div class="alm-modal-actions">
         <button class="alm-modal-btn" onclick="almCloseModal()">Cancel</button>
         <button class="alm-modal-btn danger" onclick="almSirenConfirm()">Sound siren</button>
       </div>
     </div>
   </div>
-</div>
 
 <div id="pet-overlay">
   <div class="pet-fs-body">
@@ -9162,13 +9195,12 @@ const ICONS = {
 </script>
 
 <!-- ─── CONFIGURATION ────────────────────────────────────────────────────────
-     All user-facing settings (entities, tokens, sensors, controls, etc.)
-     live in config.js. Edit that file — never this one — to customise the
-     dashboard for your home.
+     Entities and options come from the setup wizard. Home Assistant stores
+     them, and config-runtime.js reads them. Nothing is edited by hand.
   ──────────────────────────────────────────────────────────────────────── -->
-<script src="homie-common.js?v=5.5.1"></script>
-<script src="homie-defaults.js?v=5.5.1"></script>
-<script src="config-runtime.js?v=5.5.1"></script>
+<script src="homie-common.js?v=5.6.0"></script>
+<script src="homie-defaults.js?v=5.6.0"></script>
+<script src="config-runtime.js?v=5.6.0"></script>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -9189,6 +9221,12 @@ function getLocale() {
 function fmtDate(date) {
   return date.toLocaleDateString(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 }
+// Clock times follow the 12 / 24 hour setting everywhere
+function _timeOpts() {
+  return _settings && _settings.clockFormat === "12h"
+    ? { hour: "numeric", minute: "2-digit", hour12: true }
+    : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+}
 // "Mon" — short weekday for forecast cards
 function fmtWeekdayShort(date) {
   return date.toLocaleDateString(getLocale(), { weekday: 'short' });
@@ -9206,7 +9244,7 @@ const _LOCALE_WORDS = {
   'es': { today: 'Hoy',         tomorrow: 'Mañana',    day: 'Día',    allEvents: 'Todos los eventos',        on: 'On',     off: 'Off',    loading: 'Cargando…',    noEvents: 'Sin eventos',        noTasks: 'Sin tareas',           couldNotLoadMeals: 'No se pudieron cargar las comidas',      allDay: 'Todo el día', habitHistory: 'Historial de hábitos', moodHistory: 'Historial de ánimo', habitTracker: 'Seguimiento de hábitos', moodTracker: 'Seguimiento de ánimo', todaysMeals: 'Comidas de hoy',    toDo: 'Tareas',   upcoming: 'Próximos',   tempHigh: 'M:', tempLow: 'm:' },
   'it': { today: 'Oggi',        tomorrow: 'Domani',    day: 'Giorno', allEvents: 'Tutti gli eventi',         on: 'On',     off: 'Off',    loading: 'Caricamento…', noEvents: 'Nessun evento',      noTasks: 'Nessun compito',       couldNotLoadMeals: 'Impossibile caricare i pasti',           allDay: 'Tutto il giorno', habitHistory: 'Storico abitudini', moodHistory: 'Storico umore', habitTracker: 'Tracker abitudini', moodTracker: 'Tracker umore', todaysMeals: 'Pasti di oggi',      toDo: 'Da fare',  upcoming: 'Prossimi',   tempHigh: 'M:', tempLow: 'm:' },
   'nl': { today: 'Vandaag',     tomorrow: 'Morgen',    day: 'Dag',    allEvents: 'Alle evenementen',         on: 'Aan',    off: 'Uit',    loading: 'Laden…',       noEvents: 'Geen evenementen',   noTasks: 'Geen taken',           couldNotLoadMeals: 'Maaltijden konden niet worden geladen',  allDay: 'Hele dag',    habitHistory: 'Gewoonte-geschiedenis', moodHistory: 'Stemmingsgeschiedenis', habitTracker: 'Gewoontetracker', moodTracker: 'Stemmingstracker', todaysMeals: 'Maaltijden vandaag', toDo: 'Taken',    upcoming: 'Aankomend',  tempHigh: 'H:', tempLow: 'L:' },
-  'pt': { today: 'Hoje',        tomorrow: 'Amanhã',    day: 'Dia',    allEvents: 'Todos os eventos',         on: 'On',     off: 'Off',    loading: 'A carregar…',  noEvents: 'Sem eventos',        noTasks: 'Sem tarefas',          couldNotLoadMeals: 'Não foi possível carregar as refeições', allDay: 'Dia inteiro', habitHistory: 'Histórico de hábitos', moodHistory: 'Histórico de humor', habitTracker: 'Rastreador de hábitos', moodTracker: 'Rastreador de humor', todaysMeals: 'Refeições de hoje', toDo: 'Tarefas',  upcoming: 'Próximos',   tempHigh: 'M:', tempLow: 'M:' },
+  'pt': { today: 'Hoje',        tomorrow: 'Amanhã',    day: 'Dia',    allEvents: 'Todos os eventos',         on: 'On',     off: 'Off',    loading: 'A carregar…',  noEvents: 'Sem eventos',        noTasks: 'Sem tarefas',          couldNotLoadMeals: 'Não foi possível carregar as refeições', allDay: 'Dia inteiro', habitHistory: 'Histórico de hábitos', moodHistory: 'Histórico de humor', habitTracker: 'Rastreador de hábitos', moodTracker: 'Rastreador de humor', todaysMeals: 'Refeições de hoje', toDo: 'Tarefas',  upcoming: 'Próximos',   tempHigh: 'Máx:', tempLow: 'Mín:' },
   'el': { today: 'Σήμερα',      tomorrow: 'Αύριο',     day: 'Ημέρα',  allEvents: 'Όλα τα γεγονότα',         on: 'Ενεργό', off: 'Ανενεργό', loading: 'Φόρτωση…',   noEvents: 'Χωρίς γεγονότα',    noTasks: 'Χωρίς εργασίες',       couldNotLoadMeals: 'Αδύνατη η φόρτωση γευμάτων',            allDay: 'Όλη μέρα',    habitHistory: 'Ιστορικό συνηθειών', moodHistory: 'Ιστορικό διάθεσης', habitTracker: 'Παρακολούθηση συνηθειών', moodTracker: 'Παρακολούθηση διάθεσης', todaysMeals: 'Γεύματα σήμερα', toDo: 'Εργασίες', upcoming: 'Επερχόμενα', tempHigh: 'Μ:', tempLow: 'μ:' },
   'sv': { today: 'Idag',        tomorrow: 'Imorgon',   day: 'Dag',    allEvents: 'Alla händelser',           on: 'På',     off: 'Av',     loading: 'Laddar…',      noEvents: 'Inga händelser',     noTasks: 'Inga uppgifter',       couldNotLoadMeals: 'Kunde inte ladda måltider',              allDay: 'Heldag',      habitHistory: 'Vanhistorik',        moodHistory: 'Stämningshistorik', habitTracker: 'Vanspårare',         moodTracker: 'Stämningsspårare', todaysMeals: 'Dagens måltider',   toDo: 'Att göra', upcoming: 'Kommande',   tempHigh: 'H:', tempLow: 'L:' },
   'pl': { today: 'Dzisiaj',     tomorrow: 'Jutro',     day: 'Dzień',  allEvents: 'Wszystkie wydarzenia',     on: 'Wł',     off: 'Wył',    loading: 'Ładowanie…',   noEvents: 'Brak wydarzeń',      noTasks: 'Brak zadań',           couldNotLoadMeals: 'Nie można załadować posiłków',           allDay: 'Cały dzień',  habitHistory: 'Historia nawyków',   moodHistory: 'Historia nastroju', habitTracker: 'Śledzenie nawyków',  moodTracker: 'Śledzenie nastroju', todaysMeals: 'Dzisiejsze posiłki', toDo: 'Zadania',  upcoming: 'Nadchodzące', tempHigh: 'M:', tempLow: 'm:' },
@@ -9219,7 +9257,7 @@ function _localeWord(key) {
   const lang = getLocale().split('-')[0].toLowerCase();
   const defaults = {
     today: 'Today', tomorrow: 'Tomorrow', day: 'Day', allEvents: 'All Events',
-    on: 'On', off: 'Off', loading: 'Loading…', noEvents: 'No events today',
+    on: 'On', off: 'Off', loading: 'Loading…', noEvents: 'No events',
     noTasks: 'No tasks', couldNotLoadMeals: 'Could not load meals',
     allDay: 'All Day',
     habitHistory: 'Habit History', moodHistory: 'Mood History',
@@ -9306,7 +9344,9 @@ function _applyDailyI18n() {
  * ─────────────────────────────────────────────────────────────────────────── */
 function safeText(elementId, value) {
   const el = document.getElementById(elementId);
-  if (el) el.textContent = (value !== undefined && value !== null) ? String(value) : "—";
+  if (!el) return;
+  const text = (value !== undefined && value !== null) ? String(value) : "—";
+  if (el.textContent !== text) el.textContent = text;
 }
 
 const _escapeMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -9373,7 +9413,12 @@ function _hex6(value, fallback) {
 
 
 // Single map of entity_id → state object, kept live by the WebSocket subscription.
-let stateCache = new Map(); // Keyed by entity_id → full HA state object
+/* Every entity the page has ever looked up. A change of any other entity needs no screen refresh. */
+const _usedEntities = new Set();
+class StateCache extends Map {
+  get(id) { _usedEntities.add(id); return super.get(id); }
+}
+let stateCache = new StateCache(); // Keyed by entity_id → full HA state object
 
 // Timestamp of the last full cache load — used only for the fallback poll guard.
 let _lastCacheRefreshMs = 0;
@@ -9594,8 +9639,11 @@ function _wsConnect() {
           event_type: "state_changed"
         }));
         // An automation or script can ask this dashboard to open a screen without loading a new page
-        showScreenId = _wsNextId();
-        _ws.send(JSON.stringify({ id: showScreenId, type: "subscribe_events", event_type: "homie_dashboard_show_screen" }));
+        // (Home Assistant only allows this for administrators, and logs an error for anyone else who tries.)
+        if (_homieBridge && _homieBridge.isAdmin) {
+          showScreenId = _wsNextId();
+          _ws.send(JSON.stringify({ id: showScreenId, type: "subscribe_events", event_type: "homie_dashboard_show_screen" }));
+        }
         break;
 
       /* ── Auth rejected ── */
@@ -9625,11 +9673,11 @@ function _wsConnect() {
         if (showScreenId !== null && msg.id === showScreenId && msg.success) { _showSubOk = true; _announceReady(); }
         if (msg.id === getStatesId && msg.success && Array.isArray(msg.result)) {
           // Seed the cache with the full state snapshot
-          stateCache = new Map(msg.result.map(s => [s.entity_id, s]));
+          stateCache = new StateCache(msg.result.map(s => [s.entity_id, s]));
           _lastCacheRefreshMs = Date.now();
           // Stamp every entity as seen now, then evict anything not in this snapshot
           const now = Date.now();
-          stateCache.forEach((_, id) => _stateCacheSeenAt.set(id, now));
+          stateCache.forEach((d, id) => { _stateCacheSeenAt.set(id, now); _acRememberMode(d); });
           _evictStaleStateCacheEntries();
           _wsReady = true;
           _runWsReadyJobs();
@@ -9660,13 +9708,10 @@ function _wsConnect() {
             // Keep alarm badge in sync with live WS events
             if (newState.entity_id === CONFIG.alarmEntity) refreshAlarmUI(newState.state);
             else if (document.getElementById("security-overlay")?.classList.contains("open")) almScheduleRender();
-            // Only sync AC/purifier derived state when popup is closed
-            const popupOpen = document.getElementById("popup-overlay")
-              ?.classList.contains("open");
-            if (!popupOpen) {
-              syncAcCardStateFromCache();
-              syncPurifierCardStateFromCache();
-            }
+            _acRememberMode(newState);
+            const _dom = newState.entity_id.split(".")[0];
+            if (_dom === "climate") syncAcCardStateFromCache();
+            else if (_dom === "fan") syncPurifierCardStateFromCache();
             // Reactively refresh todos when the daily view is open and a
             // todo.* entity changes — avoids REST polling every 10 s.
             if (_dailyOpen && newState.entity_id.startsWith("todo.")) {
@@ -9684,7 +9729,7 @@ function _wsConnect() {
               _doorbellMarkHandled(_doorbellRingTime(newState));
               openDoorbellCamera();
             }
-            _scheduleUiRefresh();
+            if (_usedEntities.has(newState.entity_id)) _scheduleUiRefresh();
           }
         }
         break;
@@ -9813,7 +9858,7 @@ async function refreshStateCache() {
     });
     if (!r.ok) { _wsSetConnected(false); return; }
     const all = await r.json();
-    stateCache = new Map(all.map(s => [s.entity_id, s]));
+    stateCache = new StateCache(all.map(s => [s.entity_id, s]));
     _lastCacheRefreshMs = Date.now();
     const now = Date.now();
     stateCache.forEach((_, id) => _stateCacheSeenAt.set(id, now));
@@ -9901,7 +9946,14 @@ const HAPTIC_PATTERNS = {
   heavy:  [30, 60, 50],
 };
 
+let _hapticOff = false;
+/* Run something without vibration: for screens the dashboard opens or closes by itself */
+function _quietly(fn) {
+  const prev = _hapticOff; _hapticOff = true;
+  try { return fn(); } finally { _hapticOff = prev; }
+}
 function haptic(type = "medium") {
+  if (_hapticOff) return;
   try {
     if (navigator.vibrate) navigator.vibrate(HAPTIC_PATTERNS[type] ?? HAPTIC_PATTERNS.medium);
   } catch {}
@@ -9955,7 +10007,7 @@ function refreshWeather() {
   const attrs = d.attributes || {};
   const iconHtml = _getWxIcons()[state] || WX_ICON_DEFAULT;
   const temp = attrs.temperature != null ? Math.round(attrs.temperature) + CONFIG.weather.tempUnit : "—";
-  const desc = (state || "").replace(/-/g, " ");
+  const desc = _wxName(state);
 
   // Update main top bar + mirrors in daily and now-playing overlays
   ["", "daily-", "np-", "ac-"].forEach(prefix => {
@@ -9969,6 +10021,43 @@ function refreshWeather() {
 
   if (_wfsOpen) _refreshWeatherFS();
 }
+
+/* Shared by the hourly charts of Weather and Overview 3 */
+function smoothPath(xArr, yArr) {
+  if (xArr.length < 2) return "";
+  let d = `M ${xArr[0].toFixed(1)},${yArr[0].toFixed(1)}`;
+  for (let i = 0; i < xArr.length - 1; i++) {
+    const cpx = (xArr[i] + xArr[i + 1]) / 2;
+    d += ` C ${cpx.toFixed(1)},${yArr[i].toFixed(1)} ${cpx.toFixed(1)},${yArr[i + 1].toFixed(1)} ${xArr[i + 1].toFixed(1)},${yArr[i + 1].toFixed(1)}`;
+  }
+  return d;
+}
+function tempColor(t) {
+  const stops = [
+    { t: -10, r: 59,  g: 130, b: 246 }, // blue-400
+    { t:   5, r: 74,  g: 222, b: 128 }, // green-400
+    { t:  15, r: 250, g: 204, b:  21 }, // yellow-400
+    { t:  25, r: 251, g: 146, b:  60 }, // orange-400
+    { t:  35, r: 239, g:  68, b:  68 }, // red-400
+  ];
+  if (t <= stops[0].t) return `rgb(${stops[0].r},${stops[0].g},${stops[0].b})`;
+  if (t >= stops[stops.length-1].t) { const s = stops[stops.length-1]; return `rgb(${s.r},${s.g},${s.b})`; }
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (t >= stops[i].t && t <= stops[i+1].t) {
+      const pct = (t - stops[i].t) / (stops[i+1].t - stops[i].t);
+      const r = Math.round(stops[i].r + pct * (stops[i+1].r - stops[i].r));
+      const g = Math.round(stops[i].g + pct * (stops[i+1].g - stops[i].g));
+      const b = Math.round(stops[i].b + pct * (stops[i+1].b - stops[i].b));
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+  return `rgb(255,255,255)`;
+}
+
+/* Home Assistant's condition keys as readable words */
+const _WX_NAMES = { partlycloudy: "partly cloudy", "clear-night": "clear night", "lightning-rainy": "thunderstorms", lightning: "lightning",
+  "snowy-rainy": "snow and rain", "windy-variant": "windy and cloudy", exceptional: "exceptional" };
+function _wxName(state) { return _WX_NAMES[state] || String(state || "").replace(/[-_]/g, " "); }
 
 /**
  * openWeatherPopup — populates and opens the weather detail popup.
@@ -9990,7 +10079,7 @@ function openWeatherPopup(_rerun) {
   }
   const temp = attrs.temperature != null ? Math.round(attrs.temperature) + unit : "—";
   document.getElementById("wx-popup-temp").textContent = temp;
-  document.getElementById("wx-popup-desc").textContent = state.replace(/-/g, " ");
+  document.getElementById("wx-popup-desc").textContent = _wxName(state);
   document.getElementById("wx-popup-hilo").innerHTML = "";
 
   // Stats
@@ -10087,21 +10176,6 @@ function _renderWxForecast(forecast, unit, icons) {
         ${fLo ? `<div class="wx-forecast-lo">${fLo}</div>` : ""}
       </div>`;
   }).join("");
-
-  // Populate the ov3 card forecast (same size as popup)
-  const ov3Row = document.getElementById("ov3-wx-forecast");
-  if (ov3Row) {
-    ov3Row.innerHTML = dayHtml.map(({ dayName, fHi, fLo, condition }) => {
-      const fIcon = (icons[condition] || WX_ICON_DEFAULT).replace(/width="32" height="32"/g, 'width="34" height="34"');
-      return `
-        <div class="wx-forecast-day">
-          <div class="wx-forecast-day-name">${dayName}</div>
-          ${fIcon}
-          <div class="wx-forecast-hi">${fHi}</div>
-          ${fLo ? `<div class="wx-forecast-lo">${fLo}</div>` : ""}
-        </div>`;
-    }).join("");
-  }
 }
 
 function closeWeatherPopup(e) {
@@ -10187,7 +10261,7 @@ function _refreshWeatherFS() {
   if (iconCardWrap) iconCardWrap.innerHTML = rawIcon.replace(/width="32" height="32"/g, 'width="60" height="60"');
 
   // Condition text
-  const condText = (d ? d.state : "—").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  const condText = (d ? _wxName(d.state) : "—").replace(/\b\w/g, c => c.toUpperCase());
   _setWfsPair("wfs-condition", "wfs-condition-card", condText);
 
   // Stats
@@ -10240,7 +10314,7 @@ function _refreshWeatherFS() {
       if (!iso) return "—";
       const d = new Date(iso);
       if (isNaN(d)) return "—";
-      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true, timeZone: (CONFIG.sun || {}).timezone || "UTC" });
+      return d.toLocaleTimeString(getLocale(), { ..._timeOpts(), timeZone: (CONFIG.sun || {}).timezone || "UTC" });
     };
 
     const riseISO = riseD ? riseD.state : null;
@@ -10366,7 +10440,7 @@ function _refreshWeatherFS() {
       // Helper: for crescent/gibbous, we draw full circle then overlay an ellipse
       // illuminated side is always right for waxing, left for waning
       function moonSVG(ph) {
-        const uid = "mp" + Math.random().toString(36).slice(2,7);
+        const uid = "mp" + (window._moonSvgSeq = (window._moonSvgSeq || 0) + 1);
         switch(ph) {
           case "new_moon":
             // Dark circle, faint rim
@@ -10466,6 +10540,7 @@ function openSolarFS() {
   _sfsOpen = true;
   document.getElementById("solar-fs-overlay").classList.add("open");
   _sfsRefresh();
+  clearInterval(_sfsInterval);   // also when it is opened while already open
   _sfsInterval = setInterval(_sfsRefresh, 5000);
   window._showSwipeDownHint?.();
   _sfsWireChartScrollDots();
@@ -10525,11 +10600,12 @@ function _sfsRefresh() {
   const _liveConData   = _findEnt("live-consumption");
   const liveCon        = _liveConData ? parseFloat(_liveConData.state) : null;
   const _monthlyKwhData = _findEnt("monthly-kwh");
-  const monthlyKwh     = _monthlyKwhData ? parseFloat(_monthlyKwhData.state) : null;
+  const _numOrNull     = d => { const v = d ? parseFloat(d.state) : NaN; return isNaN(v) ? null : v; };   // unavailable → "—", not "NaN"
+  const monthlyKwh     = _numOrNull(_monthlyKwhData);
   const _todayCostData = _findEnt("today-cost");
-  const todayCost      = _todayCostData ? parseFloat(_todayCostData.state) : null;
+  const todayCost      = _numOrNull(_todayCostData);
   const _monthlyCostData = _findEnt("monthly-cost");
-  const monthlyCost    = _monthlyCostData ? parseFloat(_monthlyCostData.state) : null;
+  const monthlyCost    = _numOrNull(_monthlyCostData);
   document.getElementById("sfs-stat-live-con").textContent    = (liveCon === null || isNaN(liveCon)) ? "—" : Math.round(liveCon);
   document.getElementById("sfs-stat-monthly-kwh").textContent = monthlyKwh === null ? "—" : monthlyKwh.toFixed(1);
   document.getElementById("sfs-stat-today-cost").textContent  = todayCost  === null ? "—" : todayCost.toFixed(2);
@@ -10845,7 +10921,7 @@ function _sfsDraw(data) {
   if (xax) {
     const labels = [];
     for (let h = 0; h <= 24; h += 4) {
-      const disp = h === 0 || h === 24 ? '12 AM' : h === 12 ? '12 PM' : h < 12 ? `${h} AM` : `${h - 12} PM`;
+      const disp = _settings.clockFormat !== "12h" ? String(h).padStart(2, "0") + ":00" : h === 0 || h === 24 ? '12 AM' : h === 12 ? '12 PM' : h < 12 ? `${h} AM` : `${h - 12} PM`;
       labels.push(disp);
     }
     xax.innerHTML = labels.map(l => `<span>${l}</span>`).join('');
@@ -11013,7 +11089,7 @@ function _sfsDrawDaily(data) {
     const labels = [];
     for (let d = 0; d < days; d += step) {
       const dt = data.dates[d];
-      labels.push(dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+      labels.push(dt.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' }));
     }
     xax.innerHTML = labels.map(l => `<span>${l}</span>`).join('');
   }
@@ -11432,16 +11508,6 @@ function _wfsFetchHourly(unit, icons) {
     const ys = temps.map(t  => padTop + chartH - ((t - minT) / rangeT) * chartH);
 
     // Smooth cubic bezier path through points
-    function smoothPath(xArr, yArr) {
-      if (xArr.length < 2) return "";
-      let d = `M ${xArr[0].toFixed(1)},${yArr[0].toFixed(1)}`;
-      for (let i = 0; i < xArr.length - 1; i++) {
-        const cpx = (xArr[i] + xArr[i + 1]) / 2;
-        d += ` C ${cpx.toFixed(1)},${yArr[i].toFixed(1)} ${cpx.toFixed(1)},${yArr[i + 1].toFixed(1)} ${xArr[i + 1].toFixed(1)},${yArr[i + 1].toFixed(1)}`;
-      }
-      return d;
-    }
-
     const linePath  = smoothPath(xs, ys);
     // Area path: close below the chart
     const areaPath  = linePath + ` L ${xs[n-1].toFixed(1)},${(H - padBot + 4).toFixed(1)} L ${xs[0].toFixed(1)},${(H - padBot + 4).toFixed(1)} Z`;
@@ -11477,27 +11543,6 @@ function _wfsFetchHourly(unit, icons) {
 
     // Temperature → colour scale
     // ≤−10°C blue · 5°C green · 15°C yellow · 25°C orange · ≥35°C red
-    function tempColor(t) {
-      const stops = [
-        { t: -10, r: 59,  g: 130, b: 246 }, // blue-400
-        { t:   5, r: 74,  g: 222, b: 128 }, // green-400
-        { t:  15, r: 250, g: 204, b:  21 }, // yellow-400
-        { t:  25, r: 251, g: 146, b:  60 }, // orange-400
-        { t:  35, r: 239, g:  68, b:  68 }, // red-400
-      ];
-      if (t <= stops[0].t) return `rgb(${stops[0].r},${stops[0].g},${stops[0].b})`;
-      if (t >= stops[stops.length-1].t) { const s = stops[stops.length-1]; return `rgb(${s.r},${s.g},${s.b})`; }
-      for (let i = 0; i < stops.length - 1; i++) {
-        if (t >= stops[i].t && t <= stops[i+1].t) {
-          const pct = (t - stops[i].t) / (stops[i+1].t - stops[i].t);
-          const r = Math.round(stops[i].r + pct * (stops[i+1].r - stops[i].r));
-          const g = Math.round(stops[i].g + pct * (stops[i+1].g - stops[i].g));
-          const b = Math.round(stops[i].b + pct * (stops[i+1].b - stops[i].b));
-          return `rgb(${r},${g},${b})`;
-        }
-      }
-      return `rgb(255,255,255)`;
-    }
 
     // Build per-segment coloured line using polyline segments
     const lineSegments = xs.slice(0, -1).map((x1, i) => {
@@ -11637,7 +11682,7 @@ function renderHomeStats(prefix) {
   return CONFIG.homeStats.map((s, i) => `
     <div class="stat${i % 5 === 0 ? " stat-rs" : ""}"${_last && i === _n - _last ? ` style="grid-column:${(10 - 2 * _last) / 2 + 1} / span 2"` : ""}>
       <div class="stat-label">${escapeHtml(s.label)}</div>
-      <div class="stat-value" id="${prefix}-${escapeHtml(s.label.replace(/\s/g,'_'))}">—</div>
+      <div class="stat-value" id="${prefix}-${i}">—</div>
     </div>
   `).join('');
 }
@@ -11730,11 +11775,28 @@ function _controlStat(label) {
   return total ? { n, total } : null;
 }
 
+/* Which states show a status tile's "on" text. Anything but disarmed counts as armed (night, vacation, arming, triggered). */
+function _statIsOn(state, entity) {
+  switch (entity.split(".")[0]) {
+    case "alarm_control_panel": return state !== "disarmed" && state !== "disarming";
+    case "climate":
+    case "water_heater":        return state !== "off";
+    case "cover":
+    case "valve":               return state === "open" || state === "opening";
+    case "media_player":        return state === "playing" || state === "buffering" || state === "on";
+    case "person":
+    case "device_tracker":      return state === "home";
+    case "vacuum":
+    case "lawn_mower":          return state === "cleaning" || state === "mowing";
+    default:                    return ["on", "locked", "armed_away", "armed_home", "running"].includes(state);
+  }
+}
+
 function _refreshStatGrid(prefix) {
-  for (const s of CONFIG.homeStats) {
+  for (const [i, s] of CONFIG.homeStats.entries()) {
     if (!s.entity && !s.control) continue;
     if (s.control) {
-      const el = document.getElementById(`${prefix}-${s.label.replace(/\s/g,'_')}`);
+      const el = document.getElementById(`${prefix}-${i}`);
       const cs = _controlStat(s.control);
       if (!el) continue;
       if (!cs) { el.textContent = "\u2014"; el.className = "stat-value"; continue; }   // nothing on that button is reporting
@@ -11745,20 +11807,16 @@ function _refreshStatGrid(prefix) {
       continue;
     }
     const d = haGetCached(s.entity);
-    const el = document.getElementById(`${prefix}-${s.label.replace(/\s/g,'_')}`);
+    const el = document.getElementById(`${prefix}-${i}`);
     if (!el || !d) continue;
     const val = d.state;
     let display, cls = "";
-    if (s.onValue) {
-      const domain = s.entity.split(".")[0];
-      let isOn;
-      if (Array.isArray(s.onStates) && s.onStates.length) {
-        isOn = s.onStates.includes(val);   // a select: the options ticked in setup count as on
-      } else if (domain === "cover") {
-        isOn = ["open","opening"].includes(val);
-      } else {
-        isOn = ["on","locked","armed_away","armed_home","running"].includes(val);
-      }
+    if (val === "unavailable" || val === "unknown") {
+      display = "—";   // not known: never claim "Closed" or "Disarmed"
+    } else if (s.onValue) {
+      const isOn = Array.isArray(s.onStates) && s.onStates.length
+        ? s.onStates.includes(val)   // a select: the options ticked in setup count as on
+        : _statIsOn(val, s.entity);
       display = isOn ? s.onValue : s.offValue;
       // invertColor: some stats show their "themed" state on the raw-off
       // value instead of raw-on (e.g. Cameras — "Privacy" should read as
@@ -11767,7 +11825,8 @@ function _refreshStatGrid(prefix) {
       cls = themed ? "on" : "off";
     } else {
       // a select's option is a key such as "always" or "motion_only": shown as "Always", "Motion only"
-      const shown = /^(select|input_select)\./.test(s.entity) && /^[a-z0-9_]+$/.test(val) ? val.charAt(0).toUpperCase() + val.slice(1).replace(/_/g, " ") : val;
+      const shown = /^(select|input_select)\./.test(s.entity) && /^[a-z0-9_]+$/.test(val) ? val.charAt(0).toUpperCase() + val.slice(1).replace(/_/g, " ")
+        : /^-?\d+\.\d{3,}$/.test(val) ? String(Math.round(parseFloat(val) * 100) / 100) : val;
       display = shown + (s.unit || "");
     }
     el.textContent = display;
@@ -12101,13 +12160,22 @@ function _tickTimerBubble() {
     _refreshOv3GreetingBubbles();
     return;
   }
-  _renderTimerBubble(bar);
-  _refreshOv3GreetingBubbles();
+  // Same timers as last second: only the countdown text changes
+  const spans = bar.querySelectorAll(".timer-bubble-countdown");
+  if (spans.length === active.length && bar._timers === active.map(t => t.label).join("|")) {
+    active.forEach((t, i) => {
+      const ms = t.end - Date.now();
+      spans[i].textContent = _fmtCountdown(ms);
+      spans[i].classList.toggle("urgent", ms < 60_000);
+    });
+  } else _renderTimerBubble(bar);
+  if (_activeOverview === 2) _refreshOv3GreetingBubbles();
 }
 
 function _renderTimerBubble(bar) {
   const active = _getActiveTimers();
   if (!active.length) return;
+  bar._timers = active.map(t => t.label).join("|");
   const now = Date.now();
   // Position the timer bubble: if notification bar is visible, stack below it; otherwise same tier
   const notifBar = document.getElementById("notification-bar");
@@ -12249,9 +12317,16 @@ function _isPlaying(entity) {
   return ["playing", "on"].includes(d.state);
 }
 
+/* A player chosen or paused by hand keeps the controls for a while, also when another one is playing */
+let _musicPinnedUntil = 0, _lastPlaying = null;
+const _playedAt = new Map();   // player → when it was last seen playing
+function _pinMusic() { _musicPinnedUntil = Date.now() + 5 * 60000; }
+function _musicPinned() { return !!_activeMusicEntity && Date.now() < _musicPinnedUntil && !!haGetCached(_activeMusicEntity); }
+
 function selectMusicSource(entity) {
   haptic("light");
   _activeMusicEntity = entity;
+  _pinMusic();
   _optimisticVolume = null;
   clearTimeout(_optimisticVolTimer);
   // Close all dropdowns
@@ -12351,6 +12426,7 @@ function _musicTitleChanged(newState, oldState) {
 async function mediaCommand(service) {
   haptic("light");
   const entity = _activeMusicEntity || _musicEntities()[0];
+  _pinMusic();
   try {
     // haService() accepts a plain entity ID string as its third argument —
     // it wraps it as { entity_id } internally. See haService() JSDoc.
@@ -12460,6 +12536,14 @@ function _hideMusicBar() {
   if (_npFsOpen) refreshNowPlayingFS();
 }
 
+function _setPlayIcons(prefixes, isPlaying) {
+  prefixes.forEach(p => {
+    const play = document.getElementById(p + "-icon-play"), pause = document.getElementById(p + "-icon-pause");
+    if (play)  play.style.display  = isPlaying ? "none" : "";
+    if (pause) pause.style.display = isPlaying ? "" : "none";
+  });
+}
+
 function refreshMusic() {
   const bar = document.getElementById("music-player-bar");
   const entities = _musicEntities();
@@ -12471,17 +12555,26 @@ function refreshMusic() {
   // If the bar is already hidden and no entity is active, there is nothing
   // further to do — skip all DOM updates to avoid unnecessary work every 2 s.
   if (playing.length === 0) {
+    _lastPlaying = playing;
     if (!_musicHideTimer) _musicHideTimer = setTimeout(_hideMusicBar, MUSIC_HIDE_DELAY_MS);
     _updateSourcePill(playing);
     // If the fullscreen overlay is open, update it immediately to show the
     // nothing-playing state rather than waiting for the hide timer to fire.
+    _setPlayIcons(["np"], false);   // the details stay for a moment, but the button shows Play at once
     if (_npFsOpen) refreshNowPlayingFS();
     return;
   }
 
+  // A player that starts now takes over from a paused one, also from one chosen by hand
+  // (a short pause between two songs is not a new start)
+  const t = Date.now();
+  if (_lastPlaying && !playing.includes(_activeMusicEntity) && playing.some(e => e !== _activeMusicEntity && t - (_playedAt.get(e) || 0) > 15_000)) _musicPinnedUntil = 0;
+  playing.forEach(e => _playedAt.set(e, t));
+  _lastPlaying = playing;
+
   const prevActive = _activeMusicEntity;
   // Auto-switch: if manually chosen source stopped but another is playing, follow it
-  if (_activeMusicEntity && !playing.includes(_activeMusicEntity)) {
+  if (_activeMusicEntity && !playing.includes(_activeMusicEntity) && !_musicPinned()) {
     _activeMusicEntity = playing[0];
   }
   // No selection yet, or selection no longer valid — pick first playing source
@@ -12574,6 +12667,7 @@ function _openPopupOverlay(sizeClass) {
  */
 async function openPopup(i) {
   haptic("light");
+  _openPopupIdx = i;
   const c = activeControls[i];
   document.getElementById("popup-title").textContent = c.label;
   const list = document.getElementById("popup-list");
@@ -13149,7 +13243,8 @@ function updateMushroomAcCard(i, j, isOn, d) {
 
   const attrs      = (d && d.attributes) || {};
   const targetTemp = attrs.temperature ?? "—";
-  const mode       = attrs.hvac_mode || (isOn ? "cool" : "");
+  // In Home Assistant the state itself is the mode ("heat", "cool", …)
+  const mode       = !isOn ? "" : (d && d.state && !["off", "unavailable", "unknown"].includes(d.state) ? d.state : attrs.hvac_mode || "cool");
   const fanMode    = attrs.fan_mode  || "";
 
   // Write to in-memory card state so re-opens don't need a network call
@@ -13165,6 +13260,22 @@ function updateMushroomAcCard(i, j, isOn, d) {
   AC_FAN_SPEEDS.forEach(f => {
     document.getElementById(`acfan-${i}-${j}-${f}`)?.classList.toggle("active", isOn && f === fanMode);
   });
+}
+
+/* The mode each unit last ran in, so switching it on again resumes heating, cooling, … Kept over a reload. */
+const _acLastMode = new Map();
+try { Object.entries(JSON.parse(localStorage.getItem("homie_ac_last_mode") || "{}")).forEach(([k, v]) => _acLastMode.set(k, v)); } catch {}
+function _acRememberMode(d) {
+  if (!d || !String(d.entity_id).startsWith("climate.")) return;
+  if (["off", "unavailable", "unknown"].includes(d.state) || _acLastMode.get(d.entity_id) === d.state) return;
+  _acLastMode.set(d.entity_id, d.state);
+  try { localStorage.setItem("homie_ac_last_mode", JSON.stringify(Object.fromEntries(_acLastMode))); } catch {}
+}
+function _acResumeMode(entity) {
+  const modes = (haGetCached(entity)?.attributes?.hvac_modes || []).filter(m => m !== "off");
+  const last = _acLastMode.get(entity);
+  if (last && (!modes.length || modes.includes(last))) return last;
+  return !modes.length || modes.includes("cool") ? "cool" : modes[0];   // never seen running: a heat-only unit heats
 }
 
 /**
@@ -13202,12 +13313,10 @@ async function toggleAcPower(i, j) {
     await haService("climate", "set_hvac_mode", { entity_id: s.entity, hvac_mode: "off" });
   } else {
     // ── Turn ON ──
-    // Determine the mode to restore: prefer in-memory card state, then HA cache
+    // Resume the mode it last ran in
     const prev      = _acCardState.get(s.entity);
     const cached    = stateCache.get(s.entity);
-    const lastMode  = (prev && prev.mode && prev.mode !== "off" && prev.mode !== "")
-      ? prev.mode
-      : (cached?.attributes?.hvac_mode && cached.attributes.hvac_mode !== "off" ? cached.attributes.hvac_mode : "cool");
+    const lastMode  = _acResumeMode(s.entity);
     const lastFan   = (prev && prev.fanMode) || cached?.attributes?.fan_mode || "auto";
     const lastTemp  = (prev && prev.targetTemp && prev.targetTemp !== "—") ? prev.targetTemp
       : cached?.attributes?.temperature ?? 24;
@@ -13772,15 +13881,15 @@ function toggleMushroomPanel(i, j, type) {
   if (type === 'temp') {
     const wasOpen = tempPanel.classList.contains("open");
     tempPanel.classList.toggle("open", !wasOpen);
-    colorPanel.classList.remove("open");
-    tempBtn.classList.toggle("active", !wasOpen);
-    colorBtn.classList.remove("active");
+    colorPanel?.classList.remove("open");      // a light can have only one of the two
+    tempBtn?.classList.toggle("active", !wasOpen);
+    colorBtn?.classList.remove("active");
   } else {
     const wasOpen = colorPanel.classList.contains("open");
     colorPanel.classList.toggle("open", !wasOpen);
-    tempPanel.classList.remove("open");
-    colorBtn.classList.toggle("active", !wasOpen);
-    tempBtn.classList.remove("active");
+    tempPanel?.classList.remove("open");
+    colorBtn?.classList.toggle("active", !wasOpen);
+    tempBtn?.classList.remove("active");
   }
 }
 
@@ -14107,9 +14216,9 @@ async function toggleRoomAccordion(roomId, ctrlIdx, startIdx, count) {
 
 
 /**
- * triggerPopupScene — fires a scene automation from the overview Scenes popup.
+ * triggerPopupScene — activates a scene from the overview Scenes popup.
  * Plays a flash animation on the bubble for tactile feedback.
- * @param {string} entity   — the automation entity_id to trigger
+ * @param {string} entity   — the scene (or script / automation) to activate
  * @param {string} bubbleId — the DOM id of the bubble element for animation
  */
 async function triggerPopupScene(entity, bubbleId) {
@@ -14121,7 +14230,9 @@ async function triggerPopupScene(entity, bubbleId) {
     bubble.classList.add("fired");
     setTimeout(() => bubble.classList.remove("fired"), 700);
   }
-  await haService("automation", "trigger", { entity_id: entity });
+  // scenes and scripts are turned on; older setups can still hold automations, which are triggered
+  const domain = String(entity).split(".")[0];
+  await haService(domain, domain === "automation" ? "trigger" : "turn_on", { entity_id: entity });
 }
 
 /**
@@ -14134,6 +14245,8 @@ function closePopup(e, quiet) {
   document.getElementById("popup-overlay").classList.remove("open");
   _openAccordionRoomId = null;
   _gardenPopupOpen = false;
+  syncAcCardStateFromCache();         // not kept in step while the popup was open
+  syncPurifierCardStateFromCache();
   // Reset popup size modifiers for next open
   document.getElementById("popup")?.classList.remove("popup--compact", "popup--expanded", "popup--narrow", "popup--scene", "popup--garden");
 }
@@ -14147,6 +14260,7 @@ const ALARM_STATE_LABELS = {
   armed_home:   "ARMED HOME",
   armed_away:   "ARMED AWAY",
   armed_night:  "ARMED NIGHT",
+  unavailable:  "UNAVAILABLE",
   arming:       "ARMING…",
   pending:      "PENDING…",
   triggered:    "TRIGGERED",
@@ -14157,6 +14271,7 @@ function alarmStateBadgeClass(state) {
   if (state === "armed_away")  return "alarm-badge--armed_away";
   if (state === "arming" || state === "pending") return "alarm-badge--arming";
   if (state === "triggered")   return "alarm-badge--triggered";
+  if (/^armed_/.test(state))   return "alarm-badge--armed_away";   // night, vacation, custom
   return "alarm-badge--disarmed";
 }
 
@@ -14294,8 +14409,8 @@ document.addEventListener("keydown", e => {
   if (!document.getElementById("alarm-pin")?.classList.contains("show")) return;
   if (/^[0-9]$/.test(e.key)) alarmPinDigit(e.key);
   else if (e.key === "Backspace") alarmPinBack();
-  else if (e.key === "Enter") alarmPinSubmit();
-  else if (e.key === "Escape") alarmPinCancel();
+  else if (e.key === "Enter") { e.preventDefault(); alarmPinSubmit(); }   // Enter must not also press the button behind the keypad
+  else if (e.key === "Escape") { alarmPinCancel(); e.stopImmediatePropagation(); }   // not the alarm screen behind it
 });
 
 function _alarmSend(service, code, useStoredCode) {
@@ -14324,6 +14439,7 @@ function _alarmSend(service, code, useStoredCode) {
     arm_home:  "alarm_arm_home",
     arm_away:  "alarm_arm_away",
     arm_night: "alarm_arm_night",
+    arm_vacation: "alarm_arm_vacation",
     disarm:    "alarm_disarm",
   };
   const haDomain  = "alarm_control_panel";
@@ -14409,6 +14525,8 @@ function _resolveSecurity(domain, service) {
   const sep = on ? (sc.onEntity || sc.openEntity) : (sc.offEntity || sc.closeEntity);
   if (sep) {
     const d = sep.split(".")[0];
+    // the same switch chosen for both buttons: on switches it on, off switches it off
+    if (domain === "siren" && sc.onEntity === sc.offEntity && ["switch", "input_boolean"].includes(d)) return { domain: d, service, entityId: sep };
     if (d === "siren" || d === "cover") return { domain: d, service, entityId: sep };   // separate siren or cover entities for on/off, open/close
     if (_SEC_PRESS[d]) return { domain: d, service: _SEC_PRESS[d], entityId: sep };
   }
@@ -14433,6 +14551,11 @@ function securityAction(domain, service) {
     setAlarmFeedback("Not set up yet (see Setup)", "error");
     return;
   }
+  const now = haGetCached(target.entityId);
+  if (now && now.state === "unavailable") {   // Home Assistant would accept the request and do nothing
+    setAlarmFeedback("Not available right now", "error");
+    return;
+  }
 
   const msgId = _wsNextId();
   _ws.send(JSON.stringify({
@@ -14450,6 +14573,7 @@ function securityAction(domain, service) {
     _ws.removeEventListener("message", handler);
     if (msg.success) {
       setAlarmFeedback("Done", "success", true);
+      if (domain === "siren") { _setSirenLocal(service === "turn_on"); almRender(); }
     } else {
       setAlarmFeedback("Failed — check entity ID", "error");
       console.error("[Security] WS error:", msg.error);
@@ -14493,7 +14617,10 @@ const ALM_UNKNOWN = { color:"#6b7075", glow:"rgba(107,112,117,0.10)", word:"Unav
 const ALM_ARM_IDX = { armed_home:1, armed_away:2, armed_night:3 };
 const ALM_ACTIVE  = new Set(["on", "open", "opening", "detected", "unlocked"]);
 
-let _almSirenLocal = false;
+/* Only for sirens without a status entity: what was sent last from this tablet, remembered over a reload so a sounding
+ * siren can always be switched off with the same button */
+let _almSirenLocal = _lsGet("homie_siren_on") === "1";
+function _setSirenLocal(on) { _almSirenLocal = on; _lsSet("homie_siren_on", on ? "1" : "0"); }
 let _almRenderTimer = null;
 let _almLastState = null;
 
@@ -14505,12 +14632,12 @@ function almScheduleRender() {
 function almFmtWhen(iso, timeOnly) {
   const d = new Date(iso);
   if (isNaN(d)) return "";
-  const t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const t = d.toLocaleTimeString(getLocale(), _timeOpts());
   const now = new Date();
   if (d.toDateString() === now.toDateString()) return timeOnly ? t : "Today " + t;
   const y = new Date(now.getTime() - 864e5);
   if (d.toDateString() === y.toDateString()) return "Yesterday " + t;
-  return d.toLocaleDateString([], { weekday: "short" }) + " " + t;
+  return d.toLocaleDateString(getLocale(), { weekday: "short" }) + " " + t;
 }
 
 function almGroupInfo(g) {
@@ -14612,22 +14739,24 @@ function almSirenTap() {
   const sirenEnt = _sirenStateEntity();
   const isOn = sirenEnt ? (haGetCached(sirenEnt)?.state === "on") : _almSirenLocal;
   if (isOn) {                       // turning off needs no confirmation
-    _almSirenLocal = false;
     securityAction("siren", "turn_off");
     almRender();
   } else {
-    haptic("medium");
-    document.getElementById("alm-modal").classList.add("show");
+    almSirenAsk();
   }
+}
+function almSirenAsk() {   // sounding the siren always asks first
+  if (!_resolveSecurity("siren", "turn_on")) { securityAction("siren", "turn_on"); return; }   // says it is not set up
+  haptic("medium");
+  document.getElementById("alm-modal").classList.add("show");
 }
 function almCloseModal() { document.getElementById("alm-modal").classList.remove("show"); }
 function almSirenConfirm() {
+  if (!document.getElementById("alm-modal").classList.contains("show")) return;   // a double tap sends it once
   almCloseModal();
-  _almSirenLocal = true;
   securityAction("siren", "turn_on");
   almRender();
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") almCloseModal(); });
 
 /* ── History (arm / disarm times from HA's recorder) ── */
 function almToggleLog() {
@@ -14911,10 +15040,7 @@ async function openPetStats() {
   }
   document.getElementById("pet-overlay").classList.add("open");
   const sensors = CONFIG.petStats;
-  const keys = Object.keys(sensors);
-  const results = await Promise.all(keys.map(k => haGet(sensors[k])));
-  const data = {};
-  keys.forEach((k, i) => { data[k] = results[i] ? results[i].state : "—"; });
+  const data = await _petData(sensors);
 
   safeText("pet-litter-today", data.litterCount);
   safeText("pet-litter-last", getRelativeTime(data.litterLast));
@@ -14963,6 +15089,18 @@ async function openPetStats() {
   }
 }
 
+/* The state of every pet sensor. petStats also holds numbers and chart colours, which are not entities. */
+async function _petData(sensors) {
+  const data = {};
+  await Promise.all(Object.keys(sensors).map(async k => {
+    data[k] = "—";
+    if (typeof sensors[k] !== "string" || !/^[a-z_]+\.\w+$/.test(sensors[k])) return;
+    const d = await haGet(sensors[k]);
+    if (d && d.state !== "unavailable" && d.state !== "unknown") data[k] = d.state;
+  }));
+  return data;
+}
+
 /**
  * _refreshPetStatsLive — lightweight live-refresh for the pet popup, called
  * whenever the WebSocket fires a state_changed event for a pet entity while
@@ -14971,10 +15109,7 @@ async function openPetStats() {
  */
 async function _refreshPetStatsLive() {
   const sensors = CONFIG.petStats;
-  const keys = Object.keys(sensors);
-  const results = await Promise.all(keys.map(k => haGet(sensors[k])));
-  const data = {};
-  keys.forEach((k, i) => { data[k] = results[i] ? results[i].state : "—"; });
+  const data = await _petData(sensors);
 
   safeText("pet-litter-today", data.litterCount);
   safeText("pet-litter-last", getRelativeTime(data.litterLast));
@@ -15227,21 +15362,24 @@ function refreshAllUI() {
   refreshNotifications(); // always refresh — notification bar sits outside popup stack
   refreshEchoTimers();     // always refresh — timer bubble sits outside popup stack
   refreshWazeTravelTime(); // always refresh — waze bubble sits outside popup stack
-  _refreshOv3GreetingBubbles();
+  if (_activeOverview === 2) _refreshOv3GreetingBubbles();
   const popupOpen = isPopupOpen();
   if (!popupOpen) {
     refreshControls();
   } else {
-    // Popup is open — live-refresh any visible AC cards from _acCardState
-    // so external changes (remote, HA automations) show up inside the popup too.
-    refreshOpenAcCards();
+    refreshOpenPopupCards();
     // Irrigation popup — keep plant moisture + toggle states live while open.
     if (_gardenPopupOpen) _refreshGardenPopup();
   }
   refreshMusic();
-  // Keep overview 2 in sync whenever it has been built (regardless of active screen)
-  if (_ov2Built) _refreshOv2();
-  if (_ov3Built) _refreshOv3();
+  // Overviews 2 and 3 are refreshed while they are showing; switchOverview() refreshes them when they appear
+  if (_ov2Built && _activeOverview === 1) _refreshOv2();
+  if (_ov3Built && _activeOverview === 2) _refreshOv3();
+  if (document.getElementById("thermostat-overlay")?.classList.contains("open")) {
+    const t = _thermEntities[_thermActive];
+    if (t && !_tempSendTimers.has(t.entity) && Date.now() - _tempSentAt > 4000) _renderThermRoom(_thermActive);   // not while a new target is on its way
+    else _refreshThermTabStates();
+  }
   // Indoor AQI overlay — keep the KPI row and the visible room's readings
   // live while it's open, instead of only refreshing on open/close.
   if (document.getElementById("aqi-fs-overlay")?.classList.contains("open")) {
@@ -15251,29 +15389,38 @@ function refreshAllUI() {
 }
 
 /**
- * refreshOpenAcCards — re-hydrates all AC cards currently rendered inside
- * the popup from _acCardState. Called on every poll cycle while the popup
- * is open so external mode/state changes appear without closing and reopening.
+ * refreshOpenPopupCards — keeps the cards and room counts in the open controls popup in step with changes made elsewhere
+ * (a remote, an automation, another tablet). Waits while a finger is on the popup and shortly after, so it never moves a
+ * slider that is being dragged or undoes a tap that Home Assistant has not confirmed yet.
  */
-function refreshOpenAcCards() {
-  for (let ci = 0; ci < activeControls.length; ci++) {
-    const c = activeControls[ci];
-    if (!c._isClimate && !c._flatSubs) continue;
-    const subs = c._flatSubs || c.subEntities || [];
-    for (let j = 0; j < subs.length; j++) {
-      const s = subs[j];
-      if (!s.entity.startsWith("climate.")) continue;
-      const mem = _acCardState.get(s.entity);
-      if (!mem) continue;
-      const card = document.getElementById(`sub-${ci}-${j}`);
-      if (!card) continue;
-      updateMushroomAcCard(ci, j, mem.isOn, {
-        entity_id: s.entity,
-        state: mem.isOn ? mem.mode : "off",
-        attributes: { hvac_mode: mem.isOn ? mem.mode : "off", fan_mode: mem.fanMode, temperature: mem.targetTemp }
-      });
-    }
-  }
+let _openPopupIdx = -1, _popupTouchedAt = 0, _popupPointerDown = false, _popupRefreshTimer = null;
+["pointerdown", "pointerup", "pointercancel"].forEach(t => document.addEventListener(t, e => {
+  _popupPointerDown = t === "pointerdown" && !!e.target.closest?.("#popup-overlay");
+  if (isPopupOpen()) _popupTouchedAt = Date.now();
+}, { passive: true, capture: true }));
+function refreshOpenPopupCards() {
+  clearTimeout(_popupRefreshTimer);
+  const c = activeControls[_openPopupIdx];
+  if (!c || c.isSceneChip || _gardenPopupOpen || !isPopupOpen()) return;
+  if (_popupPointerDown || Date.now() - _popupTouchedAt < 6000) { _popupRefreshTimer = setTimeout(refreshOpenPopupCards, 1000); return; }
+  const i = _openPopupIdx, on = (d) => !["off", "closed", "unavailable", "unknown", ""].includes(d.state);
+  (c._flatSubs || c.subEntities || []).forEach((s, j) => {
+    const card = document.getElementById(`sub-${i}-${j}`), d = s && s.entity ? haGetCached(s.entity) : null;
+    if (!card || !d) return;
+    if (card.classList.contains("mush-light-card"))         updateMushroomCard(i, j, on(d), d);
+    else if (card.classList.contains("mush-ac-card"))       updateMushroomAcCard(i, j, on(d), d);
+    else if (card.classList.contains("mush-cover-card"))    updateMushroomCoverCard(i, j, ["open", "opening"].includes(d.state), d);
+    else if (card.classList.contains("mush-purifier-card")) updateMushroomPurifierCard(i, j, on(d), d);
+    else if (card.classList.contains("mush-switch-card"))   updateMushroomSwitchCard(i, j, on(d));
+    else card.classList.toggle("on", on(d));
+  });
+  (c.subGroups || []).forEach(g => {
+    const badge = document.getElementById(`room-badge-${_safeId(g.label)}`);
+    if (!badge) return;
+    const n = (g.subEntities || []).filter(s => { const d = s.entity ? haGetCached(s.entity) : null; return d && on(d); }).length;
+    badge.textContent = n ? n + " " + fmtOn() : "";
+    badge.classList.toggle("visible", n > 0);
+  });
 }
 
 /**
@@ -15349,7 +15496,11 @@ function syncPurifierCardStateFromCache() {
  * disconnected. When WS is live this is effectively a no-op (refreshStateCache
  * returns immediately) and refreshAllUI re-paints from the already-live cache.
  */
+let _lastFullRefresh = 0;
 async function refreshAll() {
+  // Connected: changes arrive by themselves. Once a minute is enough for texts such as "3 h ago".
+  if (_wsReady && Date.now() - _lastFullRefresh < 58_000) return;
+  _lastFullRefresh = Date.now();
   await refreshStateCache();
   // Only sync derived AC/purifier state from the cache when the WebSocket is
   // disconnected (fallback-poll mode). When WS is live, these are already
@@ -15392,41 +15543,48 @@ function _deepLinkScreen() {
     return names.indexOf(s) >= 0 ? s : "";
   } catch (e) { return ""; }
 }
-const _startupMode = _deepLinkScreen() || _settings.startupMode || "overview1";
-  if (_startupMode === "overview2") {
+// Some screens are defined further down the page, which a slow tablet reads later than a fixed delay would allow for
+  const _whenLoaded = fn => {
+    const go = () => setTimeout(fn, 300);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go, { once: true }); else go();
+  };
+  const _startupMode = _deepLinkScreen() || _settings.startupMode || "last";
+  if (_startupMode === "overview1") {
+    switchOverview(0);
+  } else if (_startupMode === "overview2") {
     _ensureOv2Built();
     switchOverview(1);
-    document.querySelectorAll(".page-dot").forEach((el, i) => el.classList.toggle("active", i === 1));
+    document.querySelectorAll(".page-dots .page-dot").forEach((el, i) => el.classList.toggle("active", i === 1));
   } else if (_startupMode === "overview3") {
     _ensureOv3Built();
     switchOverview(2);
-    document.querySelectorAll(".page-dot").forEach((el, i) => el.classList.toggle("active", i === 2));
+    document.querySelectorAll(".page-dots .page-dot").forEach((el, i) => el.classList.toggle("active", i === 2));
   } else if (_startupMode === "nowplaying") {
-    setTimeout(() => openNowPlayingFS(), 300);
+    _whenLoaded(() => openNowPlayingFS());
   } else if (_startupMode === "myday") {
-    setTimeout(() => openDailyView(), 300);
+    _whenLoaded(() => openDailyView());
   } else if (_startupMode === "memories") {
-    setTimeout(() => openPhotoFrame(), 300);
+    _whenLoaded(() => openPhotoFrame());
   } else if (_startupMode === "thermostat") {
-    setTimeout(() => openThermostat(), 300);
+    _whenLoaded(() => openThermostat());
   } else if (_startupMode === "clock") {
-    setTimeout(() => openClock(), 300);
+    _whenLoaded(() => openClock('analog'));
   } else if (_startupMode === "clock-digital") {
-    setTimeout(() => { openClock(); acGoToSlide(1); }, 300);
+    _whenLoaded(() => openClock('digital'));
   } else if (_startupMode === "weather") {
-    setTimeout(() => openWeatherFS(), 300);
+    _whenLoaded(() => openWeatherFS());
   } else if (_startupMode === "cameras") {
-    setTimeout(() => openCameras(), 300);
+    _whenLoaded(() => openCameras());
   } else if (_startupMode === "solar") {
-    setTimeout(() => openSolarFS(), 300);
+    _whenLoaded(() => openSolarFS());
   } else if (_startupMode === "indooraqi") {
-    setTimeout(() => openIndoorAQI(), 300);
+    _whenLoaded(() => openIndoorAQI());
   } else if (_startupMode === "indoorpresence") {
-    setTimeout(() => openPresenceTimeline(), 300);
+    _whenLoaded(() => openPresenceTimeline());
   } else if (_startupMode === "alarm") {
-    setTimeout(() => openSecurity(), 300);
+    _whenLoaded(() => openSecurity());
   } else if (_startupMode === "pet") {
-    setTimeout(() => openPetStats(), 300);
+    _whenLoaded(() => openPetStats());
   } else if (_startupMode === "car") {
     // car.js is a separate file loaded after this script, and on a slow tablet it can arrive after the first 300 ms,
     // so wait for it (up to about 8 seconds) rather than giving up when it is not there yet
@@ -15763,7 +15921,8 @@ const CamLive = (function () {
     // Close everything belonging to the current attempt
     function release() {
       if (wsCleanup) { try { wsCleanup(); } catch {} wsCleanup = null; }
-      if (pc) { try { pc.close(); } catch {} pc = null; }
+      // the handlers hold on to the video and the grid cell: without this a closed connection keeps them in memory
+      if (pc) { pc.ontrack = pc.onicecandidate = pc.onconnectionstatechange = null; try { pc.close(); } catch {} pc = null; }
       video.srcObject = null;
     }
 
@@ -15908,9 +16067,11 @@ function _camRefreshOne(entity, imgEl) {
   })
   .then(r => r.ok ? r.blob() : Promise.reject(r.status))
   .then(blob => {
+    if (!imgEl.isConnected) return;   // the screen was closed in the meantime
     const newUrl = URL.createObjectURL(blob);
     const buf = new Image();
     buf.onload = () => {
+      if (!imgEl.isConnected) { URL.revokeObjectURL(newUrl); return; }
       // Frame is fully decoded — now do the atomic src swap on the visible element
       const oldUrl = imgEl.src;
       imgEl.src = newUrl;
@@ -16096,6 +16257,11 @@ function openCameras() {
     if (_isUserTap()) _showSetupHint("Cameras", "No cameras have been chosen yet.", true);
     return;
   }
+  if (_camRefreshInterval && document.getElementById("cameras-overlay").classList.contains("open")) {
+    if (_camFsIndex >= 0) closeCamFullscreen();   // already open: only go back to the grid
+    clearInterval(_camLogAutoRefresh); _camLogAutoRefresh = null;
+    return;
+  }
   const grid = document.getElementById("cam-grid");
 
   // ── Dynamic grid layout based on camera count ──────────────────────────────
@@ -16157,7 +16323,9 @@ function closeCameras() {
   _camMotionInterval  = null;
   document.body.classList.remove("cam-open");
   document.getElementById("cameras-overlay").classList.remove("open");
-  document.getElementById("cam-grid").innerHTML = "";
+  const grid = document.getElementById("cam-grid");
+  grid.querySelectorAll('img[src^="blob:"]').forEach(img => URL.revokeObjectURL(img.src));   // free the last snapshots
+  grid.innerHTML = "";
   // also close log if open
   const log = document.getElementById("cam-motion-log");
   if (log) log.classList.remove("open");
@@ -16244,7 +16412,9 @@ async function _loadMotionLog() {
     const events = [];
     (raw || []).forEach((entityHistory, idx) => {
       if (!entityHistory || !entityHistory.length) return;
-      const cam   = cams[idx] || cams.find(c => entityHistory[0]?.entity_id === c.motionEntity);
+      // Home Assistant leaves out sensors without history, so match by name and not by position
+      const id    = entityHistory[0]?.entity_id;
+      const cam   = id ? cams.find(c => c.motionEntity === id) : cams[idx];
       const label = cam ? (cam.label || cam.motionEntity) : (entityHistory[0]?.entity_id || "");
       entityHistory.forEach(entry => {
         events.push({ time: new Date(entry.last_changed), state: entry.state, cam: label });
@@ -16264,8 +16434,8 @@ async function _loadMotionLog() {
 
     // Group by calendar day
     const days    = {};
-    const fmt     = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" });
-    const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+    const fmt     = new Intl.DateTimeFormat(getLocale(), { weekday: "long", month: "short", day: "numeric" });
+    const timeFmt = new Intl.DateTimeFormat(getLocale(), _timeOpts());
     filtered.forEach(e => {
       const key = e.time.toDateString();
       if (!days[key]) days[key] = { label: fmt.format(e.time), events: [] };
@@ -16514,6 +16684,7 @@ function refreshNowPlayingFS() {
   // idle screen — matching the music bar hide delay — so a brief pause doesn't
   // immediately wipe the track info.  If playback resumes the timer is cleared.
   if (!anyPlaying) {
+    _setPlayIcons(["np-fs", "np-ls"], false);
     if (!_npFsIdleTimer) {
       _npFsIdleTimer = setTimeout(() => {
         _npFsIdleTimer = null;
@@ -16599,9 +16770,7 @@ function refreshNowPlayingFS() {
   const lsArtEl = document.getElementById("np-ls-art");
   const lsArtPh = document.getElementById("np-ls-art-placeholder");
   const bgEl    = document.getElementById("np-fs-bg");
-  const thumbUrl = attrs.entity_picture
-    ? (attrs.entity_picture.startsWith("http") ? attrs.entity_picture : `${BASE}${attrs.entity_picture}`)
-    : null;
+  const thumbUrl = _mediaPicUrl(attrs.entity_picture);
 
   if (thumbUrl && artEl) {
     if (artEl.src !== thumbUrl) {
@@ -16809,9 +16978,7 @@ function _refreshOv3MusicCard() {
   if (sepEl)    sepEl.style.display = "";
 
   // Album art background
-  const thumbUrl = attrs.entity_picture
-    ? (attrs.entity_picture.startsWith("http") ? attrs.entity_picture : `${BASE}${attrs.entity_picture}`)
-    : null;
+  const thumbUrl = _mediaPicUrl(attrs.entity_picture);
   if (bgEl) bgEl.style.backgroundImage = thumbUrl ? `url(${JSON.stringify(thumbUrl)})` : "none";
 
   // Play/pause icons
@@ -16916,8 +17083,14 @@ async function openDailyView() {
   // don't produce a state_changed event (e.g. item text edits in some HA
   // versions). Calendar events are also re-fetched every 30 s so edits
   // made in HA appear promptly without needing to close and reopen the view.
+  clearInterval(_dailyRefreshTimer);   // also when it is opened while already open
   _dailyRefreshTimer = setInterval(() => {
     if (!_dailyOpen) { clearInterval(_dailyRefreshTimer); return; }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (_dailyBuiltFor !== today.getTime()) {   // midnight passed while My Day stayed open
+      if (_dailySelectedDay < today) _dailySelectedDay = today;
+      _dailyRenderHeader(); _dailyBuildWeekStrip(); _dailyEventsLastFetch = 0;
+    }
     _dailyLoadEvents();
     _dailyLoadTodos(true);
     _dailyLoadMeals(true);
@@ -16952,9 +17125,11 @@ function _dailyRenderHeader() {
 }
 
 /* ── Week strip ── */
+let _dailyBuiltFor = 0;
 function _dailyBuildWeekStrip() {
   const strip = document.getElementById("daily-week-strip");
   const today = new Date(); today.setHours(0,0,0,0);
+  _dailyBuiltFor = today.getTime();
   strip.innerHTML = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today); d.setDate(today.getDate() + i);
     const isToday    = i === 0;
@@ -17034,10 +17209,7 @@ function _dailyMarkWeekDots() {
   const today = new Date(); today.setHours(0,0,0,0);
   for (let i = 0; i < 7; i++) {
     const d = new Date(today); d.setDate(today.getDate() + i);
-    const hasEvt = _dailyAllEvents.some(ev => {
-      const evDate = _parseEventDate(ev);
-      return _isSameDay(evDate, d);
-    });
+    const hasEvt = _dailyAllEvents.some(ev => _eventOnDay(ev, d));
     const dot = document.getElementById(`wdot-${d.getTime()}`);
     if (dot) dot.classList.toggle("has-events", hasEvt);
   }
@@ -17051,13 +17223,12 @@ function _dailyMarkWeekDots() {
 function _buildEventCardHtml(ev, { isToday = false, animDelay = null, inAllEvents = false } = {}) {
   const evDate   = _parseEventDate(ev);
   const isAllDay = !ev.start.dateTime;
-  // Use 24hr format for both views
-  const timeOpts = { hour: "2-digit", minute: "2-digit", hour12: false };
+  const timeOpts = _timeOpts();
   let timeStr = _localeWord('allDay');
   if (!isAllDay) {
-    const startStr = evDate.toLocaleTimeString([], timeOpts);
+    const startStr = evDate.toLocaleTimeString(getLocale(), timeOpts);
     if (ev.end && ev.end.dateTime) {
-      const endStr = new Date(ev.end.dateTime).toLocaleTimeString([], timeOpts);
+      const endStr = new Date(ev.end.dateTime).toLocaleTimeString(getLocale(), timeOpts);
       timeStr = startStr + " – " + endStr;
     } else {
       timeStr = startStr;
@@ -17095,10 +17266,7 @@ function _dailyRenderEvents() {
   if (!list) return;
   const sel = _dailySelectedDay || new Date();
 
-  const dayEvents = _dailyAllEvents.filter(ev => {
-    const evDate = _parseEventDate(ev);
-    return _isSameDay(evDate, sel);
-  });
+  const dayEvents = _dailyAllEvents.filter(ev => _eventOnDay(ev, sel));
 
   if (!dayEvents.length) {
     list.dataset.fingerprint = "";
@@ -17112,7 +17280,7 @@ function _dailyRenderEvents() {
         .sort((a, b) => a - b);
       if (futureDates.length) {
         const nextD = futureDates[0];
-        const nextLabel = nextD.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+        const nextLabel = nextD.toLocaleDateString(getLocale(), { weekday: "long", month: "long", day: "numeric" });
         nextEventHtml = `<div class="daily-empty" style="font-size:8px;margin-top:4px;letter-spacing:0.2em;color:#ffffff">NEXT EVENT ON ${nextLabel.toUpperCase()}</div>`;
       }
     }
@@ -17123,7 +17291,7 @@ function _dailyRenderEvents() {
   // Build a fingerprint of what's currently rendered to avoid touching the DOM
   // if the visible events haven't changed — include the selected day so that
   // navigating A → B → A always re-renders even when events are identical
-  const fingerprint = sel.getTime() + "|" + dayEvents.map(ev => (ev.start.dateTime || ev.start.date) + ev.summary).join("|");
+  const fingerprint = sel.getTime() + "|" + getLocale() + JSON.stringify(_timeOpts()) + JSON.stringify(dayEvents);
   if (list.dataset.fingerprint === fingerprint) return;
   list.dataset.fingerprint = fingerprint;
 
@@ -17174,15 +17342,15 @@ function _dailyRenderAllEvents() {
   }
 
   // Guard: skip DOM update if the event data hasn't changed since last render
-  const fingerprint = _dailyAllEvents.map(ev => (ev.start.dateTime || ev.start.date) + ev.summary).join("|");
+  const fingerprint = new Date().toDateString() + getLocale() + JSON.stringify(_timeOpts()) + JSON.stringify(_dailyAllEvents);
   if (list.dataset.fingerprint === fingerprint) return;
   list.dataset.fingerprint = fingerprint;
 
   // Group events by calendar date
-  const groups = {};
+  const groups = {}, pad = n => String(n).padStart(2, "0"), now0 = new Date(); now0.setHours(0, 0, 0, 0);
   _dailyAllEvents.forEach(ev => {
-    const evDate = _parseEventDate(ev);
-    const key = evDate.toISOString().slice(0, 10);
+    const evDate = new Date(Math.max(_parseEventDate(ev), now0));   // already running: listed under today
+    const key = `${evDate.getFullYear()}-${pad(evDate.getMonth() + 1)}-${pad(evDate.getDate())}`;   // the local date, not UTC
     if (!groups[key]) groups[key] = [];
     groups[key].push(ev);
   });
@@ -17224,10 +17392,9 @@ function _mealSlotFor(summary, startHour) {
 
 async function _dailyLoadMeals(silent = false) {
   const entity = CONFIG.mealCalendarEntity;
-  if (!entity) return;
-
   const grid   = document.getElementById("daily-meals-grid");
   if (!grid) return;
+  if (!entity) { grid.innerHTML = '<div class="daily-meals-empty">No meal calendar set up</div>'; return; }
 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const tomorrow = new Date(today.getTime() + 86400000);
@@ -17241,7 +17408,7 @@ async function _dailyLoadMeals(silent = false) {
     const data = await res.json();
 
     if (!Array.isArray(data) || data.length === 0) {
-      if (!silent) grid.innerHTML = '<div class="daily-meals-empty">Nothing planned today</div>';
+      grid.innerHTML = '<div class="daily-meals-empty">Nothing planned today</div>';
       return;
     }
 
@@ -17289,14 +17456,14 @@ async function _dailyLoadTodos(silent = false) {
   const todoEntities = [...stateCache.keys()].filter(k => k.startsWith("todo."));
 
   if (!todoEntities.length) {
-    if (!silent) list.innerHTML = `<div class="daily-empty">${fmtNoTasks()}</div>`;
+    list.innerHTML = `<div class="daily-empty">${fmtNoTasks()}</div>`;   // also when the last item was removed elsewhere
     return;
   }
 
   if (!silent) list.innerHTML = `<div class="daily-empty">${fmtLoading()}</div>`;
 
   const results = await Promise.all(todoEntities.map(async entity => {
-    const name = entity.replace("todo.", "").replace(/_/g, " ")
+    const name = haGetCached(entity)?.attributes?.friendly_name || entity.replace("todo.", "").replace(/_/g, " ")
                        .replace(/\b\w/g, c => c.toUpperCase());
     try {
       const r = await fetch(`${BASE}/api/services/todo/get_items?return_response`, {
@@ -17336,14 +17503,15 @@ async function _dailyLoadTodos(silent = false) {
         return { entity, name, items };
       }
     } catch {}
-    return { entity, name, items: [] };
+    // no answer: keep what was shown for this list
+    return _dailyTodos.find(t => t.entity === entity) || { entity, name, items: [] };
   }));
 
   _dailyTodos = results.filter(r => r.items.length > 0);
   _dailyTodos.sort((a, b) => a.name.localeCompare(b.name));
 
   if (!_dailyTodos.length) {
-    if (!silent) list.innerHTML = `<div class="daily-empty">${fmtNoTasks()}</div>`;
+    list.innerHTML = `<div class="daily-empty">${fmtNoTasks()}</div>`;   // also when the last item was removed elsewhere
     return;
   }
 
@@ -17376,12 +17544,10 @@ function _dailyPatchTodos() {
     return;
   }
 
-  // Check whether the cards are already rendered, and whether item counts match
-  const existingCards = list.querySelectorAll(".daily-todo-card");
-  const existingItemCount = list.querySelectorAll(".daily-todo").length;
-  const currentItemCount  = _dailyTodos.reduce((sum, t) => sum + t.items.length, 0);
-  const needsFullRender = existingCards.length !== _dailyTodos.length
-                       || existingItemCount !== currentItemCount;
+  // Rebuild when lists or items were added, removed, replaced or renamed; otherwise only the ticks change
+  const signature = JSON.stringify(_dailyTodos.map(t => [t.entity, t.name, t.items.map(it => [it.uid, it.summary]).sort()]));
+  const needsFullRender = list._signature !== signature || !list.querySelector(".daily-todo-card");
+  list._signature = signature;
 
   if (needsFullRender) {
     // ── Full render (first load or list count changed) ──
@@ -17409,7 +17575,7 @@ function _dailyPatchTodos() {
           ${allItems.map(item => {
             const isDone = item.status === "completed";
             return `<div class="daily-todo${isDone ? " done" : ""}" id="todo-${escapeHtml(item.uid)}"
-                onclick="dailyToggleTodo(${_jsArg(todoList.entity)},${_jsArg(item.uid)},${isDone})">
+                onclick="dailyToggleTodo(${_jsArg(todoList.entity)},${_jsArg(item.uid)})">
               <div class="daily-todo-check">
                 <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="rgba(0,0,0,0.85)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="2 6 5 9 10 3"/>
@@ -17430,13 +17596,11 @@ function _dailyPatchTodos() {
       // Update remaining counter
       const countEl = document.getElementById(`todo-count-${todoList.entity}`);
       if (countEl) countEl.textContent = `${incomplete.length} remaining`;
-      // Patch each item's done state and update onclick to reflect new isDone value
       todoList.items.forEach(item => {
         const el = document.getElementById(`todo-${item.uid}`);
         if (!el) return;
         const isDone = item.status === "completed";
         el.classList.toggle("done", isDone);
-        el.onclick = () => dailyToggleTodo(todoList.entity, item.uid, isDone);
       });
     });
   }
@@ -17459,10 +17623,11 @@ function dailyToggleTodoSection(entity) {
   if (card) card.classList.toggle("collapsed", _todoCollapsed.has(entity));
 }
 
-async function dailyToggleTodo(entity, uid, isDone) {
+async function dailyToggleTodo(entity, uid) {
   haptic("medium");
-  // Optimistic UI update
+  // Optimistic UI update. What is shown decides, so a quick second tap undoes the first
   const el = document.getElementById(`todo-${uid}`);
+  const isDone = !!el?.classList.contains("done");
   if (el) el.classList.toggle("done", !isDone);
 
   const newStatus = isDone ? "needs_action" : "completed";
@@ -17488,6 +17653,13 @@ function _parseEventDate(ev) {
   if (ev.start.dateTime) return new Date(ev.start.dateTime);
   const [y, m, d] = ev.start.date.split('-').map(Number);
   return new Date(y, m - 1, d); // local midnight — no UTC shift
+}
+
+/* Does the event cover this day? Also true for the later days of an event that lasts several days or past midnight. */
+function _eventOnDay(ev, day) {
+  const from = new Date(day.getFullYear(), day.getMonth(), day.getDate()), to = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+  const start = _parseEventDate(ev), end = ev.end ? _parseEventDate({ start: ev.end }) : null;
+  return start < to && (end && end > start ? end > from : start >= from);
 }
 
 function _isSameDay(a, b) {
@@ -18284,12 +18456,19 @@ _applyTimeOfDayTheme(); // override with time-of-day theme if configured
 // now playing, photo frame, media browser, and all fullscreen overlays.
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  // Close history panels
-  closeHabitHistory();
-  closeMoodHistory();
-  // Close main popup if open
-  const popup = document.getElementById("popup-overlay");
-  if (popup?.classList.contains("open")) closePopup();
+  // One press closes what is on top, not everything underneath as well
+  const isOpen = id => document.getElementById(id)?.classList.contains("open");
+  if (isOpen("doorbell-overlay")) { window.closeDoorbellCamera(); return; }
+  if (document.getElementById("alm-modal")?.classList.contains("show")) { almCloseModal(); return; }
+  if (isOpen("habit-history-overlay") || isOpen("mood-history-overlay")) { closeHabitHistory(); closeMoodHistory(); return; }
+  if (isOpen("media-browser-overlay")) { closeMediaBrowser(); return; }
+  if (isOpen("popup-overlay"))    { closePopup(); return; }
+  if (isOpen("weather-overlay"))  { closeWeatherPopup(); return; }
+  if (isOpen("settings-overlay")) { closeSettings(); return; }
+  if (isOpen("favorites-popover")) { closeFavoritesPopover(); return; }
+  if (isOpen("dashboards-hub-overlay")) { closeDashboardsHub(); return; }
+  if (isOpen("system-stats-overlay"))   { closeSystemStats(); return; }
+  if (isOpen("cameras-overlay") && _camFsIndex >= 0) { closeCamFullscreen(); return; }
   // Close fullscreen overlays
   if (document.getElementById("daily-overlay")?.classList.contains("open"))       closeDailyView();
   if (document.getElementById("cal-overlay")?.classList.contains("open"))         closeCalendarView();
@@ -18297,7 +18476,6 @@ document.addEventListener('keydown', e => {
   if (document.getElementById("cameras-overlay")?.classList.contains("open"))     closeCameras();
   if (document.getElementById("photoframe-overlay")?.classList.contains("open"))  closePhotoFrame();
   if (document.getElementById("clock-overlay")?.classList.contains("open"))       closeClock();
-  if (document.getElementById("media-browser-overlay")?.classList.contains("open")) closeMediaBrowser();
   if (document.getElementById("pet-overlay")?.classList.contains("open"))         closePetStats();
   if (document.getElementById("security-overlay")?.classList.contains("open"))    closeSecurity();
   if (document.getElementById("thermostat-overlay")?.classList.contains("open"))  closeThermostat();
@@ -18306,9 +18484,6 @@ document.addEventListener('keydown', e => {
   if (document.getElementById("aqi-fs-overlay")?.classList.contains("open"))      closeIndoorAQI();
   if (document.getElementById("presence-overlay")?.classList.contains("open"))   closePresenceTimeline();
   if (document.getElementById("car-overlay")?.classList.contains("open"))        window.closeCar && window.closeCar();
-  if (document.getElementById("dashboards-hub-overlay")?.classList.contains("open")) closeDashboardsHub();
-  if (document.getElementById("system-stats-overlay")?.classList.contains("open")) closeSystemStats();
-  if (document.getElementById("favorites-popover")?.classList.contains("open")) closeFavoritesPopover();
 });
 
 /* ─── END THEME PICKER ─────────────────────────────────────────────────── */
@@ -18321,7 +18496,6 @@ document.addEventListener('keydown', e => {
 let _thermEntities  = [];   // [{ label, entity }]
 let _thermActive    = 0;    // index of currently selected room tab
 let _thermSetpoint  = null; // pending setpoint (user hasn't sent yet if dragging)
-let _thermSendTimer = null; // debounce timer for HA calls
 
 /**
  * _buildThermEntities — scans CONFIG.controls for climate.* sub-entities
@@ -18514,6 +18688,20 @@ function _updateThermModeBadge(state, isOn) {
   if (tint) tint.style.background = overlayBg[state] || "none";
 }
 
+/* Quick taps are sent as one request. One timer per unit, and the value is fixed when it is tapped, so switching to
+ * another room or adjusting two units in a row can never mix them up. */
+const _tempSendTimers = new Map();
+let _tempSentAt = 0;
+function _sendTemperature(entity, temperature, delay) {
+  clearTimeout(_tempSendTimers.get(entity));
+  _tempSendTimers.set(entity, setTimeout(() => {
+    _tempSendTimers.delete(entity);
+    _tempSentAt = Date.now();
+    setTimeout(_scheduleUiRefresh, 4100);   // show what Home Assistant made of it
+    haService("climate", "set_temperature", { entity_id: entity, temperature });
+  }, delay));
+}
+
 /**
  * thermAdjust — increments or decrements the pending setpoint and schedules
  * a debounced HA call so rapid taps batch into one request.
@@ -18537,10 +18725,7 @@ function thermAdjust(delta) {
 
   _updateThermSetpointDisplay();
   _updateThermDial(attrs.current_temperature ?? null, _thermSetpoint, state);
-  clearTimeout(_thermSendTimer);
-  _thermSendTimer = setTimeout(() => {
-    haService("climate", "set_temperature", { entity_id: ent.entity, temperature: _thermSetpoint });
-  }, 800);
+  _sendTemperature(ent.entity, _thermSetpoint, 800);
 }
 
 /** thermSetMode — changes HVAC mode and keeps dial colour in sync */
@@ -18972,7 +19157,7 @@ function _aqiDrawChart(containerId, values, color, start) {
   // they don't get clipped past the edge of the chart.
   [0, 6, 12, 18, 23].forEach(h => {
     const label = start
-      ? new Date(start.getTime() + h * 3_600_000).toLocaleTimeString([], { hour: "numeric" })
+      ? new Date(start.getTime() + h * 3_600_000).toLocaleTimeString(getLocale(), _settings.clockFormat === "12h" ? { hour: "numeric", hour12: true } : _timeOpts())
       : `${h}:00`;
     const anchor = h === 0 ? "start" : h === 23 ? "end" : "middle";
     svg += `<text x="${x(h).toFixed(1)}" y="${H - 2}" text-anchor="${anchor}" font-size="7" fill="#ffffff" font-family="inherit" opacity="0.6">${label}</text>`;
@@ -18993,6 +19178,15 @@ function _aqiDrawChart(containerId, values, color, start) {
 /* ── OV3 sidebar: mode launcher popup ── */
 let _ov3ModeLauncherOpen = false;
 
+/* Album art from a media player's entity_picture: absolute or HA-relative, http(s) only */
+function _mediaPicUrl(pic) {
+  if (!pic || typeof pic !== "string") return null;
+  try {
+    const u = new URL(pic, BASE);
+    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null;
+  } catch (e) { return null; }
+}
+
 function _ov3ToggleModeLauncher() {
   _ov3ModeLauncherOpen ? _ov3CloseModeLauncher() : _ov3OpenModeLauncher();
 }
@@ -19005,16 +19199,27 @@ function _ov3OpenModeLauncher() {
 
   // Build buttons from the existing mode-launcher-drawer buttons
   const srcButtons = document.querySelectorAll("#mode-launcher-drawer .topbar-btn");
-  drawer.innerHTML = Array.from(srcButtons).map(b => {
-    const style = b.style.display === "none" ? 'style="display:none"' : "";
-    return `<button class="ov3-sb-btn" ${style} onclick="${b.getAttribute("onclick")};_ov3CloseModeLauncher()" title="${b.getAttribute("title")}">
-      ${b.querySelector("svg").outerHTML}
-    </button>`;
-  }).join("");
+  drawer.replaceChildren(...Array.from(srcButtons).map(b => {
+    const nb = document.createElement("button");
+    nb.className = "ov3-sb-btn";
+    if (b.style.display === "none") nb.style.display = "none";
+    nb.title = b.getAttribute("title") || "";
+    const svg = b.querySelector("svg");
+    if (svg) nb.appendChild(svg.cloneNode(true));
+    nb.addEventListener("click", () => { b.click(); _ov3CloseModeLauncher(); });
+    return nb;
+  }));
 
   // Position to the right of the button
   const rect = btn.getBoundingClientRect();
-  drawer.style.top  = rect.top + "px";
+  // Everything must fit on the screen: more columns when one is too tall
+  const shown = [...drawer.children].filter(el => el.style.display !== "none").length;
+  const cell  = (drawer.querySelector('button:not([style*="none"])')?.offsetHeight || 40) + 6;
+  const rows  = Math.max(1, Math.min(shown, Math.floor((window.innerHeight - 24 - 18 + 6) / cell)));
+  drawer.style.display = "grid";
+  drawer.style.gridAutoFlow = "column";
+  drawer.style.gridTemplateRows = `repeat(${rows}, auto)`;
+  drawer.style.top  = Math.max(12, Math.min(rect.top, window.innerHeight - 12 - drawer.offsetHeight)) + "px";
   drawer.style.left = (rect.right + 8) + "px";
   drawer.style.opacity = "1";
   drawer.style.pointerEvents = "auto";
@@ -19174,7 +19379,7 @@ function switchOverview(idx) {
   document.body.classList.toggle("ov3-active", idx === 2);
 
   // Update page dots
-  document.querySelectorAll(".page-dot").forEach((el, i) => {
+  document.querySelectorAll(".page-dots .page-dot").forEach((el, i) => {
     el.classList.toggle("active", i === idx);
   });
 
@@ -19186,8 +19391,11 @@ function switchOverview(idx) {
 
   // On first switch to screen 3: ensure it is populated
   if (idx === 2) {
+    const wasBuilt = _ov3Built;
     _ensureOv3Built();
     _refreshOv3();
+    _refreshOv3GreetingBubbles();
+    if (wasBuilt && Date.now() - _ov3CalFetchedAt > 60_000) _fetchOv3CalEvents();   // not polled while hidden
   }
 }
 
@@ -19220,7 +19428,7 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
     if (target.closest(OV3_SWIPE_EXCLUDE_SELECTOR) || (startTarget && startTarget.closest(OV3_SWIPE_EXCLUDE_SELECTOR))) return;
     // A full-screen screen, Settings or a popup is open: its own swipes (carousels, swipe-to-close) must not also flip
     // the overview hidden underneath
-    if (document.querySelector('[id$="-overlay"].open, .history-overlay.open')) return;
+    if (document.querySelector('[id$="-overlay"].open, .history-overlay.open, .alm-modal.show')) return;
     const cur = _activeOverview;
     const idxs = _ovEnabledIndices();
     const pos = idxs.indexOf(cur);
@@ -19475,8 +19683,9 @@ const OV3_SWIPE_EXCLUDE_SELECTOR = ".popup-overlay.open, #daily-overlay, #cal-ov
   function _hideHint() {
     clearTimeout(_hintTimer);
     if (!_hintEl) return;
-    _hintEl.classList.add("hint-fade");
-    setTimeout(() => { _hintEl?.remove(); _hintEl = null; }, 650);
+    const el = _hintEl; _hintEl = null;   // a new hint may appear while this one fades
+    el.classList.add("hint-fade");
+    setTimeout(() => el.remove(), 650);
   }
 
   function _markHintSeen() {
@@ -19584,9 +19793,8 @@ function _ensureOv2Built() {
   // Re-apply the current theme gradient now that ov2-hero-bg exists in the DOM
   const t = THEMES[_activeTheme];
   if (t) {
-    function _hx(hex) { const h = hex.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
-    const [ar,ag,ab] = _hx(t.accent);
-    const [hr,hg,hb] = _hx(t.hi);
+    const [ar,ag,ab] = hexToRgb(t.accent);
+    const [hr,hg,hb] = hexToRgb(t.hi);
     applyThemeBg(ar, ag, ab, hr, hg, hb);
   }
 
@@ -19666,6 +19874,7 @@ function _refreshOv2() {
   const fmt = (entity, dec) => {
     const d = haGetCached(entity);
     if (!d) return "—";
+    if (d.state === "unavailable" || d.state === "unknown") return "—";
     const v = parseFloat(d.state);
     return isNaN(v) ? d.state : (dec ? v.toFixed(1) : Math.round(v));
   };
@@ -19719,9 +19928,8 @@ function _ensureOv3Built() {
   // Paint the theme gradient onto ov3's background element
   const t = THEMES[_activeTheme];
   if (t) {
-    function _hx(hex) { const h = hex.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
-    const [ar,ag,ab] = _hx(t.accent);
-    const [hr,hg,hb] = _hx(t.hi);
+    const [ar,ag,ab] = hexToRgb(t.accent);
+    const [hr,hg,hb] = hexToRgb(t.hi);
     applyThemeBg(ar, ag, ab, hr, hg, hb);
   }
 
@@ -19732,6 +19940,11 @@ function _ensureOv3Built() {
   _buildOv3GardenCard();
   _buildOv3GardenIrrigation();
   _initOv3SecurityScroll();
+  if (!CONFIG.alarmEntity) {   // no alarm set up: do not claim "Disarmed" or ask for a code
+    const badge = document.getElementById("ov3-alarm-badge");
+    if (badge) badge.textContent = "NO ALARM SET UP";
+    document.querySelectorAll('#ov3-security-card [onclick^="alarmAction("]').forEach(b => { b.disabled = true; b.style.opacity = "0.35"; });
+  }
   _refreshOv3Weather();
   _initOv3CalCard();
 }
@@ -20089,7 +20302,6 @@ function _refreshOv3PurifierCard() {
 
 let _ov3AcEntities  = [];  // [{ label, entity }]
 let _ov3AcSlide     = 0;   // currently visible slide index
-let _ov3AcSendTimer = null;
 
 /* Target temperature range */
 const _AC_MIN       = 16;
@@ -20269,10 +20481,7 @@ function _ov3AcNudgeTemp(idx, delta) {
   if (cached) stateCache.set(ent.entity, { ...cached, attributes: { ...attrs, temperature: newTemp } });
 
   /* Debounced HA call */
-  clearTimeout(_ov3AcSendTimer);
-  _ov3AcSendTimer = setTimeout(() => {
-    haService("climate", "set_temperature", { entity_id: ent.entity, temperature: newTemp });
-  }, 600);
+  _sendTemperature(ent.entity, newTemp, 600);
 }
 
 /* Toggle power for a specific slide */
@@ -20288,9 +20497,7 @@ async function _ov3AcTogglePower(idx) {
     stateCache.set(ent.entity, { ...cached, state: "off", attributes: { ...(cached.attributes || {}), hvac_mode: "off" } });
     await haService("climate", "set_hvac_mode", { entity_id: ent.entity, hvac_mode: "off" });
   } else {
-    const mem      = _acCardState.get(ent.entity);
-    const lastMode = (mem?.mode && mem.mode !== "off") ? mem.mode
-      : (cached?.attributes?.hvac_mode && cached.attributes.hvac_mode !== "off" ? cached.attributes.hvac_mode : "cool");
+    const lastMode = _acResumeMode(ent.entity);
     stateCache.set(ent.entity, { ...cached, state: lastMode, attributes: { ...(cached?.attributes || {}), hvac_mode: lastMode } });
     await haService("climate", "set_hvac_mode", { entity_id: ent.entity, hvac_mode: lastMode });
   }
@@ -20445,11 +20652,11 @@ function _refreshOv3Greeting() {
   const timeEl = document.getElementById("ov3-greeting-time");
   const dateEl = document.getElementById("ov3-greeting-date");
   if (timeEl) {
-    const fmt = (typeof _fmtClock === "function") ? _fmtClock(now).text : now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const fmt = (typeof _fmtClock === "function") ? _fmtClock(now).text : now.toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" });
     timeEl.textContent = fmt;
   }
   if (dateEl) {
-    dateEl.textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    dateEl.textContent = now.toLocaleDateString(getLocale(), { weekday: "long", month: "long", day: "numeric" });
   }
 }
 
@@ -20488,7 +20695,7 @@ function _refreshOv3GreetingBubbles() {
       const ms = t.end - now;
       const urgent = ms < 60_000;
       const sep = i < activeTimers.length - 1 ? '<span style="opacity:0.3;margin:0 2px">·</span>' : "";
-      return `${timerIcon}<span style="opacity:0.7">${escapeHtml(t.label)}</span><span style="font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:0.1em${urgent ? ";color:#ff6b6b;animation:pulse 1s infinite" : ""}">${_fmtCountdown(ms)}</span>${sep}`;
+      return `<span class="ov3-bubble-item">${timerIcon}<span style="opacity:0.7">${escapeHtml(t.label)}</span><span style="font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:0.1em${urgent ? ";color:#ff6b6b;animation:pulse 1s infinite" : ""}">${_fmtCountdown(ms)}</span></span>${sep}`;
     }).join("");
     rows.push(inner);
   }
@@ -20531,8 +20738,11 @@ function _refreshOv3GreetingBubbles() {
  * ──────────────────────────────────────────────────────────────────────── */
 let _ov3CalRefreshTimer = null;
 
+let _ov3CalFetchedAt = 0;
 async function _fetchOv3CalEvents() {
-  if (!HA_TOKEN || !CONFIG.calendarEntities || !CONFIG.calendarEntities.length) return;
+  if (!CONFIG.calendarEntities || !CONFIG.calendarEntities.length) { _renderOv3CalCard([], "No calendar set up"); return; }
+  if (!HA_TOKEN) return;
+  _ov3CalFetchedAt = Date.now();
   const start = new Date(); start.setHours(0,0,0,0);
   const end   = new Date(start); end.setDate(start.getDate() + 30);
   try {
@@ -20548,22 +20758,22 @@ async function _fetchOv3CalEvents() {
   } catch { _renderOv3CalCard([]); }
 }
 
-function _renderOv3CalCard(events) {
+function _renderOv3CalCard(events, emptyText) {
   const list = document.getElementById("ov3-events-list");
   if (!list) return;
 
   if (!events.length) {
-    list.innerHTML = '<div class="ov3-events-empty">No upcoming events</div>';
+    list.innerHTML = '<div class="ov3-events-empty">' + escapeHtml(emptyText || "No upcoming events") + '</div>';
     return;
   }
 
   const today = new Date(); today.setHours(0,0,0,0);
-  const timeOpts = { hour: "2-digit", minute: "2-digit", hour12: false };
+  const timeOpts = _timeOpts();
 
   // Group by day
   const groups = {};
   events.forEach(ev => {
-    const d = _parseEventDate(ev); d.setHours(0,0,0,0);
+    const d = new Date(Math.max(_parseEventDate(ev), today)); d.setHours(0,0,0,0);   // already running: under today
     const key = d.getTime();
     if (!groups[key]) groups[key] = { date: new Date(d), events: [] };
     groups[key].events.push(ev);
@@ -20572,17 +20782,17 @@ function _renderOv3CalCard(events) {
   list.innerHTML = Object.values(groups).map(g => {
     const isToday    = g.date.getTime() === today.getTime();
     const isTomorrow = g.date.getTime() === today.getTime() + 86400000;
-    let dayLabel = g.date.toLocaleDateString([], { weekday: "long", day: "numeric", month: "short" });
-    if (isToday)    dayLabel = "Today";
-    if (isTomorrow) dayLabel = "Tomorrow";
+    let dayLabel = g.date.toLocaleDateString(getLocale(), { weekday: "long", day: "numeric", month: "short" });
+    if (isToday)    dayLabel = fmtToday();
+    if (isTomorrow) dayLabel = fmtTomorrow();
 
     const evHtml = g.events.map(ev => {
       const isAllDay = !ev.start.dateTime;
       const evDate   = _parseEventDate(ev);
-      let timeStr = "All Day";
+      let timeStr = _localeWord("allDay");
       if (!isAllDay) {
-        timeStr = evDate.toLocaleTimeString([], timeOpts);
-        if (ev.end?.dateTime) timeStr += "–" + new Date(ev.end.dateTime).toLocaleTimeString([], timeOpts);
+        timeStr = evDate.toLocaleTimeString(getLocale(), timeOpts);
+        if (ev.end?.dateTime) timeStr += "–" + new Date(ev.end.dateTime).toLocaleTimeString(getLocale(), timeOpts);
       }
       const locationHtml = ev.location
         ? `<div class="ov3-events-event-divider"></div><div class="ov3-events-event-location">${escapeHtml(ev.location)}</div>`
@@ -20602,7 +20812,7 @@ function _initOv3CalCard() {
   _fetchOv3CalEvents();
   // Refresh every 60 s
   if (_ov3CalRefreshTimer) clearInterval(_ov3CalRefreshTimer);
-  _ov3CalRefreshTimer = setInterval(_fetchOv3CalEvents, 60_000);
+  _ov3CalRefreshTimer = setInterval(() => { if (_activeOverview === 2 && !document.hidden) _fetchOv3CalEvents(); }, 60_000);
 }
 
 /* Refresh mini-card counts (called on state updates) */
@@ -20695,7 +20905,7 @@ function _refreshOv3Weather() {
   const tempEl = document.getElementById("ov3-wx-temp");
   if (tempEl) tempEl.textContent = attrs.temperature != null ? Math.round(attrs.temperature) + unit : "—";
   const descEl = document.getElementById("ov3-wx-desc");
-  if (descEl) descEl.textContent = state.replace(/-/g, " ");
+  if (descEl) descEl.textContent = _wxName(state);
   const hilo = document.getElementById("ov3-wx-hilo");
   if (hilo) {
     // Prefer the daily forecast cache (has templow); fallback to state attrs
@@ -20744,7 +20954,7 @@ function _refreshOv3Weather() {
       if (!iso) return "—";
       const d = new Date(iso);
       if (isNaN(d)) return "—";
-      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true, timeZone: sunCfg.timezone || "UTC" });
+      return d.toLocaleTimeString(getLocale(), { ..._timeOpts(), timeZone: sunCfg.timezone || "UTC" });
     };
     const riseD = sunCfg.sunrise ? haGetCached(sunCfg.sunrise) : null;
     const setD  = sunCfg.sunset  ? haGetCached(sunCfg.sunset)  : null;
@@ -21071,7 +21281,11 @@ function _buildOv3GardenCard() {
   for (let i = 0; i < plants.length; i += OV3_GARDEN_PLANTS_PER_PAGE) {
     pages.push(plants.slice(i, i + OV3_GARDEN_PLANTS_PER_PAGE));
   }
-  if (!pages.length) pages.push([]); // keep an empty page so the card still renders cleanly
+  if (!pages.length) {
+    pages.push([]);
+    const card = document.getElementById("ov3-garden-card"), g = CONFIG.controls.find(c => c.label === "Plants");
+    if (card && !g) card.style.visibility = "hidden";   // no plants and no irrigation: no empty green card
+  }
 
   scroll.innerHTML = pages.map((page, pi) => {
     const rows = [];
@@ -21188,28 +21402,8 @@ function _fetchOv3HourlyChart(unit) {
     const n = pts.length;
     const xs = pts.map((_, i) => padL + (i / (n - 1)) * chartW);
     const ys = temps.map(t => padTop + chartH - ((t - minT) / rangeT) * chartH);
-    function smoothPath(xArr, yArr) {
-      let d = `M ${xArr[0].toFixed(1)},${yArr[0].toFixed(1)}`;
-      for (let i = 0; i < xArr.length - 1; i++) {
-        const cpx = (xArr[i] + xArr[i + 1]) / 2;
-        d += ` C ${cpx.toFixed(1)},${yArr[i].toFixed(1)} ${cpx.toFixed(1)},${yArr[i + 1].toFixed(1)} ${xArr[i + 1].toFixed(1)},${yArr[i + 1].toFixed(1)}`;
-      }
-      return d;
-    }
     const linePath = smoothPath(xs, ys);
     const areaPath = linePath + ` L ${xs[n-1].toFixed(1)},${(H - padBot + 4).toFixed(1)} L ${xs[0].toFixed(1)},${(H - padBot + 4).toFixed(1)} Z`;
-    function tempColor(t) {
-      const stops = [{t:-10,r:59,g:130,b:246},{t:5,r:74,g:222,b:128},{t:15,r:250,g:204,b:21},{t:25,r:251,g:146,b:60},{t:35,r:239,g:68,b:68}];
-      if (t <= stops[0].t) return `rgb(${stops[0].r},${stops[0].g},${stops[0].b})`;
-      if (t >= stops[stops.length-1].t) { const s = stops[stops.length-1]; return `rgb(${s.r},${s.g},${s.b})`; }
-      for (let i = 0; i < stops.length - 1; i++) {
-        if (t >= stops[i].t && t <= stops[i+1].t) {
-          const pct = (t - stops[i].t) / (stops[i+1].t - stops[i].t);
-          return `rgb(${Math.round(stops[i].r+pct*(stops[i+1].r-stops[i].r))},${Math.round(stops[i].g+pct*(stops[i+1].g-stops[i].g))},${Math.round(stops[i].b+pct*(stops[i+1].b-stops[i].b))})`;
-        }
-      }
-      return `rgb(255,255,255)`;
-    }
     const lineSegments = xs.slice(0, -1).map((x1, i) => {
       const x2 = xs[i+1], y1 = ys[i], y2 = ys[i+1], cpx = (x1 + x2) / 2;
       return `<path d="M ${x1.toFixed(1)},${y1.toFixed(1)} C ${cpx.toFixed(1)},${y1.toFixed(1)} ${cpx.toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${tempColor((temps[i]+temps[i+1])/2)}" stroke-width="1.0" stroke-linecap="round"/>`;
@@ -21465,7 +21659,7 @@ const SETTINGS_DEFAULTS = {
   showDashboardName:   true,
   showClock:           true,
   clockFormat:         '24h',   // '24h' | '12h'
-  startupMode:         "overview1",
+  startupMode:         "last",       // "last" = the overview used last, or a screen
   memoriesSeconds:     20,      // Memories: seconds per photo (10, 20, 30 or 60)
   bgMode:              "vivid",  // "vivid" | "subtle" | "radiant"
   bgSource:            "themed", // "themed" | "picture"
@@ -21505,12 +21699,18 @@ const SETTINGS_DEFAULTS = {
 
 // _settings declared early near _activeTheme (required before applyThemeBg fires)
 
+/* A fresh copy every time: the lists and maps inside must never be changed in SETTINGS_DEFAULTS itself */
+function _settingsDefaults() { return { ...JSON.parse(JSON.stringify(SETTINGS_DEFAULTS)), startupV2: true }; }
 function loadSettings() {
   try {
     const stored = localStorage.getItem(SETTINGS_KEY);
-    _settings = stored ? { ...SETTINGS_DEFAULTS, ...JSON.parse(stored) } : { ...SETTINGS_DEFAULTS };
+    const saved = stored ? JSON.parse(stored) : {};
+    _settings = { ..._settingsDefaults(), ...saved };
+    // Until 5.6.0 "Overview 1" was only the unset default: the dashboard really returned to the overview used last.
+    if (!saved.startupV2 && _settings.startupMode === "overview1") _settings.startupMode = "last";
+    _settings.startupV2 = true;
   } catch(e) {
-    _settings = { ...SETTINGS_DEFAULTS };
+    _settings = _settingsDefaults();
   }
 }
 
@@ -21685,7 +21885,7 @@ const _SS_LAUNCHERS = {
   myday:         () => { openDailyView   && openDailyView();   },
   cameras:       () => { openCameras     && openCameras();     },
   thermostat:    () => { openThermostat  && openThermostat();  },
-  clock:         () => { openClock       && openClock();       },
+  clock:         () => { openClock       && openClock('analog'); },
   'clock-digital': () => { openClock    && openClock('digital'); },
   weather:       () => { openWeatherFS   && openWeatherFS();   },
   solar:         () => { openSolarFS     && openSolarFS();     },
@@ -21723,6 +21923,9 @@ function _closeTransientUI() {
   if (isOpen("settings-overlay") && typeof closeSettings === "function") closeSettings();
   if (isOpen("dashboards-hub-overlay") && typeof window.closeDashboardsHub === "function") window.closeDashboardsHub();
   if (isOpen("system-stats-overlay") && typeof window.closeSystemStats === "function") window.closeSystemStats();
+  closeHabitHistory(); closeMoodHistory();
+  if (document.getElementById("alarm-pin")?.classList.contains("show")) alarmPinCancel();
+  almCloseModal();
   if (typeof _closeLauncher === "function") _closeLauncher();
   if (typeof _ov3CloseModeLauncher === "function") _ov3CloseModeLauncher();
 }
@@ -21737,9 +21940,10 @@ function homieOpenScreen(name) {
   if (!isCar && !Object.prototype.hasOwnProperty.call(_SS_LAUNCHERS, name)) return false;
   if (isCar && !(typeof openCar === "function" && (typeof _carConfigured !== "function" || _carConfigured()))) return false;   // no car set up
   if (_ssActive) { _ssActive = false; clearTimeout(_ssRotateTimer); _ssRotateTimer = null; }
-  _closeTransientUI();
-  _ssCloseOverlaysExcept(_SCREEN_OVERLAY_IDS[name] || "");
-  if (isCar) openCar(); else _ssLaunchMode(name);
+  _quietly(() => {
+    _closeTransientUI();
+    if (isCar) { _ssCloseOverlaysExcept("car-overlay"); openCar(); } else _ssLaunchMode(name);
+  });
   _ssResetIdleTimer();
   return true;
 }
@@ -21752,7 +21956,11 @@ function _ssGetModes() {
 
 function _ssLaunchMode(key) {
   const fn = Object.prototype.hasOwnProperty.call(_SS_LAUNCHERS, key) ? _SS_LAUNCHERS[key] : null;
-  if (fn) fn();
+  if (!fn) return;
+  _quietly(() => {
+    _ssCloseOverlaysExcept(_SCREEN_OVERLAY_IDS[key] || "");   // the previous screen would stay on top
+    fn();
+  });
 }
 
 function _ssStart() {
@@ -21760,6 +21968,7 @@ function _ssStart() {
   _ssActive  = true;
   _ssModeIdx = 0;
   const modes = _ssGetModes();
+  _quietly(_closeTransientUI);
   _ssLaunchMode(modes[0]);
   _ssScheduleRotate();
 }
@@ -21786,8 +21995,11 @@ function _ssDismiss() {
   _ssActive = false;
   clearTimeout(_ssRotateTimer);
   _ssRotateTimer = null;
-  // Return to overview 1 on dismiss
-  if (typeof switchOverview === "function") switchOverview(0);
+  // Return to overview 1 on dismiss (or the first overview that is switched on)
+  _quietly(() => {
+    _ssCloseOverlaysExcept("");
+    if (typeof switchOverview === "function") switchOverview(_ovEnabledIndices()[0] ?? 0);
+  });
   _ssResetIdleTimer();
 }
 
@@ -21799,8 +22011,20 @@ function _ssResetIdleTimer() {
   _ssIdleTimer = setTimeout(_ssStart, ms);
 }
 
-function _ssOnActivity() {
+/* The touch that ends the screensaver must not also press what appears under the finger */
+const _TAP_EVENTS = ["pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click"];
+function _swallowTap() {
+  const stop = ev => { ev.stopPropagation(); if (ev.type === "click") { ev.preventDefault(); setTimeout(end, 0); } };
+  const end = () => { _TAP_EVENTS.forEach(t => window.removeEventListener(t, stop, true)); window.removeEventListener("pointerdown", end, true); };
+  _TAP_EVENTS.forEach(t => window.addEventListener(t, stop, true));
+  window.addEventListener("pointerdown", end, true);   // the next touch works normally again
+  window.addEventListener("pointerup", () => setTimeout(end, 500), { capture: true, once: true });   // a swipe has no click
+  window.addEventListener("pointercancel", end, { capture: true, once: true });
+}
+function _ssOnActivity(ev) {
   if (_ssActive) {
+    if (ev && ev.type === "pointerdown") { ev.stopPropagation(); _swallowTap(); }
+    if (ev && ev.type === "keydown") { ev.stopPropagation(); ev.preventDefault(); }
     _ssDismiss();
     return;
   }
@@ -21810,7 +22034,7 @@ function _ssOnActivity() {
 // Listen for any user interaction to reset / dismiss
 (function _ssAttachListeners() {
   const events = ["pointerdown", "pointermove", "keydown", "wheel"];
-  events.forEach(type => document.addEventListener(type, _ssOnActivity, { passive: true, capture: true }));
+  events.forEach(type => document.addEventListener(type, _ssOnActivity, { passive: type !== "keydown", capture: true }));
 })();
 
 function applyScreensaverSetting(key, value) {
@@ -21945,7 +22169,7 @@ function openSettings() {
   syncChk("st-clock",      _settings.showClock);
   const clockFmtEl = document.getElementById("st-clock-format");
   if (clockFmtEl) clockFmtEl.checked = _settings.clockFormat === '12h';
-  const startupEl = document.querySelector(`input[name="startupMode"][value="${_settings.startupMode || 'overview1'}"]`);
+  const startupEl = document.querySelector(`input[name="startupMode"][value="${_settings.startupMode || 'last'}"]`);
   if (startupEl) startupEl.checked = true;
   _syncEnabledOverviewInputs(_ovGetEnabled());
 
@@ -22140,8 +22364,9 @@ function toggleSettingsSection(titleEl) {
 }
 
 function resetSettings() {
-  _settings = { ...SETTINGS_DEFAULTS };
+  _settings = _settingsDefaults();
   saveSettings();
+  applyTheme("gold");   // the theme is stored on its own
   applyAllSettings();
   openSettings(); // re-sync toggles
 }
@@ -22172,7 +22397,7 @@ function _disarmReset(btn) {
 /* ─── ANALOG CLOCK OVERLAY ──────────────────────────────────────────────── */
 (function() {
   let _acOpen        = false;
-  let _acRaf         = null;
+  let _acTimer         = null;
   let _acCalInterval = null;
 
   /* Build the static tick marks once on first open */
@@ -22204,19 +22429,7 @@ function _disarmReset(btn) {
     const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     if (!accent) return;
     const hrG   = document.getElementById("ac-ticks-hr");
-    const secEl = document.getElementById("ac-hand-sec");
-    const capRing = document.querySelector("#ac-svg circle[stroke]");
-    const capDot  = document.getElementById("ac-centre-dot");
     if (hrG)     hrG.setAttribute("stroke", accent);
-    if (secEl)   secEl.setAttribute("stroke", accent);
-    if (capDot)  capDot.setAttribute("fill", accent);
-    // The ring circle is the one with stroke — select it specifically
-    const circles = document.querySelectorAll("#ac-svg circle");
-    circles.forEach(c => {
-      if (c.getAttribute("stroke") && c.getAttribute("stroke") !== "none" && c.id !== "ac-centre-dot") {
-        c.setAttribute("stroke", accent);
-      }
-    });
   }
 
   /* Render diamond hand as a polygon */
@@ -22256,7 +22469,7 @@ function _disarmReset(btn) {
       const results = await Promise.all(requests);
       const today = new Date();
       const count = results.flat().filter(ev => {
-        return _isSameDay(_parseEventDate(ev), today);
+        return _eventOnDay(ev, today);
       }).length;
       const calEl   = document.getElementById("ac-cal-count");
       if (calEl)  calEl.textContent  = count;
@@ -22274,43 +22487,43 @@ function _disarmReset(btn) {
         const d = haGetCached(n.entity);
         return d && d.state === "on";
       }).length;
-      notifEl.textContent = active;
+      safeText("ac-notif-count", active);
     }
   }
 
+  /* The second hand is its own layer, turned by one endless animation that the graphics chip runs. Everything else on the
+     clock changes at most once a second, so nothing is redrawn on every frame. */
+  let _acSlide = 0, _acSweep = null, _acSweepSteps = null;
+  function _acSyncSweep(now) {
+    const el = document.getElementById("ac-sec-layer");
+    if (!el || !el.animate) return;
+    const steps = document.documentElement.classList.contains("perf-lite") || document.body.classList.contains("perf-lite")
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!_acSweep || steps !== _acSweepSteps) {
+      _acSweep?.cancel();
+      _acSweepSteps = steps;
+      _acSweep = el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+        { duration: 60000, iterations: Infinity, easing: steps ? "steps(60, end)" : "linear" });
+    }
+    const want = now.getSeconds() * 1000 + now.getMilliseconds(), have = (_acSweep.currentTime || 0) % 60000;
+    const off = Math.abs(want - have);
+    if (Math.min(off, 60000 - off) > 120) _acSweep.currentTime = want;   // only when it drifted (sleep, clock change)
+    if (_acSweep.playState !== "running") _acSweep.play();
+  }
+
   function _acTick() {
+    clearTimeout(_acTimer);
     if (!_acOpen) return;
     const now = new Date();
-    const h   = now.getHours() % 12;
-    const m   = now.getMinutes();
-    const s   = now.getSeconds();
-    const ms  = now.getMilliseconds();
-    const secDeg = (s + ms / 1000) * 6;
-    const minDeg = (m + (s + ms / 1000) / 60) * 6;
-    const hrDeg  = (h + m / 60) * 30;
-    const cx = 200, cy = 200;
-
-    _setDiamondHand("ac-hand-hr",  cx, cy, hrDeg,  100, 10, 22);
-    _setDiamondHand("ac-hand-min", cx, cy, minDeg, 148,  7, 18);
-
-    const sEl = document.getElementById("ac-hand-sec");
-    if (sEl) {
-      const sRad = (secDeg - 90) * Math.PI / 180;
-      sEl.setAttribute("x1", cx - Math.cos(sRad) * 30);
-      sEl.setAttribute("y1", cy - Math.sin(sRad) * 30);
-      sEl.setAttribute("x2", cx + Math.cos(sRad) * 158);
-      sEl.setAttribute("y2", cy + Math.sin(sRad) * 158);
+    if (_acSlide === 0) {
+      const m = now.getMinutes(), s = now.getSeconds();
+      _setDiamondHand("ac-hand-hr",  200, 200, (now.getHours() % 12 + m / 60) * 30, 100, 10, 22);
+      _setDiamondHand("ac-hand-min", 200, 200, (m + s / 60) * 6, 148,  7, 18);
+      safeText("ac-date", fmtWeekdayShort(now) + " " + now.getDate());
+      _acSyncSweep(now);
     }
-
-    const dateEl = document.getElementById("ac-date");
-    if (dateEl) {
-      dateEl.textContent = fmtWeekdayShort(now) + " " + now.getDate();
-    }
-
-    // Refresh stats once per second (on the seconds boundary)
-    if (ms < 80) _acRefreshNotifCount();
-
-    _acRaf = requestAnimationFrame(_acTick);
+    _acRefreshNotifCount();
+    _acTimer = setTimeout(_acTick, 1005 - now.getMilliseconds());
   }
 
   /* Replace SVG <line> elements with <polygon> for diamond hands on first build */
@@ -22326,7 +22539,7 @@ function _disarmReset(btn) {
     });
   }
 
-  window.openClock = function() {
+  window.openClock = function(mode) {   // "analog", "digital", or nothing: the face that was used last
     haptic("light");
     _closeLauncher && _closeLauncher();
     _acBuild();
@@ -22339,25 +22552,26 @@ function _disarmReset(btn) {
     _acCalInterval = setInterval(_acFetchAndUpdateCalCount, 60000);
     _acOpen = true;
     document.getElementById("clock-overlay").classList.add("open");
-    cancelAnimationFrame(_acRaf);
+    if (mode === "digital" || mode === "analog") acGoToSlide(mode === "digital" ? 1 : 0, true);
+    else if (_acSlide === 1) _fcInit();
     _acTick();
     window._showSwipeDownHint?.();
   };
 
   // Expose for use outside the clock (e.g. ov3 cards)
-  window._refreshCalCount   = _acFetchAndUpdateCalCount;
+  window._refreshCalCount   = () => { if (_acOpen) _acFetchAndUpdateCalCount(); };
   window._refreshNotifCount = _acRefreshNotifCount;
 
-  // Calendar is fetched on HA ready (see auth_ok handler) and every 60s thereafter.
+  // The calendar count is only shown on the clock, so it is fetched while the clock is open.
   // Notification count is driven by _refreshOv3 on every poll cycle.
   // IDs stored so they can be cleared on a future cleanup path (avoids accumulation on reload).
-  window._acGlobalCalInterval   = setInterval(_acFetchAndUpdateCalCount, 60000);
   window._acGlobalNotifInterval = setInterval(_acRefreshNotifCount, 15000);
 
   window.closeClock = function() {
     haptic("light");
     _acOpen = false;
-    cancelAnimationFrame(_acRaf);
+    clearTimeout(_acTimer);
+    _acSweep?.cancel(); _acSweep = null;
     clearInterval(_acCalInterval);
     clearInterval(_fcInterval);
     document.getElementById("clock-overlay").classList.remove("open");
@@ -22427,7 +22641,8 @@ function _disarmReset(btn) {
 
     // Date — right side: "THU 9"
     const dateEl = document.getElementById("fc-date-str");
-    if (dateEl) dateEl.textContent = fmtWeekdayShort(now) + " " + now.getDate();
+    const put = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };   // write only what changed
+    put(dateEl, fmtWeekdayShort(now) + " " + now.getDate());
 
     // Weather — mirror from live weather elements already populated by the dashboard
     const tempEl  = document.getElementById("fc-temp");
@@ -22437,18 +22652,17 @@ function _disarmReset(btn) {
 
     // Temperature — ac-wx-temp is kept up to date by refreshWeather()
     const tempSrc = document.getElementById("ac-wx-temp");
-    if (tempEl && tempSrc) tempEl.textContent = tempSrc.textContent.trim() || "—";
+    if (tempSrc) put(tempEl, tempSrc.textContent.trim() || "—");
 
     // Weather description as the label
     const descSrc = document.getElementById("ac-wx-desc");
-    if (labelEl && descSrc) labelEl.textContent = descSrc.textContent.trim() || "Weather";
+    if (descSrc) put(labelEl, descSrc.textContent.trim() || "Weather");
 
     // Weather icon — clone the SVG/emoji from the top-bar weather icon
     if (iconEl) {
       const srcIcon = document.getElementById("ac-wx-icon");
-      if (srcIcon && srcIcon.innerHTML.trim()) {
-        iconEl.innerHTML = srcIcon.innerHTML;
-      }
+      const html = srcIcon ? srcIcon.innerHTML : "";
+      if (html.trim() && iconEl._src !== html) { iconEl._src = html; iconEl.innerHTML = html; }
     }
 
     // Mirror calendar + notification counts from the analog clock elements
@@ -22456,8 +22670,8 @@ function _disarmReset(btn) {
     const fcNotif = document.getElementById("fc-notif-count");
     const acCal   = document.getElementById("ac-cal-count");
     const acNotif = document.getElementById("ac-notif-count");
-    if (fcCal   && acCal)   fcCal.textContent   = acCal.textContent;
-    if (fcNotif && acNotif) fcNotif.textContent  = acNotif.textContent;
+    if (acCal)   put(fcCal, acCal.textContent);
+    if (acNotif) put(fcNotif, acNotif.textContent);
   }
 
   function _fcInit() {
@@ -22482,12 +22696,17 @@ function _disarmReset(btn) {
   }
 
   /* ─── CAROUSEL HELPERS ─────────────────────────────────────────────────── */
-  window.acGoToSlide = function(index) {
+  function _acShowSlide(index) {   // only the face that is showing keeps running
+    _acSlide = index;
+    _acUpdateDots(index);
+    if (index === 1) { _acSweep?.pause(); _fcInit(); }
+    else { clearInterval(_fcInterval); _acTick(); }
+  }
+  window.acGoToSlide = function(index, instant) {
     const carousel = document.getElementById("ac-carousel");
     if (!carousel) return;
-    carousel.scrollTo({ left: index * carousel.offsetWidth, behavior: "smooth" });
-    _acUpdateDots(index);
-    if (index === 1) _fcInit();
+    carousel.scrollTo({ left: index * carousel.offsetWidth, behavior: instant ? "instant" : "smooth" });
+    _acShowSlide(index);
   };
 
   function _acUpdateDots(index) {
@@ -22501,9 +22720,9 @@ function _disarmReset(btn) {
       const carousel = document.getElementById("ac-carousel");
       if (!carousel) return;
       carousel.addEventListener("scroll", () => {
+        if (!_acOpen || !carousel.offsetWidth) return;
         const idx = Math.round(carousel.scrollLeft / carousel.offsetWidth);
-        _acUpdateDots(idx);
-        if (idx === 1 && _acOpen) _fcInit();
+        if (idx !== _acSlide) _acShowSlide(idx);
       }, { passive: true });
     }
     if (document.readyState === "loading") {
@@ -22766,7 +22985,7 @@ function _calNorm(ev, src) {
   return { src, title: ev.summary || "Untitled", start: _parseEventDate(ev), end, allDay: !ev.start.dateTime };
 }
 function _calTime(e) {
-  return e.allDay ? "" : e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  return e.allDay ? "" : e.start.toLocaleTimeString(getLocale(), _timeOpts());
 }
 function _calDayMap() {
   const map = new Map();
@@ -22775,7 +22994,11 @@ function _calDayMap() {
     const days = [];
     if (e.allDay && e.end && e.end > e.start) {
       for (let d = new Date(e.start); d < e.end && days.length < 62; d.setDate(d.getDate() + 1)) days.push(new Date(d));
-    } else days.push(_calDay0(e.start));
+    } else {
+      days.push(_calDay0(e.start));
+      // past midnight or over several days: on every day it covers
+      if (e.end) for (let d = _calDay0(e.start); days.length < 62;) { d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); if (d >= e.end) break; days.push(d); }
+    }
     days.forEach(d => { const k = _calKey(d); if (!map.has(k)) map.set(k, []); map.get(k).push(e); });
   });
   map.forEach(a => a.sort((x, y) => x.start - y.start));
@@ -22808,9 +23031,9 @@ function _calRender() {
   if (!_calMonth) return;
   const srcs = _calSources(), map = _calDayMap();
   const today = _calDay0(new Date());
-  document.getElementById("cal-title").textContent = _calMonth.toLocaleDateString([], { month: "long", year: "numeric" });
+  document.getElementById("cal-title").textContent = _calMonth.toLocaleDateString(getLocale(), { month: "long", year: "numeric" });
   document.getElementById("cal-wk").innerHTML = Array.from({ length: 7 }, (_, i) =>
-    `<div ${i > 4 ? 'style="color:var(--accent-hi)"' : ""}>${new Date(2024, 0, 1 + i).toLocaleDateString([], { weekday: "short" })}</div>`).join("");
+    `<div ${i > 4 ? 'style="color:var(--accent-hi)"' : ""}>${new Date(2024, 0, 1 + i).toLocaleDateString(getLocale(), { weekday: "short" })}</div>`).join("");
   document.getElementById("cal-chips").innerHTML = srcs.map((s, i) =>
     `<button class="cal-chip ${_calHidden.has(s.entity) ? "off" : ""}" onclick="calToggle(${i})" aria-pressed="${!_calHidden.has(s.entity)}" style="background:${s.color}2e;border-color:${s.color}99"><i class="cal-dot" style="background:${s.color}"></i>${escapeHtml(s.label)}</button>`).join("");
 
@@ -22847,14 +23070,14 @@ function _calRenderCount(target, vertical) {
   const n = _calNext;
   if (!n) { el.style.background = ""; el.style.borderColor = ""; el.innerHTML = `<div><div class="cal-lbl">Next event</div><div class="cal-big" style="font-size:22px">Nothing upcoming</div></div>`; return; }
   const days = Math.round((_calDay0(n.start) - _calDay0(new Date())) / 864e5);
-  const big = days <= 0 ? "Today" : days === 1 ? "Tomorrow" : days + " days";
+  const big = days <= 0 ? fmtToday() : days === 1 ? fmtTomorrow() : days + " days";
   const t = _calTime(n);
   el.style.background = `linear-gradient(135deg,${n.src.color}55,${n.src.color}14 75%),#0f1214`;
   el.style.borderColor = n.src.color + "88";
   const a1 = vertical ? " " : "<br>", a2 = vertical ? " · " : "<br>";
   el.innerHTML = `<div style="min-width:0"><div class="cal-lbl">Next event</div><div class="cal-big" style="color:${n.src.color}">${big}</div>
     <div style="font-size:13px;margin-top:2px;color:${n.src.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(n.title)} · ${escapeHtml(n.src.label)}</div></div>
-    <div class="cal-when">${n.start.toLocaleDateString([], { weekday: "long" })}${a1}${n.start.toLocaleDateString([], { day: "numeric", month: "long" })}${t ? a2 + t : ""}</div>`;
+    <div class="cal-when">${n.start.toLocaleDateString(getLocale(), { weekday: "long" })}${a1}${n.start.toLocaleDateString(getLocale(), { day: "numeric", month: "long" })}${t ? a2 + t : ""}</div>`;
 }
 
 function _calPaint(srcs) {
@@ -22878,10 +23101,10 @@ function _calApplyView() {
   const t = document.getElementById("cal-title");
   if (v === "week") {
     const a = _calWeekStart(_calSel), b = new Date(a); b.setDate(a.getDate() + 6);
-    const f = d => d.toLocaleDateString([], { day: "numeric", month: "short" });
+    const f = d => d.toLocaleDateString(getLocale(), { day: "numeric", month: "short" });
     t.textContent = f(a) + " – " + f(b);
   } else if (v === "agenda") t.textContent = "Coming up";
-  else t.textContent = _calMonth.toLocaleDateString([], { month: "long", year: "numeric" });
+  else t.textContent = _calMonth.toLocaleDateString(getLocale(), { month: "long", year: "numeric" });
 }
 function _calRowHtml(e) {
   return `<div class="cal-row" style="background:${e.src.color}1f"><span class="t">${e.allDay ? _localeWord("allDay") : _calTime(e)}</span><i class="cal-dot" style="background:${e.src.color}"></i><span class="n">${escapeHtml(e.title)}</span><span class="g">${escapeHtml(e.src.label)}</span></div>`;
@@ -22894,7 +23117,7 @@ function _calRenderAgendaView(map, today) {
     const evs = map.get(_calKey(d));
     if (!evs || !evs.length) continue;
     n++;
-    out += `<div class="cal-lbl" style="margin:16px 0 2px;${+d === +today ? "color:var(--accent-hi)" : ""}">${+d === +today ? "Today · " : ""}${d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}</div>${evs.map(_calRowHtml).join("")}`;
+    out += `<div class="cal-lbl" style="margin:16px 0 2px;${+d === +today ? "color:var(--accent-hi)" : ""}">${+d === +today ? fmtToday() + " · " : ""}${d.toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" })}</div>${evs.map(_calRowHtml).join("")}`;
   }
   // mini month
   const gs = _calGridStart(_calMonth);
@@ -22908,7 +23131,7 @@ function _calRenderAgendaView(map, today) {
     const cls = (d.getMonth() !== _calMonth.getMonth() ? "o " : "") + (+d === +today ? "t " : "") + (+d === +_calSel ? "sel" : "");
     mm += `<button class="${cls}" onclick="calPick(${d.getTime()})">${d.getDate()}<u style="background:${e0 ? e0.src.color : "transparent"}"></u></button>`;
   }
-  const wkh = Array.from({ length: 7 }, (_, i) => `<div class="cal-lbl" style="text-align:center;padding:0">${new Date(2024, 0, 1 + i).toLocaleDateString([], { weekday: "narrow" })}</div>`).join("");
+  const wkh = Array.from({ length: 7 }, (_, i) => `<div class="cal-lbl" style="text-align:center;padding:0">${new Date(2024, 0, 1 + i).toLocaleDateString(getLocale(), { weekday: "narrow" })}</div>`).join("");
   // dinners this week
   const ws = _calWeekStart(_calSel);
   const dn = Array.from({ length: 7 }, (_, i) => {
@@ -22916,14 +23139,14 @@ function _calRenderAgendaView(map, today) {
     const ev = (map.get(_calKey(d)) || []).find(e => e.src.meal && _mealSlotFor(e.title, e.allDay ? 12 : e.start.getHours()) === "dinner");
     const name = ev ? ev.title.replace(/^dinner\s*[:\-–·]?\s*/i, "") : "";
     const c = ev ? ev.src.color : "#fff";
-    return `<div style="text-align:center;min-width:0"><div class="cal-lbl" style="padding:0">${d.toLocaleDateString([], { weekday: "narrow" })}</div>` +
+    return `<div style="text-align:center;min-width:0"><div class="cal-lbl" style="padding:0">${d.toLocaleDateString(getLocale(), { weekday: "narrow" })}</div>` +
       (ev ? `<i class="cal-p" title="${escapeHtml(name)}" style="color:${c};background:${c}40;font-size:10px;padding:3px 2px">${escapeHtml(name)}</i>` : `<i class="cal-p" style="color:rgba(255,255,255,.4)">–</i>`) + `</div>`;
   }).join("");
   document.getElementById("cal-agv").innerHTML =
     `<div class="cal-aglist">${out || '<div class="cal-lbl" style="margin-top:16px">Nothing planned</div>'}</div>
      <div class="cal-agside">
        <div class="cal-card cal-count v" id="cal-count2"></div>
-       <div class="cal-card"><div style="font-size:18px;font-weight:300;margin-bottom:8px">${_calMonth.toLocaleDateString([], { month: "long" })}</div><div class="cal-mm" style="margin-bottom:4px">${wkh}</div><div class="cal-mm">${mm}</div></div>
+       <div class="cal-card"><div style="font-size:18px;font-weight:300;margin-bottom:8px">${_calMonth.toLocaleDateString(getLocale(), { month: "long" })}</div><div class="cal-mm" style="margin-bottom:4px">${wkh}</div><div class="cal-mm">${mm}</div></div>
        <div class="cal-card"><div class="cal-lbl" style="margin-bottom:8px">Dinners this week</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${dn}</div></div>
      </div>`;
   _calRenderCount(document.getElementById("cal-count2"), true);
@@ -22935,16 +23158,18 @@ function _calRenderWeek(map, today) {
   let h0 = 7, h1 = 22;
   days.forEach((d, i) => (map.get(_calKey(d)) || []).forEach(e => {
     if (e.allDay || e.src.meal) { allBy[i].push(e); return; }
-    const sH = e.start.getHours() + e.start.getMinutes() / 60;
-    let eH = e.end ? Math.min(24, (e.end - d) / 36e5) : sH + 1;
-    if (eH <= sH) eH = sH + 1;
-    e._sH = sH; e._eH = eH; timed[i].push(e);
+    // Clock hours, so the days on which the clocks change are right too
+    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), clock = t => t.getHours() + t.getMinutes() / 60;
+    const sH = e.start < d ? 0 : clock(e.start);
+    let eH = !e.end ? sH + 1 : e.end >= next ? 24 : clock(e.end);
+    if (eH <= sH) eH = Math.min(24, sH + 1);
+    timed[i].push({ ...e, _sH: sH, _eH: eH });
     h0 = Math.min(h0, Math.floor(sH)); h1 = Math.max(h1, Math.ceil(eH));
   }));
   const pill = e => `<i class="cal-p" style="color:${e.src.color};background:${e.src.color}40">${escapeHtml(e.title)}</i>`;
-  const head = `<div class="cal-wh"><div></div>${days.map(d => `<div class="cal-wd ${+d === +today ? "t" : ""}"><span>${d.toLocaleDateString([], { weekday: "short" })}</span><b>${d.getDate()}</b></div>`).join("")}</div>`;
+  const head = `<div class="cal-wh"><div></div>${days.map(d => `<div class="cal-wd ${+d === +today ? "t" : ""}"><span>${d.toLocaleDateString(getLocale(), { weekday: "short" })}</span><b>${d.getDate()}</b></div>`).join("")}</div>`;
   const strip = `<div class="cal-ws"><div class="cal-lbl">All day</div>${allBy.map(a => `<div style="min-width:0;padding:0 3px">${a.map(pill).join("")}</div>`).join("")}</div>`;
-  const hours = Array.from({ length: h1 - h0 }, (_, k) => `<div style="height:${HH}px">${String(h0 + k).padStart(2, "0")}:00</div>`).join("");
+  const hours = Array.from({ length: h1 - h0 }, (_, k) => `<div style="height:${HH}px">${new Date(2024, 0, 1, h0 + k).toLocaleTimeString(getLocale(), _timeOpts())}</div>`).join("");
   const now = new Date(), nowH = now.getHours() + now.getMinutes() / 60;
   const cols = days.map((d, i) => {
     const lanes = [];
@@ -22967,18 +23192,22 @@ function _calRenderWeek(map, today) {
 function calView(v) {
   haptic("light");
   _calView = v; _calWkKeep = false;
+  if (v !== "month" && !_calPicked && (_calSel.getMonth() !== _calMonth.getMonth() || _calSel.getFullYear() !== _calMonth.getFullYear())) _calSel = new Date(_calMonth);   // stay in the month that was showing
   if (v === "month") _calMonth = new Date(_calSel.getFullYear(), _calSel.getMonth(), 1);
   _calRender(); _calLoad();
 }
 function calShift(n) {
   haptic("light");
+  _calPicked = false;
   if (_calView === "month") _calMonth = new Date(_calMonth.getFullYear(), _calMonth.getMonth() + n, 1);
   else { const d = new Date(_calSel); d.setDate(d.getDate() + 7 * n); _calSel = _calDay0(d); _calMonth = new Date(d.getFullYear(), d.getMonth(), 1); _calWkKeep = false; }
   _calRender(); _calLoad();
 }
 function calToday() { haptic("light"); _calWkKeep = false; const n = _calDay0(new Date()); _calSel = n; _calMonth = new Date(n.getFullYear(), n.getMonth(), 1); _calRender(); _calLoad(); }
+let _calPicked = false;   // a day was tapped in the month that is showing (it can belong to the next month)
 function calPick(ts) {
   haptic("light");
+  _calPicked = true;
   _calSel = _calDay0(new Date(ts));
   if (_calView === "agenda") { _calMonth = new Date(_calSel.getFullYear(), _calSel.getMonth(), 1); _calRender(); _calLoad(); return; }
   _calRender();
@@ -22993,7 +23222,7 @@ async function openCalendarView() {
   if (typeof _closeLauncher === "function") _closeLauncher();
   const n = _calDay0(new Date());
   _calSel = n; _calMonth = new Date(n.getFullYear(), n.getMonth(), 1);
-  _calView = "month"; _calWkKeep = false;
+  _calView = "month"; _calWkKeep = false; _calPicked = false;
   document.getElementById("cal-overlay").classList.add("open");
   window._showSwipeDownHint?.();
   _calRender();
@@ -23611,12 +23840,14 @@ function closeCalendarView() {
           </foreignObject>
           <line id="ac-hand-hr"  x1="200" y1="200" x2="200" y2="200" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
           <line id="ac-hand-min" x1="200" y1="200" x2="200" y2="200" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-          <line id="ac-hand-sec" x1="200" y1="200" x2="200" y2="200" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
-          <circle cx="200" cy="200" r="5" fill="#111" stroke="var(--accent)" stroke-width="1.5"/>
-          <circle id="ac-centre-dot" cx="200" cy="200" r="2.5" fill="var(--accent)"/>
           <foreignObject x="100" y="324" width="200" height="28">
             <div xmlns="http://www.w3.org/1999/xhtml" class="ac-inner-date" id="ac-date">SUN 28</div>
           </foreignObject>
+        </svg>
+        <svg class="ac-sec-layer" id="ac-sec-layer" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line id="ac-hand-sec" x1="200" y1="230" x2="200" y2="42"/>
+          <circle cx="200" cy="200" r="5" class="ac-cap"/>
+          <circle cx="200" cy="200" r="2.5" class="ac-cap-dot"/>
         </svg>
       </div>
     </div>
@@ -23748,7 +23979,7 @@ function closeCalendarView() {
     <span class="settings-cat-header-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
     <div>
       <div class="settings-cat-header-title">Appearance</div>
-      <div class="settings-cat-header-subtitle">Theme, background, fonts, and language</div>
+      <div class="settings-cat-header-subtitle">Theme, background and fonts</div>
     </div>
   </div>
 <div class="settings-section-title" onclick="toggleSettingsSection(this)">
@@ -24071,6 +24302,13 @@ function closeCalendarView() {
     </div>
     <div class="settings-section-body">
     <div class="startup-mode-list">
+      <label class="startup-mode-option" onclick="applySetting('startupMode','last')">
+        <input type="radio" name="startupMode" value="last" id="sm-last">
+        <span class="startup-mode-label">Last used overview</span>
+        <span class="startup-mode-check">
+          <svg width="10" height="10" aria-hidden="true"><use href="#icon-check"/></svg>
+        </span>
+      </label>
       <label class="startup-mode-option" onclick="applySetting('startupMode','overview1')">
         <input type="radio" name="startupMode" value="overview1" id="sm-overview1">
         <span class="startup-mode-label">Overview 1</span>
@@ -24553,7 +24791,7 @@ function closeCalendarView() {
   <div class="settings-about-card settings-about-danger">
     <div>
       <div class="settings-about-danger-title">Reset to defaults</div>
-      <div class="settings-about-danger-subtitle">Restores every setting on this page. Doesn't affect your rooms or devices.</div>
+      <div class="settings-about-danger-subtitle">Restores all Settings on this tablet (theme, layout, screens, behavior and the device name). Your setup (rooms, devices, entities) is not affected.</div>
     </div>
     <button class="settings-reset" onclick="confirmResetSettings(this)">Reset</button>
   </div>
@@ -24574,7 +24812,7 @@ function closeCalendarView() {
   (function() {
     let idx = 0;
     try { idx = parseInt(localStorage.getItem("ov_screen") || "0", 10); } catch {}
-    document.querySelectorAll(".page-dot").forEach((el, i) => el.classList.toggle("active", i === idx));
+    document.querySelectorAll(".page-dots .page-dot").forEach((el, i) => el.classList.toggle("active", i === idx));
     // The main script runs before these dots exist, so its first pass at hiding
     // disabled Overview dots finds nothing. Re-apply now that they are in the DOM.
     try { if (typeof _applyEnabledOverviews === "function") _applyEnabledOverviews(); } catch (e) {}
@@ -25106,6 +25344,9 @@ function closeCalendarView() {
     return svgHtml.replace(/width="16"/, 'width="20"').replace(/height="16"/, 'height="20"');
   }
 
+  /* Tiles press the original launcher button instead of copying its onclick text */
+  window._hubRun = function (id) { document.getElementById(id)?.click(); _closeLauncher(); };
+
   function _hubToggleFavorite(id) {
     if (!Array.isArray(_settings.favoriteDashboards)) _settings.favoriteDashboards = [];
     const idx = _settings.favoriteDashboards.indexOf(id);
@@ -25144,14 +25385,13 @@ function closeCalendarView() {
             const id = btn.id;
             const label = btn.getAttribute("title") || btn.querySelector(".launcher-label")?.textContent || "";
             const svg = _hubBiggerIcon(btn.querySelector("svg")?.outerHTML || "");
-            const onclickAttr = (btn.getAttribute("onclick") || "").replace(/"/g, "&quot;");
             const isFav = favorites.includes(id);
             return `
               <div class="hub-tile" style="--tile-color:${color}">
                 <div class="hub-star ${isFav ? 'active' : ''}" onclick="event.stopPropagation();_hubToggleFavorite('${id}')">
                   <svg viewBox="0 0 24 24">${HUB_STAR_PATH}</svg>
                 </div>
-                <div class="hub-tile-body" onclick="${onclickAttr};_closeLauncher();">
+                <div class="hub-tile-body" onclick="_hubRun('${escapeHtml(id)}')">
                   <div class="hub-tile-icon">${svg}</div>
                   <div class="hub-tile-label">${escapeHtml(label)}</div>
                 </div>
@@ -25228,9 +25468,8 @@ function closeCalendarView() {
       const btn = byId[id];
       const meta = HUB_TILE_META[id] || { color: "#b8965c" };
       const svg = _hubBiggerIcon(btn.querySelector("svg")?.outerHTML || "").replace(/width="20"/, 'width="18"').replace(/height="20"/, 'height="18"');
-      const onclickAttr = (btn.getAttribute("onclick") || "").replace(/"/g, "&quot;");
-      const label = (btn.getAttribute("title") || "").replace(/"/g, "&quot;");
-      return `<div class="fav-pop-icon" style="--c:${meta.color}" title="${label}" onclick="${onclickAttr};_closeLauncher();">${svg}</div>`;
+      const label = escapeHtml(btn.getAttribute("title") || "");
+      return `<div class="fav-pop-icon" style="--c:${meta.color}" title="${label}" onclick="_hubRun('${escapeHtml(id)}')">${svg}</div>`;
     };
 
     pop.innerHTML = rows.map(ids => `<div class="fav-pop-row">${ids.map(_favIconHTML).join("")}</div>`).join("");
@@ -25499,6 +25738,8 @@ function closeCalendarView() {
           } else if (ev.type === "update" && ev.domain) {
             // A single key finished its (async) health check after the
             // initial snapshot; merge it in.
+            const badKey = (k) => k === "__proto__" || k === "constructor" || k === "prototype";
+            if (badKey(ev.domain) || badKey(ev.key)) return;
             if (!results.systemHealth) results.systemHealth = {};
             if (!results.systemHealth[ev.domain]) results.systemHealth[ev.domain] = { info: {} };
             if (!results.systemHealth[ev.domain].info) results.systemHealth[ev.domain].info = {};
@@ -26794,9 +27035,11 @@ function closeCalendarView() {
       })
       .then(r => r.ok ? r.blob() : Promise.reject(r.status))
       .then(blob => {
+        if (!_doorbellSnapshotInterval) return;   // closed in the meantime
         const newUrl = URL.createObjectURL(blob);
         const buf = new Image();
         buf.onload = () => {
+          if (!_doorbellSnapshotInterval) { URL.revokeObjectURL(newUrl); return; }
           const oldUrl = feed.src;
           feed.src = newUrl;
           feed.classList.add("loaded");
@@ -26835,6 +27078,7 @@ function closeCalendarView() {
     // Stop stream and snapshot polling
     if (window._doorbellLive) { window._doorbellLive.stop(); window._doorbellLive = null; }
     const feed = document.getElementById("doorbell-feed");
+    if (feed.src.startsWith("blob:")) URL.revokeObjectURL(feed.src);
     feed.src = "";
     clearInterval(_doorbellSnapshotInterval);
     _doorbellSnapshotInterval = null;
@@ -26848,6 +27092,6 @@ function closeCalendarView() {
 })();
 </script>
 
-<script src="car.js?v=5.5.1"></script>
+<script src="car.js?v=5.6.0"></script>
 </body>
 </html>

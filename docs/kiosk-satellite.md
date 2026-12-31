@@ -55,7 +55,7 @@ Add `?screen=` to the dashboard address to open one screen straight away, for ex
 
 For `<HA_URL>` use the address you normally open Home Assistant with, for example `http://192.168.1.20:8123`. The path `/homie-dashboard` is always the same, whatever you called the sidebar item.
 
-The names are the same as the **Startup screen** options:
+The names match the **Startup screen** options (except *Last used overview*, which has no link):
 
 | Name | Opens |
 |---|---|
@@ -74,7 +74,7 @@ The names are the same as the **Startup screen** options:
 | `pet` | Pet |
 | `car` | Car (only when a car is set up) |
 
-- A link only affects that visit. Your saved Startup screen is not changed, and reloading the page without the link returns to it.
+- A link only affects that visit. Your saved Startup screen is not changed, and reloading the page without the link returns to it. With the default, *Last used overview*, an `overview` link does become the last used one.
 - If the dashboard is already open and the address changes without a reload, the screen switches right away. Any screensaver stops and any other full-screen screen closes first, as if you had touched the tablet.
 - An unknown name is ignored.
 - Opening the link does not wake a sleeping tablet screen. A web page cannot do that, so wake the tablet with your kiosk app first (with Kiosk Satellite, use the `tablet_screen_on` command or the screen light, see [section 6](#6-automations)).

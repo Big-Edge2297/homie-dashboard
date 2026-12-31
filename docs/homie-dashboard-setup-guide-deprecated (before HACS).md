@@ -1,3 +1,5 @@
+> **Outdated.** This guide is for version 4 and older. Version 5 has no `config.js`: see the [README](../README.md).
+
 # Homie Dashboard — Setup Guide
 
 This guide walks you through everything needed to get the dashboard fully working on your own Home Assistant instance. Work through the sections in order — each one builds on the previous.

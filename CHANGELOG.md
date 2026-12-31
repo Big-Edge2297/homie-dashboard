@@ -3,6 +3,69 @@
 All notable changes to Homie Dashboard are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.6.0] - 2026-12-31
+
+🎆 **Happy New Year!** Thank you for using Homie Dashboard this year, and for every bug report, idea and contribution. This release makes Homie more reliable and lighter on your wall tablets, with more than 30 fixes. Wishing you and your home a great 2027!
+
+### Added
+- **Startup screen "Last used overview"** (Settings → Screens): the new default, and what the dashboard already did. "Overview 1" now really opens Overview 1.
+- **Setup, Scenes: automations can be chosen too**, for homes where an automation sets the light scene. Scenes are listed first, then automations.
+
+### Changed
+- **Home stats tiles understand more states.** An alarm that is armed for the night, on vacation, arming or triggered counts as armed; a running climate unit, a playing media player and a person at home count as on. A tile whose entity is unavailable shows "—" instead of "Closed" or "Disarmed". If you swapped the two texts of a person tile to work around this, swap them back.
+- **12 / 24 hour setting and language** now also apply to event times, sunrise and sunset, the motion log, the Calendar screen, the Overview 3 card and the Car screen.
+- **Tyre pressure** shows decimals for bar and psi, and the warning levels follow the unit unless you set your own.
+- **Siren On** in Overview 3 asks for confirmation first, like the Alarm screen.
+- **Lighter effects** also stops the moving dots on the Solar screen.
+- Small labels on several screens are a little larger and easier to read.
+
+### Fixed
+- **Scenes chosen in the setup wizard did nothing** when tapped in the Scenes popup.
+- **Screensaver**: an earlier screen could stay on top of the next one, and screens stayed open after leaving it. It no longer vibrates when it changes screens.
+- **Cameras, Solar and My Day** kept extra timers running when they were opened while already open, for example by the screensaver or an automation. For Cameras this multiplied the snapshot requests to Home Assistant.
+- **Air conditioners** that were heating came back on cooling when switched off and on again.
+- **Thermostat**: changing room right after a temperature change could send the new room's temperature to the first one. The middle room tabs also respond over their full width.
+- **Overview 3**: adjusting two air conditioners shortly after each other lost the first change.
+- **Motion log** showed the wrong camera name when a camera had no history.
+- **Two home stats tiles with the same name** shared one value.
+- **One photo with an invalid file name** stopped the dashboard from starting on every device.
+- **"Clock (Digital)"** opened the analog clock from the screensaver, an automation or a link, and `?screen=overview1` was ignored.
+- **Music**: the Pause button changes at once, and the controls stay on the player you chose while another one is playing.
+- **Reset to defaults** also resets the theme, sensor panels, time-of-day themes and favorites.
+- **Solar and Pet Stats** showed "NaN" or "unavailable" for sensors that are not reporting.
+- **Overview 3 layout**: the dashboards menu fits on short screens, long song titles no longer squeeze the columns, the forecast keeps its style, and several timers or notifications wrap instead of being cut off.
+- **Now Playing, large art**: Next and the volume buttons were cut off on portrait and small screens.
+- **Weather** turned almost white in a thunderstorm on devices with animations switched off.
+- **An open popup follows changes** made elsewhere, such as a remote or an automation.
+- **Escape** closes only what is on top. A screen opened by an automation also closes the PIN keypad and the habit history.
+- **My Day, to-do lists**: the last item removed elsewhere stayed on screen, a renamed item kept its old name, and a quick second tap did not undo the first. Lists show their own name.
+- **My Day, events**: "All events" listed all-day events one day early in time zones ahead of UTC. Events that last several days or past midnight show on every day they cover, here and in the Calendar. My Day moves on at midnight when it stays open.
+- **Calendar, week view**: correct on the days the clocks change, and it stays in the month you were looking at.
+- **Siren and garage**: an unavailable siren or door says so instead of "Done". A siren with separate on and off entities can be switched off again after a reload, and one switch chosen for both buttons now switches off.
+- **Thermostat screen** follows changes made elsewhere while it is open.
+- **Startup screen and `?screen=` links** no longer fail on slow tablets for screens such as Solar, Indoor Presence and the digital clock.
+- **PIN keypad**: Enter on a physical keyboard no longer opens the keypad again after disarming.
+- Tablets signed in without administrator rights no longer cause an error in the Home Assistant log.
+- Tapping White temperature on a light without colours caused an error, page dots went blank after Indoor AQI, and empty cards said "Loading…" forever.
+- Guide: the doorbell automation no longer wakes the tablets when the doorbell goes offline. **If you copied it, add `not_to: [unavailable, unknown]` to its trigger.**
+
+### Removed
+- **The v4 `config.js` importer.** To bring v4 settings over, import them with 5.5.1 first (see [Upgrading from v4.x](README.md#upgrading-from-v4x)). The wizard still warns when an old `config.js` with its access token is left in `www`.
+
+### Security
+- Restoring a backup no longer switches on "let other users use the saved alarm code", and the Review step now lists that permission.
+- The six GitHub code scanning alerts are resolved, and the outside actions in the GitHub checks are pinned to a fixed commit.
+- README: describes what Home Assistant itself records when a saved alarm code is used.
+
+### Performance
+- The screen is refreshed only when an entity that Homie uses changes, instead of on every change in Home Assistant. Overviews 2 and 3 are refreshed only while they are showing.
+- The clock no longer redraws on every frame.
+- Camera snapshots and closed video connections are released from memory.
+- Calendars are only checked while the clock, Overview 3 or My Day is showing.
+
+### Internal
+- Removed code that only the importer used, and merged duplicated helpers.
+
 ## [5.5.1] - 2026-12-26
 
 ### Added
@@ -384,6 +447,7 @@ First release.
 - Music playback and controls
 - Haptic feedback on supported Android devices
 
+[5.6.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.6.0
 [5.5.1]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.5.1
 [5.5.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.5.0
 [5.4.0]: https://github.com/Big-Edge2297/homie-dashboard/releases/tag/v5.4.0

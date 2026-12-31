@@ -82,7 +82,7 @@ If nothing happens, see [Troubleshooting](#troubleshooting) before you go on.
 
 [Alexa Media Player](https://github.com/alandtse/alexa_media_player) adds your Echo devices to Home Assistant as media players. It also tells Home Assistant which Echo you spoke to last, which is how the scripts find the right tablet.
 
-1. Install **Alexa Media Player** from HACS and restart Home Assistant.
+1. Install **Alexa Media Player** from **Settings → Marketplace** (HACS on Home Assistant 2026.10 or older) and restart Home Assistant.
 2. Add it under **Settings → Devices & services → Add integration → Alexa Media Player** and sign in with your Amazon account.
 3. Check that each Echo shows up as a media player, for example `media_player.echo_living_room`. In **Developer tools → States**, an Echo you just spoke to has the attribute `last_called: true`.
 
@@ -386,7 +386,8 @@ description: Turn the tablet screens on when someone rings, so Homie can show th
 triggers:
   - trigger: state
     entity_id: event.front_door_doorbell   # your doorbell entity
-    not_from: unavailable                  # not when the doorbell or Home Assistant restarts
+    not_from: unavailable                  # not when the doorbell comes back online
+    not_to: [unavailable, unknown]         # and not when it goes offline
 actions:
   - action: notify.mobile_app_living_room_tablet
     data:
@@ -403,7 +404,7 @@ actions:
 mode: single
 ```
 
-- For a doorbell that is a binary sensor, use `to: "on"` instead of `not_from: unavailable`.
+- For a doorbell that is a binary sensor, use `to: "on"` instead of the `not_from` and `not_to` lines.
 - A tablet whose screen is already on shows the camera at once; this automation changes nothing for it.
 - To wake only the tablet near the door, keep just that tablet's action.
 

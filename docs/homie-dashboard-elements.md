@@ -9,13 +9,12 @@
 - Tapping the weather will open a popup with more info
 
 **Top bar - Right**
-- Pet icon — pet stats popup (litter box, feeder, water fountain, litter box usage)
-- Security icon — Alarmo controls
-- Dashboard Mode icon — select from multiple dashboards
+- Security icon — alarm controls
+- Dashboards icon — open any dashboard (Pet Stats, Weather, Cameras and more); Favorites icon — the ones you starred
 - Setting Cog - Modify Dashboard settings
 
 **Notification - Center Top 1/3**
-- Hidden notifications from multiple HA `binary_sensor` or `input_boolean`. Useful for reminders like cat maintenance, vitamins not taken.
+- Hidden notifications from HA binary sensors, helpers, switches or automations. Useful for reminders like cat maintenance, vitamins not taken.
 
 **Hero area - Center 2/3**
 - Full-bleed background image
@@ -25,18 +24,18 @@
 **Music Playing Bar - Center Bottom 3/3**
 - When a HA media player is playing, a slim bar slides up from the bottom showing artist, track name, previous/play-pause/next controls, and a live progress bar updated every 2 seconds.
 - When nothing is playing the player is hidden
-- When music is paused or stops, the players dissappears after a few seconds
+- When music is paused or stops, the player disappears after a few seconds
 
 **Sensor row pills - Bottom 1/2**
-- Floor sensor pill — temperature, humidity, and PM2.5 for up to two floors
+- Floor sensor pill — temperature, humidity, and PM2.5, one panel per floor
 - Solar pill — production (kW), today's energy consumption, export (kW), battery state of charge (%), and inverter temperature
 
 **Controls row - Bottom 2/2**
-- Chip buttons for each control group (Lights, Scenes, Air Con, Purifiers, Blinds, Bath, Irrigation)
+- Chip buttons for each control group (Lights, Scenes, Air Con, Purifiers, Blinds, Bath, Switches, Plants)
 - Active-count badge on each chip (e.g. "3 on")
 
 
-- Haptic Feedback on suported Android devices
+- Haptic Feedback on supported Android devices
 
   On Android devices that support the Vibration API, every interaction produces a vibration matched to the action:
 

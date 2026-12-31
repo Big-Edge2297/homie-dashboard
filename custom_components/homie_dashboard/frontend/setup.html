@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Homie Dashboard — Setup</title>
 <style>
-  :root { --bg:#0d0d10; --card:#17171c; --card2:#1f1f26; --line:rgba(255,255,255,.09); --text:#eee; --muted:rgba(255,255,255,.55); --accent:#d4ae78; --danger:#e5665f; --ok:#6fcf97; }
+  :root { --bg:#0d0d10; --card:#17171c; --card2:#1f1f26; --line:rgba(255,255,255,.09); --text:#eee; --muted:rgba(255,255,255,.55); --accent:#d4ae78; --danger:#e5665f; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--bg); color:var(--text); font:15px/1.45 "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif; }
   #app { display:flex; flex-direction:column; height:100%; max-width:980px; margin:0 auto; }
@@ -28,7 +28,6 @@
   .card h3 { font-size:14px; font-weight:600; margin-bottom:6px; }
   .hint { color:var(--muted); font-size:13px; }
   .warn { color:var(--danger); }
-  .ok { color:var(--ok); }
   button.btn { font:inherit; font-size:14px; padding:11px 20px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); cursor:pointer; }
   button.btn.primary { background:var(--accent); color:#111; border-color:var(--accent); font-weight:600; }
   button.btn.danger { color:var(--danger); }
@@ -84,9 +83,9 @@
   .days label.on { background:var(--accent); border-color:var(--accent); color:#111; font-weight:600; }
   .days input { display:none; }
 </style>
-<link rel="stylesheet" href="fonts/fonts.css?v=5.5.1">
-<script src="homie-common.js?v=5.5.1"></script>
-<script src="homie-defaults.js?v=5.5.1"></script>
+<link rel="stylesheet" href="fonts/fonts.css?v=5.6.0">
+<script src="homie-common.js?v=5.6.0"></script>
+<script src="homie-defaults.js?v=5.6.0"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -123,7 +122,8 @@ function h(tag, props) {
   return el;
 }
 function toast(msg) {
-  var t = h("div", { class: "toast" }, msg);
+  var t = h("div", { class: "toast" });
+  t.textContent = String(msg);   /* messages can include error text: always plain text */
   document.body.appendChild(t);
   setTimeout(function () { t.remove(); }, 4500);
 }
@@ -222,7 +222,7 @@ delete settings.alarmCodeSet; delete settings.alarmCodeUsable;
 var alarmInput = "", alarmClear = false;
 var KINDS = [
   { id: "lights",    label: "Lights",    domains: ["light"],                   mode: "rooms",  chip: { showCount: true } },
-  { id: "scenes",    label: "Scenes",    domains: ["scene"],                   mode: "scenes", chip: { noRoomGrouping: true, isSceneChip: true } },
+  { id: "scenes",    label: "Scenes",    domains: ["scene", "automation"],                   mode: "scenes", chip: { noRoomGrouping: true, isSceneChip: true } },
   { id: "aircon",    label: "Air Con",   domains: ["climate"],                 mode: "flat",   chip: { showCount: true } },
   { id: "purifiers", label: "Purifiers", domains: ["fan"],                     mode: "flat",   chip: { showCount: true } },
   { id: "blinds",    label: "Blinds",    domains: ["cover"],                   mode: "flat",   chip: { showCount: true, noRoomGrouping: true }, curtain: true },
@@ -508,7 +508,7 @@ function cfgCheck(label, key, def) {
 }
 function field(label, control, hint) { return h("div", { class: "field" }, h("label", {}, label), control, hint ? h("div", { class: "hint", style: "margin-top:5px" }, hint) : null); }
 
-/* Generic checkbox picker. opts: kind, map, rooms(bool), scenes(bool), curtain(bool), motion(bool), domains */
+/* Generic checkbox picker. opts: kinds (heading per domain), map, rooms(bool), scenes(bool), curtain(bool), motion(bool), domains */
 function picker(opts) {
   var map = opts.map, domains = opts.domains;
   var all = entityList(domains), known = {};
@@ -587,7 +587,10 @@ function picker(opts) {
     var q = search.value.trim().toLowerCase(), groups = {}, order = [];
     var hit = function (e) { return !q || e.name.toLowerCase().indexOf(q) >= 0 || e.id.indexOf(q) >= 0; };
     var shown = all.filter(hit).concat(more.filter(function (e) { return hit(e) && (q || map.has(e.id)); }));
-    shown.forEach(function (e) { var a = e.area || "No area"; if (!groups[a]) { groups[a] = []; order.push(a); } groups[a].push(e); });
+    // kinds: one block per domain (all scenes, then all automations), each still split by area
+    var kindOf = function (e) { return domains.indexOf(e.id.split(".")[0]); };
+    if (opts.kinds) shown = shown.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return kindOf(a[0]) - kindOf(b[0]) || a[1] - b[1]; }).map(function (p) { return p[0]; });
+    shown.forEach(function (e) { var a = (opts.kinds ? opts.kinds[e.id.split(".")[0]] + " · " : "") + (e.area || "No area"); if (!groups[a]) { groups[a] = []; order.push(a); } groups[a].push(e); });
     if (!shown.length) body.appendChild(h("p", { class: "hint", style: "padding:14px 2px" }, all.length ? "No matches." : "No matching entities were found in Home Assistant."));
     // What is selected comes first, the latest choice at the top, so it can be seen at a glance
     // (entities no longer in Home Assistant are listed here too, marked "not found")
@@ -614,37 +617,17 @@ function picker(opts) {
   return wrap;
 }
 
-/* ───────────────────────── import from v4 config.js ───────────────────────── */
-function parseOldConfig(text) {
-  var fn = new Function("ICONS", text + '\n;return {CONFIG: CONFIG, code: (typeof ALARM_CODE !== "undefined" ? ALARM_CODE : "")};');
-  var r = fn(C.makeIconProxy());
-  var d = C.serialize(r.CONFIG);
-  delete d.wsUrl; delete d.welcomeText;
-  d = C.sanitize(d) || {};
-  var code = String(r.code || "");
-  return { config: d, settings: { alarmCode: /^YOUR_/.test(code) ? "" : code } };
-}
-function applyImport(text, sourceLabel) {
-  try {
-    var res = parseOldConfig(text);
-    cfg = res.config;
-    if (res.settings.alarmCode) { alarmInput = res.settings.alarmCode; alarmClear = false; }
-    initModels();
-    var n = (cfg.controls || []).length;
-    toast("Imported from " + sourceLabel + " — " + n + " control groups, " + (cfg.cameras || []).length + " cameras. Review each step, then save.");
-    go(1);
-  } catch (err) {
-    toast("Could not read that file: " + (err && err.message ? err.message : err));
-  }
-}
-var detected = null;
-function detectOld() {
+/* ───────────────────────── leftover v4 config.js ───────────────────────── */
+/* v4 kept a long-lived access token in config.js under /config/www, which Home Assistant
+   serves at /local/ without a login. The file is only checked for, never run or kept. */
+var leftover = null;
+function findLeftoverConfig() {
   var urls = ["/local/community/homie-dashboard/config.js", "/local/homie-dashboard/config.js", "/local/config.js"];
   return urls.reduce(function (p, u) {
     return p.then(function (found) {
       if (found) return found;
       return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-        return (/const\s+CONFIG\s*=/.test(t) && /HA_TOKEN/.test(t)) ? { url: u, text: t } : null;
+        return (/const\s+CONFIG\s*=/.test(t) && /HA_TOKEN/.test(t)) ? u : null;
       }).catch(function () { return null; });
     });
   }, Promise.resolve(null));
@@ -664,17 +647,26 @@ function exportBackup() {
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   toast("Backup downloaded. It does not contain your alarm code.");
 }
+function isIceUrl(u) { return /^(stun|stuns|turn|turns):\S+$/i.test(u || ""); }
 function applyBackup(text, sourceLabel) {
   try {
-    var d = JSON.parse(text);
+    var d = JSON.parse(text, function (k, v) { return k === "__proto__" ? undefined : v; });
     if (!C.isPlain(d) || !C.isPlain(d.config)) throw new Error("this is not a Homie backup file");
     cfg = C.sanitize(d.config) || {};
     var st = C.isPlain(d.settings) ? Object.assign({}, d.settings) : {};
-    ["alarmCode", "alarmCodeSet", "alarmCodeUsable", "photoFrameInterval"].forEach(function (k) { delete st[k]; });
+    // A backup file must not quietly weaken security: this permission is never restored, and only real STUN/TURN servers are
+    var hadNonAdmin = !!st.alarmAllowNonAdmin;
+    if (cfg.cameraIceServers !== undefined) {
+      var ice = (Array.isArray(cfg.cameraIceServers) ? cfg.cameraIceServers : []).filter(function (e) {
+        var u = e && (Array.isArray(e.urls) ? e.urls : [e.urls]); return u && u.length && u.every(isIceUrl); });
+      if (ice.length) cfg.cameraIceServers = ice; else delete cfg.cameraIceServers;
+    }
+    ["alarmCode", "alarmCodeSet", "alarmCodeUsable", "alarmAllowNonAdmin", "photoFrameInterval"].forEach(function (k) { delete st[k]; });
     settings = st;
     alarmInput = ""; alarmClear = false;
     initModels();
-    toast("Restored from " + sourceLabel + ". Review each step, retype your alarm code if you use one, then save.");
+    toast("Restored from " + sourceLabel + ". Review each step, retype your alarm code if you use one, then save." +
+      (hadNonAdmin ? " Letting other users use the saved alarm code was not restored: tick it again in the Alarm step if you want it." : ""));
     go(1);
   } catch (err) {
     toast("Could not read that backup: " + (err && err.message ? err.message : err));
@@ -704,7 +696,7 @@ function openResetDialog() {
   function doReset() {
     go2.disabled = true; cancel.disabled = true; go2.textContent = "Resetting…";
     B.resetConfig().then(function () {
-      cfg = {}; settings = {}; alarmInput = ""; alarmClear = false; detected = null;
+      cfg = {}; settings = {}; alarmInput = ""; alarmClear = false; leftover = null;
       initModels(); close(); go(0); toast("Homie has been reset. You are starting from a new installation.");
     }).catch(function (e) { close(); toast("Could not reset: " + (e && e.message ? e.message : JSON.stringify(e))); });
   }
@@ -878,25 +870,17 @@ var steps = [
     m.appendChild(h("p", { class: "lead" }, "Choose the lights, scenes, cameras and more that appear on your dashboard. Nothing here needs a token or a file edit, and your choices are kept safe when Homie updates."));
     if (!B.isAdmin) m.appendChild(h("div", { class: "card" }, h("p", { class: "warn" }, "Setup needs a Home Assistant administrator account. Sign in as an admin to make changes.")));
     m.appendChild(backupCard());
-    var up = h("div", { class: "card" }, h("h3", {}, "Coming from Homie v4?"),
-      h("p", { class: "hint" }, "Import your existing config.js and every entity, label and setting carries over. The token inside it is never read or stored."),
-      h("p", { class: "hint" }, "The v4 importer will be removed in the next feature release. If you still have a v4 config.js, import it now."));
-    var status = h("p", { class: "hint", style: "margin-top:8px" }, "Looking for your old config.js…");
-    up.appendChild(status);
-    var actions = h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:10px" });
-    var file = h("input", { type: "file", accept: ".js,text/javascript", style: "display:none", onchange: function () {
-      var f = file.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { applyImport(String(rd.result), f.name); }; rd.readAsText(f); } });
-    actions.appendChild(h("button", { class: "btn", onclick: function () { file.click(); } }, "Choose config.js…"));
-    up.appendChild(actions); up.appendChild(file);
-    m.appendChild(up);
-    (detected ? Promise.resolve(detected) : detectOld()).then(function (d) {
-      detected = d || false;
-      if (d) {
-        status.innerHTML = ""; status.appendChild(h("span", { class: "ok" }, "Found your old config at " + d.url));
-        /* /local/ is served without a login, and a v4 config.js holds a long-lived access token */
-        up.insertBefore(h("p", { class: "warn", style: "margin-top:10px" }, "This file is still in your www folder, which Home Assistant serves without a login, and it contains your old access token. After importing, delete the file and revoke that token (your profile → Security → Long-lived access tokens)."), actions);
-        actions.insertBefore(h("button", { class: "btn primary", onclick: function () { applyImport(d.text, d.url); } }, "Import it"), actions.firstChild);
-      } else status.textContent = "No old config found automatically. If you used v4, choose your config.js file below. Otherwise click Next to start fresh.";
+    var old = h("div", { class: "card", style: "display:none" });
+    m.appendChild(old);
+    (leftover !== null ? Promise.resolve(leftover) : findLeftoverConfig()).then(function (u) {
+      leftover = u || false;
+      if (!u) return;
+      old.appendChild(h("h3", {}, "Old Homie v4 file found"));
+      old.appendChild(h("p", {}, "Your old config.js is still at " + u.replace(/^\/local\//, "/config/www/") + "."));
+      old.appendChild(h("p", { class: "hint", style: "margin:6px 0" }, "Want to keep your v4 settings? Import them first with version 5.5.1, see ",
+        h("a", { href: "https://github.com/Big-Edge2297/homie-dashboard#upgrading-from-v4x", target: "_blank", rel: "noopener", style: "color:var(--accent)" }, "Upgrading from v4.x"), "."));
+      old.appendChild(h("p", { class: "warn" }, "Then delete the file and revoke the token inside it (your profile → Security → Long-lived access tokens). Home Assistant serves this folder without a login, so anyone who can reach your Home Assistant can read that token."));
+      old.style.display = "";
     });
     m.appendChild(h("div", { class: "card" }, h("h3", {}, "Photos & backgrounds"),
       h("p", { class: "hint" }, "Copy pictures into /config/homie_dashboard/photos/ (photo frame) and /config/homie_dashboard/photos/background/ (overview backgrounds) on your Home Assistant server, and a picture of your car into /config/homie_dashboard/car/ (Car step). They are detected automatically. Found now: " + B.photos.frame.length + " photo(s), " + B.photos.background.length + " background(s).")));
@@ -908,8 +892,8 @@ var steps = [
   } },
   { id: "scenes", title: "Scenes", render: function (m) {
     m.appendChild(h("h2", {}, "Scenes"));
-    m.appendChild(h("p", { class: "lead" }, "Pick your scenes. Icons and colours are chosen from the scene name (relax, movie, candle…)."));
-    m.appendChild(picker({ domains: ["scene"], map: model.maps.scenes, scenes: true }));
+    m.appendChild(h("p", { class: "lead" }, "Pick your scenes, and automations that set one. Tapping an automation runs its actions right away, without checking its conditions. Icons and colours are chosen from the name (relax, movie, candle…)."));
+    m.appendChild(picker({ domains: ["scene", "automation"], map: model.maps.scenes, scenes: true, kinds: { scene: "Scenes", automation: "Automations" } }));
   } },
   { id: "climate", title: "Climate", render: function (m) {
     m.appendChild(h("h2", {}, "Climate"));
@@ -1060,7 +1044,7 @@ var steps = [
     iceTa.addEventListener("input", function () {
       var out = iceTa.value.split("\n").map(function (ln) {
         var p = ln.split("|").map(function (x) { return x.trim(); });
-        if (!/^(stun|stuns|turn|turns):\S+$/i.test(p[0] || "")) return null;
+        if (!isIceUrl(p[0])) return null;
         var o = { urls: p[0] };
         if (p[1]) { o.username = p[1]; o.credential = p[2] || ""; }
         return o;
@@ -1073,7 +1057,7 @@ var steps = [
   { id: "car", title: "Car", render: function (m) {
     var car = cfg.car = cfg.car || {};
     car.sensors = car.sensors || {};
-    car.tyres = car.tyres || { warn: 10, alert: 30, manual: {} };
+    car.tyres = car.tyres || { manual: {} };   // no levels: automatic, by unit (car.js)
     car.tyres.manual = car.tyres.manual || {};
     car.home = car.home || {};
     var SENS = ["sensor", "binary_sensor"], T = "t(?:i|y)re";
@@ -1120,13 +1104,13 @@ var steps = [
       if (g.tyres) {
         var tg = h("div", { class: "grid2", style: "margin-top:6px" });
         [["fl", "Manual target front left"], ["fr", "Manual target front right"], ["rl", "Manual target rear left"], ["rr", "Manual target rear right"]].forEach(function (k) {
-          tg.appendChild(field(k[1], h("input", { type: "number", value: car.tyres.manual[k[0]] == null ? "" : car.tyres.manual[k[0]], placeholder: "only if no target sensor", oninput: function (e) { car.tyres.manual[k[0]] = e.target.value; } })));
+          tg.appendChild(field(k[1], h("input", { type: "number", step: "any", value: car.tyres.manual[k[0]] == null ? "" : car.tyres.manual[k[0]], placeholder: "only if no target sensor", oninput: function (e) { car.tyres.manual[k[0]] = e.target.value; } })));
         });
         d.appendChild(h("p", { class: "hint", style: "margin-top:8px" }, "Target sensors win over manual targets. Manual targets use the same unit as your pressure sensors (for example kPa)."));
         d.appendChild(tg);
         d.appendChild(h("div", { class: "grid2" },
-          field("Warn when this far from target", h("input", { type: "number", min: "1", value: car.tyres.warn, oninput: function (e) { car.tyres.warn = Number(e.target.value) || 10; } }), "Amber, same unit as the sensors."),
-          field("Alert when this far from target", h("input", { type: "number", min: "1", value: car.tyres.alert, oninput: function (e) { car.tyres.alert = Number(e.target.value) || 30; } }), "Red.")));
+          field("Warn when this far from target", h("input", { type: "number", min: "0", step: "any", placeholder: "automatic", value: car.tyres.warn == null ? "" : car.tyres.warn, oninput: function (e) { var v = Number(e.target.value); if (v > 0) car.tyres.warn = v; else delete car.tyres.warn; } }), "Amber, same unit as the sensors. Automatic: 10 kPa, 0.2 bar or 3 psi."),
+          field("Alert when this far from target", h("input", { type: "number", min: "0", step: "any", placeholder: "automatic", value: car.tyres.alert == null ? "" : car.tyres.alert, oninput: function (e) { var v = Number(e.target.value); if (v > 0) car.tyres.alert = v; else delete car.tyres.alert; } }), "Red. Automatic: 30 kPa, 0.5 bar or 6 psi.")));
       }
       if (g.home) {
         var hc = hass().config || {};
@@ -1943,6 +1927,8 @@ var steps = [
     var scr = cfg.securityControls || {}, v4 = (cfg.security || []).length ? "from your v4 config" : "not set";
     r("Siren buttons", scr.siren ? "set" : v4); r("Garage buttons", scr.garage ? "set" : v4);
     r("Alarm code", alarmClear ? "will be removed" : alarmInput ? "will be saved" : B.alarmCodeSet ? "saved (unchanged)" : "none (PIN keypad)");
+    if (settings.alarmAllowNonAdmin) r("Saved alarm code", "can be used by users who are not administrators");
+    if ((cfg.cameraIceServers || []).length) r("Own STUN/TURN servers", cfg.cameraIceServers.length);
     r("Music players", (cfg.musicPlayers || []).length);
     r("Calendars", (cfg.calendarEntities || []).length);
     r("Outdoor air quality", cfg.aqi && cfg.aqi.entity ? cfg.aqi.entity : "not set");
@@ -1961,7 +1947,7 @@ var steps = [
     r("Car", Object.keys((cfg.car && cfg.car.sensors) || {}).filter(function (k) { return cfg.car.sensors[k]; }).length + " sensors");
     var ul = h("ul", { class: "sum" }); rows.forEach(function (x) { ul.appendChild(x); });
     m.appendChild(h("div", { class: "card" }, ul));
-    m.appendChild(h("p", { class: "hint" }, "You can reopen this wizard any time from Settings → About → Open setup in the dashboard."));
+    m.appendChild(h("p", { class: "hint" }, "You can reopen this wizard any time from Settings → Setup → Open setup in the dashboard."));
     if (!B.isAdmin) m.appendChild(h("p", { class: "warn" }, "Saving needs an administrator account."));
   } }
 ];
@@ -1969,7 +1955,7 @@ var steps = [
 /* ───────────────────────── shell ───────────────────────── */
 /* The pages above are grouped into six sections. A section with several pages shows them as a second row of
    sub-tabs, sorted A to Z by label. Back and Next walk through every page in this order. */
-var NAV_LABELS = { floors: "Floor Sensors", homestats: "Home Stats", travel: "Travel Time", air: "Air Quality", calendars: "Calendar" };
+var NAV_LABELS = { floors: "Floor Sensors", homestats: "Home Stats", travel: "Travel Time", air: "Air Quality", calendars: "Calendar", timers: "Alexa Timers" };
 var SECTIONS = [
   { title: "Welcome", ids: ["welcome"] },
   { title: "General", ids: ["greeting", "floors", "homestats", "notifications", "travel", "timers"] },

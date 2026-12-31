@@ -19,7 +19,8 @@
   var bmw = function () { var c = cfg(); return !c || c.bmwStyle !== false; };
   var acc = function () { return bmw() ? "#0066B1" : "#3b6a85"; };   // BMW M blue, or a neutral steel blue
   var E = function (s) { return escapeHtml(String(s)); };
-  var fmt = function (n, d) { return n.toLocaleString(undefined, { maximumFractionDigits: d || 0 }); };
+  var loc = function () { return typeof getLocale === "function" ? getLocale() : undefined; };
+  var fmt = function (n, d) { return n.toLocaleString(loc(), { maximumFractionDigits: d || 0 }); };
   var good = function (t) { return '<span class="cr-ok">' + E(t) + "</span>"; };
   var neu  = function (t) { return '<span class="cr-neu">' + E(t) + "</span>"; };
   var warn = function (t) { return '<span class="cr-warn"><i></i>' + E(t) + "</span>"; };
@@ -53,12 +54,18 @@
     var v = sv("alarm"); if (v === null) return null;
     return /^(unarmed|disarmed|off)$/i.test(v) ? neu("Not armed") : /arm/i.test(v) ? good("Armed") : neu(v);
   }
+  /* Decimals and warning levels depend on the unit: 10 is a small difference in kPa but an impossible one in bar */
+  function tyreUnit(u) {
+    return /bar/i.test(u) && !/mbar|hpa/i.test(u) ? { dec: 2, warn: 0.2, alert: 0.5 } : /psi/i.test(u) ? { dec: 1, warn: 3, alert: 6 } : { dec: 0, warn: 10, alert: 30 };
+  }
   function tyre(i) {
     var t = TYRES[i], v = num(t[0]); if (v === null) return null;
     var c = cfg(), th = c.tyres || {}, tg = num(t[1]);
     if (tg === null && th.manual && th.manual[t[2]] !== "" && th.manual[t[2]] != null) { var m = parseFloat(th.manual[t[2]]); tg = isFinite(m) ? m : null; }
-    var d = tg === null ? 0 : v - tg, a = Math.abs(d), w = +th.warn || 10, al = +th.alert || 30;
-    return { v: v, tg: tg, d: d, lvl: tg === null ? 0 : a >= al ? 2 : a >= w ? 1 : 0, unit: unit(t[0], "kPa"), s: t[3], l: t[4] };
+    var d = tg === null ? 0 : v - tg, a = Math.abs(d), un = unit(t[0], "kPa"), U = tyreUnit(un);
+    var old = +th.warn === 10 && +th.alert === 30;   // the wizard used to save these kPa levels for every unit
+    var w = (!old && +th.warn) || U.warn, al = (!old && +th.alert) || U.alert; a = Math.round(a * 1000) / 1000;
+    return { v: v, tg: tg, d: d, lvl: tg === null ? 0 : a >= al ? 2 : a >= w ? 1 : 0, unit: un, dec: U.dec, s: t[3], l: t[4] };
   }
   function homeLL() {
     var c = cfg(), h = c.home || {}, lat = parseFloat(h.lat), lon = parseFloat(h.lon);
@@ -140,8 +147,8 @@
     _ws.send(JSON.stringify({ id: id, type: "logbook/get_events", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: ids }));
   }
   function whenTxt(t) {
-    var d = new Date(t), n = new Date(), tm = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    var day = d.toDateString() === n.toDateString() ? "Today" : d.toDateString() === new Date(n - 86400000).toDateString() ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+    var d = new Date(t), n = new Date(), tm = d.toLocaleTimeString(loc(), typeof _timeOpts === "function" ? _timeOpts() : { hour: "numeric", minute: "2-digit" });
+    var day = d.toDateString() === n.toDateString() ? "Today" : d.toDateString() === new Date(n - 86400000).toDateString() ? "Yesterday" : d.toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" });
     return day + ", " + tm;
   }
   var cap = function (v) { v = String(v); return v.charAt(0).toUpperCase() + v.slice(1).toLowerCase(); };
@@ -195,7 +202,7 @@
     return c.length ? '<div style="width:100%"><div class="cr-l" style="margin-bottom:10px">Service status</div><div class="cr-chips">' + c.join("") + "</div></div>" : "";
   }
   function tyreMini() {
-    var cells = TYRES.map(function (t, i) { var y = tyre(i); if (!y) return ""; return '<div><span class="cr-s">' + E(y.s) + '</span><div class="cr-n lv' + y.lvl + '" style="font-size:1.8rem">' + fmt(y.v) + (y.lvl ? "<small class=\"lv" + y.lvl + '">' + (y.d > 0 ? "+" : "\u2212") + fmt(Math.abs(y.d)) + "</small>" : "") + "</div></div>"; }).join("");
+    var cells = TYRES.map(function (t, i) { var y = tyre(i); if (!y) return ""; return '<div><span class="cr-s">' + E(y.s) + '</span><div class="cr-n lv' + y.lvl + '" style="font-size:1.8rem">' + fmt(y.v, y.dec) + (y.lvl ? "<small class=\"lv" + y.lvl + '">' + (y.d > 0 ? "+" : "\u2212") + fmt(Math.abs(y.d), y.dec) + "</small>" : "") + "</div></div>"; }).join("");
     var di = okInfo("tyreDiag", "Problem"), dl = di && !di.unknown ? '<div class="cr-diag">' + (di.ok ? '<span class="cr-ok" style="display:inline-flex;align-items:center;gap:6px">' + CHK + " Tyre diagnosis OK</span>" : warn("Tyre diagnosis: " + di.txt)) + "</div>" : "";
     return cells ? '<div class="cr-c"><div class="cr-l">Tyre pressure \u00b7 ' + E(unit("tyreFL", "kPa")) + '</div><div class="cr-tyres">' + cells + "</div>" + dl + "</div>" : "";
   }

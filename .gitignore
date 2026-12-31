@@ -4,3 +4,4 @@ __pycache__/
 .idea/
 .vscode/
 node_modules/
+.pytest_cache/
